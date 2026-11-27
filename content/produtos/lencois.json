@@ -1,0 +1,43 @@
+{
+  "nome": "Conjunto de lençóis",
+  "categoria": "caminha",
+  "ordem": 11,
+  "preco": 37,
+  "frase": "Lençóis com a banda bordada com o nome do bebé, para o berço ou para o mini berço.",
+  "opcoes": [
+    {
+      "id": "tamanho",
+      "nome": "Tamanho",
+      "valores": [
+        {
+          "nome": "Berço",
+          "suplemento": 0
+        },
+        {
+          "nome": "Mini berço, 50×80 cm",
+          "suplemento": -9
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Bordado incluído"
+  ],
+  "fonte": "preçário 2026 (berço 37 €, mini berço 28 €)",
+  "fotos": [
+    "lencois-1",
+    "lencois-2",
+    "lencois-3"
+  ]
+}

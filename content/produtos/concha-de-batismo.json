@@ -1,0 +1,48 @@
+{
+  "nome": "Concha de batismo",
+  "categoria": "batismo",
+  "ordem": 62,
+  "preco": 16,
+  "frase": "Concha vieira ou de madrepérola, com um laço de linho ou com flores preservadas.",
+  "opcoes": [
+    {
+      "id": "concha",
+      "nome": "Concha",
+      "valores": [
+        {
+          "nome": "Vieira",
+          "suplemento": 0
+        },
+        {
+          "nome": "Madrepérola",
+          "suplemento": 0
+        }
+      ]
+    },
+    {
+      "id": "enfeite",
+      "nome": "Enfeite",
+      "valores": [
+        {
+          "nome": "Com laço",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com flores",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "escolhas": [
+    "laco"
+  ],
+  "detalhes": [
+    "Concha natural"
+  ],
+  "fonte": "preçário batismo (16 €)",
+  "fotos": [
+    "concha-de-batismo-1",
+    "concha-de-batismo-2"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "nome": "Babete de linho",
+  "categoria": "batismo",
+  "ordem": 64,
+  "preco": 15,
+  "frase": "Babete de linho com o nome bordado, para o dia do batismo.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "linha"
+  ],
+  "detalhes": [
+    "Linho",
+    "Bordado incluído"
+  ],
+  "fonte": "preçário batismo (15 €)",
+  "fotos": [
+    "babete-de-linho-1"
+  ]
+}

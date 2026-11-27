@@ -1,0 +1,21 @@
+{
+  "nome": "Capa de muda fraldas",
+  "categoria": "muda-e-banho",
+  "ordem": 43,
+  "preco": 32,
+  "volumoso": true,
+  "frase": "Capa com impermeável para o colchão de muda fraldas, à medida do VADRA.",
+  "escolhas": [
+    "tecido",
+    "detalhes"
+  ],
+  "detalhes": [
+    "Com impermeável",
+    "À medida do muda fraldas VADRA"
+  ],
+  "fonte": "preçário 2026 (32 €)",
+  "fotos": [
+    "capa-muda-fraldas-1",
+    "capa-muda-fraldas-2"
+  ]
+}

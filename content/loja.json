@@ -1,0 +1,25 @@
+{
+  "nome": "mim'arte",
+  "frase": "Enxoval de bebé e batismos, feitos à mão e com o nome bordado.",
+  "instagram": "mimarte.geral",
+  "pessoas": "a Tânia e a Diana",
+  "empresa": {
+    "nome": null,
+    "nif": null,
+    "morada": null,
+    "email": null,
+    "localidade": null
+  },
+  "whatsapp": null,
+  "entrega": {
+    "porConfirmar": true,
+    "transportadora": "CTT",
+    "zonas": [
+      { "id": "pt", "nome": "Portugal", "portes": 6, "portesVolume": 8.5 },
+      { "id": "europa", "nome": "Outro país da Europa", "portes": null }
+    ]
+  },
+  "pagamentos": { "meios": ["MB WAY", "Multibanco", "cartão"] },
+  "prazo": null,
+  "batismoAntecedencia": "cerca de dois meses"
+}

@@ -1,0 +1,114 @@
+// Contactos e páginas legais. Os dados da empresa e os portes vêm de content/loja.json (o que ainda não foi
+// dito aparece «[por confirmar: …]» na pré-visualização); os textos da lei vêm da legal-comum.
+// Regras do Renato: a identificação NÃO vai no rodapé (vai aqui: Contactos, Termos, Privacidade); o Livro de
+// Reclamações só no rodapé, discreto.
+import {
+  LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
+  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL,
+} from '../legal-comum/index.mjs';
+import { url, esc, icone, porConfirmar, instagramDM } from './util.mjs';
+
+const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
+const identificacao = (e) => `<ul class="identificacao">
+  <li><span>Nome</span> ${valor(e.nome, 'nome ou firma')}</li>
+  <li><span>NIF</span> ${valor(e.nif, 'NIF')}</li>
+  <li><span>Morada</span> ${valor(e.morada, 'morada')}</li>
+  <li><span>Email</span> ${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email')}</li>
+</ul>`;
+const paragrafos = (t) => t.split('\n\n').map((x) => `<p>${esc(x)}</p>`).join('');
+
+function texto(caminho, titulo, frase, html, descricao, { indexar = true } = {}) {
+  return {
+    caminho, titulo, descricao: descricao || frase, indexar, id: 'texto', classe: 'pg-texto',
+    corpo: `<section class="pagina-topo"><div class="contentor texto-medio"><h1>${esc(titulo)}</h1>${frase ? `<p class="pagina-topo__frase">${frase}</p>` : ''}</div></section>
+<section class="seccao seccao--primeira"><div class="contentor texto-medio"><div class="texto">${html}</div></div></section>`,
+  };
+}
+
+export function paginasDeTexto(loja) {
+  const e = loja.empresa;
+  const ent = loja.entrega;
+  const meios = loja.pagamentos.meios;
+  const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
+  const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
+  const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar('a divisão dos portes entre 6 € e 8,50 €; os valores são os do Instagram')}</p>` : '';
+
+  const contactos = {
+    caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos',
+    descricao: "Fale com a mim'arte por mensagem no Instagram: encomendas, peças especiais e batismos.",
+    corpo: `<section class="pagina-topo"><div class="contentor texto-medio">
+  <h1>Contactos</h1>
+  <p class="pagina-topo__frase">Para uma peça especial, uma dúvida sobre tecidos ou um batismo, fale connosco. Respondemos assim que possível.</p>
+  <div class="cartoes-contacto">
+    <a class="cartao-contacto" href="${instagramDM(loja.instagram)}" rel="noopener"><span class="cartao-contacto__icone">${icone('instagram')}</span><span><strong>Mensagem no Instagram</strong>@${esc(loja.instagram)}</span>${icone('seta', 'icone icone--p')}</a>
+    <div class="cartao-contacto"><span class="cartao-contacto__icone">${icone('mensagem')}</span><span><strong>Email</strong>${emailOu}</span></div>
+  </div>
+</div></section>
+<section class="seccao seccao--primeira"><div class="contentor texto-medio"><div class="texto"><h2>Quem vende</h2>${identificacao(e)}</div></div></section>`,
+  };
+
+  return [
+    contactos,
+    texto('/envios-e-devolucoes/', 'Envios e devoluções', 'Enviamos pelos CTT para Portugal e para a Europa.', `
+<h2>Portes</h2>
+<ul>
+  <li>Portugal: 6 €, ou 8,50 € quando a encomenda leva peças grandes (colchas, protetor de grades, ninho, capa de muda fraldas, almofada de amamentação ou caixa de batismo).</li>
+  <li>Restante Europa: sob consulta. Fale connosco antes de encomendar e dizemos-lhe o valor.</li>
+</ul>
+${notaExemplo}
+<p>Os portes aparecem antes de pagar.</p>
+<h2>Prazos</h2>
+<p>As peças são feitas por encomenda, pela ordem de chegada. ${loja.prazo ? `Ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Quando a peça estiver pronta, enviamos-lhe fotografias e só a enviamos depois da sua aprovação. Para batismos, encomende com ${esc(loja.batismoAntecedencia)} de antecedência.</p>
+<h2>Devoluções</h2>
+<p>${esc(LIVRE_RESOLUCAO)}</p>
+<p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
+<h2>Se chegar com defeito ou diferente do que pediu</h2>
+<p>Diga-nos logo, com uma fotografia, e resolvemos.</p>
+${paragrafos(textoGarantia({ feitoAMao: true }))}
+<h2>Como pedir</h2>
+<p>Por <a href="${instagramDM(loja.instagram)}" rel="noopener">mensagem no Instagram</a> ou por email para ${emailOu}. Também pode usar este formulário:</p>
+<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, "Portes, prazos e devoluções na mim'arte: envios pelos CTT; as peças com o nome são personalizadas.", { indexar: false }),
+
+    texto('/termos/', 'Termos e condições', "As condições das compras na loja online da mim'arte.", `
+<h2>1. Quem vende</h2>
+${identificacao(e)}
+<h2>2. Como se faz a encomenda</h2>
+<ol>
+  <li>Escolhe as peças e, em cada uma, o tecido, as cores e o nome, e junta-as ao carrinho.</li>
+  <li>Antes de pagar, vê o resumo com as peças, as escolhas, os preços com IVA e os portes, e pode corrigir qualquer erro.</li>
+  <li>A encomenda fica feita quando carrega em «${esc(BOTAO_ENCOMENDA)}» e paga por ${esc(meiosTexto)}.</li>
+  <li>Recebe logo a confirmação por email, com estas condições.</li>
+  <li>O contrato é feito em português. Guardamos a encomenda durante 10 anos e pode pedir-nos uma cópia a qualquer momento.</li>
+</ol>
+<h2>3. Preços e pagamento</h2>
+<p>Os preços incluem IVA. Os portes aparecem antes de pagar. Com Multibanco, a encomenda só avança depois de a referência ser paga.</p>
+<h2>4. Peças personalizadas</h2>
+<p>As peças são feitas por encomenda com o tecido, as cores e o texto escolhidos. O nome e a data são bordados exatamente como foram escritos na encomenda. Quando a peça estiver pronta, enviamos-lhe fotografias para aprovar antes do envio.</p>
+<h2>5. Prazos e entrega</h2>
+<p>${loja.prazo ? `As peças ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Enviamos pelos CTT para Portugal e, com portes sob consulta, para o resto da Europa.</p>
+<h2>6. Direito de livre resolução</h2>
+<p>${esc(LIVRE_RESOLUCAO)}</p>
+<p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
+<h2>7. Garantia</h2>
+${paragrafos(textoGarantia({ feitoAMao: true }))}
+<h2>8. Litígios e reclamações</h2>
+${ralHtml({ ambito: 'nacional' })}
+<p>Pode também usar o <a href="${LIVRO_URL}" rel="noopener">Livro de Reclamações Eletrónico</a>.</p>`,
+    "Termos e condições da loja online da mim'arte.", { indexar: false }),
+
+    texto('/privacidade/', 'Política de privacidade', 'Que dados pedimos, para quê, e os seus direitos.', `
+<h2>Quem trata os dados</h2>
+${identificacao(e)}
+<h2>Que dados e para quê</h2>
+<ul>
+  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas 10 anos, como a lei fiscal obriga.</li>
+  <li><strong>Mensagens:</strong> o que nos escreve no Instagram ou por email, para responder (12 meses).</li>
+  <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas. Não usamos cookies nem estatísticas.</li>
+</ul>
+<h2>A quem os damos</h2>
+${destinatariosHtml({ alojamento: 'github', pagamentos: 'stripe', instagram: true }, { formato: 'lista' })}
+<h2>Os seus direitos</h2>
+${direitosHtml({ email: e.email || '[por confirmar: email]' })}`,
+    "Política de privacidade da mim'arte.", { indexar: false }),
+  ];
+}

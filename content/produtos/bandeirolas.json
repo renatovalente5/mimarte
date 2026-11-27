@@ -1,0 +1,18 @@
+{
+  "nome": "Bandeirolas",
+  "categoria": "caminha",
+  "ordem": 17,
+  "preco": 19,
+  "frase": "Bandeirolas de tecido para enfeitar o berço, à medida de um berço de 120 ou 140 cm.",
+  "escolhas": [
+    "tecido"
+  ],
+  "detalhes": [
+    "Para berços de 120 ou 140 cm"
+  ],
+  "fonte": "preçário 2026 (19 €)",
+  "fotos": [
+    "bandeirolas-1",
+    "bandeirolas-2"
+  ]
+}

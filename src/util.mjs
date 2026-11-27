@@ -1,0 +1,116 @@
+// Peças comuns do gerador: caminhos, escapes, fotografias, amostras, ícones, preços e o logótipo.
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const RAIZ = fileURLToPath(new URL('..', import.meta.url));
+// --base=/mimarte --site=https://… --variante=a|b|c --producao
+const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
+export const BASE = (arg('base') ?? process.env.BASE ?? '').replace(/\/$/, '');
+export const SITE_URL = (arg('site') ?? process.env.SITE_URL ?? 'http://127.0.0.1:8991').replace(/\/$/, '');
+export const PRODUCAO = process.argv.includes('--producao') || process.env.PRODUCAO === '1';
+export const PREVIA = !PRODUCAO;
+export const VARIANTE = (arg('variante') ?? process.env.VARIANTE ?? 'a').toLowerCase();
+// as propostas B e C usam as imagens da A (--base-img=/mimarte): o site não leva três cópias das fotografias
+export const BASE_IMG = (arg('base-img') ?? BASE).replace(/\/$/, '');
+// as propostas (só na pré-visualização): onde está cada uma, para a barrinha de trocar
+export const PROPOSTAS = arg('propostas') ? JSON.parse(arg('propostas')) : null;
+
+export const lerTexto = (f) => readFileSync(RAIZ + f, 'utf8');
+export const ler = (f) => JSON.parse(lerTexto(f));
+
+export const url = (caminho = '/') => BASE + caminho;
+export const absoluto = (caminho = '/') => SITE_URL + BASE + caminho;
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
+
+/** 1250 (cêntimos) → «12,50 €» */
+export function euro(c) {
+  const v = c / 100;
+  return (Number.isInteger(v) ? v.toLocaleString('pt-PT') : v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' €';
+}
+
+// ── Fotografias ──
+export const MANIFESTO = RAIZ + '.cache/imagens/manifesto.json';
+export const FOTOS = {};
+export const AMOSTRAS = {};
+export function carregarFotos(indice) {
+  if (!existsSync(MANIFESTO)) throw new Error('faltam as imagens: correr python3 scripts/imagens.py');
+  const m = JSON.parse(readFileSync(MANIFESTO, 'utf8'));
+  for (const [nome, v] of Object.entries(m.fotos)) {
+    if (!indice[nome]) continue;
+    FOTOS[nome] = { ...v, alt: indice[nome].alt, foco: indice[nome].foco || '50% 50%' };
+  }
+  Object.assign(AMOSTRAS, m.amostras || {});
+  return FOTOS;
+}
+const ficheiroDe = (f, nome, w, fmt) => `${BASE_IMG}/assets/img/${nome}-${f.resumo}-${w}.${fmt}`;
+export const fotoJpg = (nome) => { const f = FOTOS[nome]; return f ? `${SITE_URL}${BASE_IMG}/assets/img/${nome}-${f.resumo}-${f.jpg}.jpg` : null; };
+export const fotoPequena = (nome) => { const f = FOTOS[nome]; return f ? ficheiroDe(f, nome, f.larguras[0], 'webp') : ''; };
+
+/** <picture> com AVIF + WebP em todas as larguras. alt '' = decorativa. */
+export function foto(nome, { sizes = '100vw', classe = '', prioridade = false, lazy = !prioridade, alt, extra = '' } = {}) {
+  const f = FOTOS[nome];
+  if (!f) throw new Error('fotografia em falta: ' + nome);
+  const set = (fmt) => f.larguras.map((w) => `${ficheiroDe(f, nome, w, fmt)} ${w}w`).join(', ');
+  const meio = f.larguras[Math.min(1, f.larguras.length - 1)];
+  const texto = alt === undefined ? f.alt : alt;
+  return `<picture${classe ? ` class="${classe}"` : ''}>`
+    + (f.formatos.includes('avif') ? `<source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">` : '')
+    + `<img src="${ficheiroDe(f, nome, meio, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${f.largura}" height="${f.altura}" alt="${esc(texto)}"`
+    + ` style="object-position:${f.foco}"${prioridade ? ' fetchpriority="high"' : ''}${lazy && !prioridade ? ' loading="lazy" decoding="async"' : ''}${extra}>`
+    + `</picture>`;
+}
+
+/** A amostra de um tecido, de um laço ou de uma renda (WebP pequena, já recortada). */
+export function amostra(chave, altura = 160) {
+  const a = AMOSTRAS[chave];
+  if (!a) throw new Error('amostra em falta: ' + chave);
+  return `${BASE_IMG}/assets/img/${a}-${altura}.webp`;
+}
+
+// ── O logótipo verdadeiro (recortado do fundo rosa: _cliente/ferramentas/logotipo.py) ──
+const marca = (f) => url('/assets/marca/' + f);
+/** «mim'arte», sem a frase (737×209): o cabeçalho. */
+export function logoPalavra(classe = 'logo-palavra') {
+  return `<picture class="${classe}"><source type="image/webp" srcset="${marca('palavra-240.webp')} 240w, ${marca('palavra-480.webp')} 480w" sizes="160px">`
+    + `<img src="${marca('palavra-480.png')}" width="737" height="209" alt="mim'arte"></picture>`;
+}
+/** O logótipo inteiro, com «para o seu bebé» (748×266). */
+export function logoCompleto(classe = 'logo-completo', sizes = '240px') {
+  return `<picture class="${classe}"><source type="image/webp" srcset="${marca('logo-240.webp')} 240w, ${marca('logo-480.webp')} 480w" sizes="${sizes}">`
+    + `<img src="${marca('logo-480.png')}" width="748" height="266" alt="mim'arte, para o seu bebé"></picture>`;
+}
+
+// ── Ícones (traço fino e redondo, como a linha do logótipo) ──
+const TRACOS = {
+  menu: '<path d="M4 8h16M4 16h16"/>',
+  fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+  saco: '<path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+  certo: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  carrinha: '<path d="M3 7h11v9H3zM14 10h3.5l3 3v3H14"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+  seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  voltar: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  menos: '<path d="M5 12h14"/>',
+  coracao: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
+  agulha: '<path d="M18.5 5.5 7 17"/><path d="M19.8 4.2a1.6 1.6 0 0 1 0 2.3l-.9.9-2.3-2.3.9-.9a1.6 1.6 0 0 1 2.3 0z"/><path d="M7 17c-2 2-3.5 2.6-3.5 2.6S4.2 18 6 16"/><path d="M11 12c3 1 4 3.5 3 6"/>',
+  camara: '<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
+  presente: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-6-3.5-5 0m5 0c1.5-3.5 6-3.5 5 0"/>',
+  cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  aspas: '<path d="M10 7c-3 1-4.5 3.5-4.5 6.5V17H10v-4H7.5c0-2 1-3.5 2.5-4zM18.5 7c-3 1-4.5 3.5-4.5 6.5V17h4.5v-4H16c0-2 1-3.5 2.5-4z"/>',
+  relogio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  lixo: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/>',
+  mensagem: '<path d="M4.5 5.5h15v10.5H10l-4 3.5v-3.5H4.5z"/>',
+  lupa: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  tecido: '<path d="M4 7.5c3-2 5 2 8 0s5-2 8 0v9c-3-2-5 2-8 0s-5-2-8 0z"/>',
+  vela: '<path d="M10 9.5h4V21h-4z"/><path d="M12 9.5V7.8"/><path d="M12 3c1.3 1.6 1.6 2.7.9 3.8-.4.6-1.4.6-1.8 0-.7-1.1-.4-2.2.9-3.8z"/><path d="M7.5 14.5 10 13M16.5 14.5 14 13"/>',
+};
+export function icone(nome, classe = 'icone') {
+  return `<svg class="${classe}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TRACOS[nome]}</svg>`;
+}
+
+// O que ainda não foi dito (os dados legais, o prazo): na pré-visualização, um marcador à vista.
+export const porConfirmar = (o_que) => `<span class="por-confirmar">[por confirmar: ${esc(o_que)}]</span>`;
+export const instagramDM = (conta) => `https://ig.me/m/${conta}`;

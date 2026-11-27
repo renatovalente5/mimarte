@@ -1,0 +1,23 @@
+{
+  "nome": "Balão decorativo",
+  "categoria": "caminha",
+  "ordem": 18,
+  "preco": 15,
+  "frase": "Balão de tecido para a parede do quarto, com o nome estampado.",
+  "personalizacao": {
+    "tipo": "estampagem",
+    "incluida": true,
+    "rotulo": "Nome a estampar",
+    "max": 14
+  },
+  "escolhas": [
+    "tecido"
+  ],
+  "detalhes": [
+    "Estampagem incluída"
+  ],
+  "fonte": "preçário 2026 (15 €)",
+  "fotos": [
+    "balao-decorativo-1"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "nome": "Almofada nuvem",
+  "categoria": "caminha",
+  "ordem": 15,
+  "preco": 25,
+  "frase": "Em forma de nuvem, com a oração do Anjo da Guarda bordada.",
+  "escolhas": [
+    "tecido",
+    "linha"
+  ],
+  "detalhes": [
+    "Oração do Anjo da Guarda bordada",
+    "Enchimento antialérgico"
+  ],
+  "fonte": "preçário 2026 (25 €)",
+  "fotos": [
+    "almofada-nuvem-1"
+  ]
+}

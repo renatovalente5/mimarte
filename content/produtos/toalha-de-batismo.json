@@ -1,0 +1,31 @@
+{
+  "nome": "Toalha de batismo",
+  "categoria": "batismo",
+  "ordem": 61,
+  "destaque": true,
+  "preco": 28,
+  "frase": "Em linho pérola, bordada com «O meu batismo», o nome e a data, com a renda à escolha.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome",
+    "max": 22,
+    "obrigatoria": true,
+    "data": true
+  },
+  "escolhas": [
+    "renda",
+    "linha"
+  ],
+  "detalhes": [
+    "Linho pérola",
+    "Bordado incluído",
+    "Renda à escolha"
+  ],
+  "fonte": "preçário batismo (28 €)",
+  "fotos": [
+    "toalha-de-batismo-1",
+    "toalha-de-batismo-2",
+    "toalha-de-batismo-3"
+  ]
+}

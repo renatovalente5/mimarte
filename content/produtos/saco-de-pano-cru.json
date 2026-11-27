@@ -1,0 +1,21 @@
+{
+  "nome": "Saco de pano cru",
+  "categoria": "miminhos",
+  "ordem": 55,
+  "preco": 5,
+  "frase": "Saco de pano cru com o nome estampado, para oferecer ou para os passeios.",
+  "personalizacao": {
+    "tipo": "estampagem",
+    "incluida": true,
+    "rotulo": "Nome a estampar",
+    "max": 18
+  },
+  "detalhes": [
+    "36×40 cm",
+    "Nome estampado"
+  ],
+  "fonte": "preçário 2026 (5 €)",
+  "fotos": [
+    "saco-de-pano-cru-1"
+  ]
+}

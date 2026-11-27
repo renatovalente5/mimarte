@@ -1,0 +1,47 @@
+{
+  "nome": "Manta personalizada",
+  "categoria": "mantas",
+  "ordem": 30,
+  "destaque": true,
+  "preco": 30,
+  "frase": "Manta de musselina com enchimento, quentinha e leve, com o nome bordado. Lisa ou com folho a toda a volta.",
+  "opcoes": [
+    {
+      "id": "folho",
+      "nome": "Acabamento",
+      "valores": [
+        {
+          "nome": "Sem folho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com folho",
+          "suplemento": 5
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "75×75 cm",
+    "Bordado incluído",
+    "Enchimento antialérgico"
+  ],
+  "fonte": "preçário 2026 (30 € sem folho, 35 € com folho)",
+  "fotos": [
+    "manta-personalizada-1",
+    "manta-personalizada-2",
+    "manta-personalizada-3",
+    "manta-personalizada-4"
+  ]
+}

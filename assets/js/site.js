@@ -1,0 +1,409 @@
+// mim'arte — o que mexe nas páginas: o menu, o carrinho (gaveta e página), a escolha de cada peça com o preço
+// ao vivo, o conjunto de batismo, os separadores da loja, a galeria e o finalizar (pré-visualização).
+// O preço vem SEMPRE das regras (regras.mjs, a mesma cópia do gerador), nunca do que está escrito na página.
+import { conferirEscolha, linhaDoCarrinho, portesDe, pedeTexto, LIMITES } from './regras.mjs';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const BASE = document.body.dataset.base || '';
+const CHAVE = 'mimarte-carrinho-v1';
+const euro = (c) => { const v = c / 100; return (Number.isInteger(v) ? v.toLocaleString('pt-PT') : v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' €'; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ── o catálogo (preços, opções e listas) ──
+let catalogo = null;
+async function carregarCatalogo() {
+  if (catalogo) return catalogo;
+  const r = await fetch(`${BASE}/assets/dados/catalogo.json`, { cache: 'no-cache' });
+  catalogo = await r.json();
+  return catalogo;
+}
+
+// ── o carrinho no browser ──
+function lerCarrinho() { try { const c = JSON.parse(localStorage.getItem(CHAVE)); return Array.isArray(c?.linhas) ? c.linhas : []; } catch { return []; } }
+function gravarCarrinho(linhas) { try { localStorage.setItem(CHAVE, JSON.stringify({ linhas })); } catch {} atualizarConta(); }
+function atualizarConta() {
+  const n = lerCarrinho().reduce((s, l) => s + (Number(l.qtd) || 0), 0);
+  for (const el of $$('[data-conta]')) { el.textContent = n; el.hidden = !n; }
+}
+const igual = (a, b) => JSON.stringify({ ...a, qtd: 0, id: 0 }) === JSON.stringify({ ...b, qtd: 0, id: 0 });
+function juntar(linha) {
+  const linhas = lerCarrinho();
+  const existente = linhas.find((l) => igual(l, linha));
+  if (existente) existente.qtd = Math.min(LIMITES.quantidade[1], existente.qtd + linha.qtd);
+  else linhas.push({ ...linha, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
+  gravarCarrinho(linhas);
+}
+function calcular(linhas) {
+  const out = [];
+  let subtotal = 0;
+  for (const l of linhas) {
+    const p = catalogo.produtos[l.slug];
+    if (!p) continue;
+    const r = linhaDoCarrinho(p, l, catalogo);
+    if (!r.ok) continue;
+    out.push({ l, p, r });
+    subtotal += r.total;
+  }
+  return { linhas: out, subtotal };
+}
+function aviso(texto) {
+  const el = $('[data-aviso]');
+  if (!el) return;
+  el.textContent = texto; el.hidden = false;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function htmlLinha({ l, p, r }, { editavel = true } = {}) {
+  const resumo = r.resumo.map((x) => `<li>${esc(x)}</li>`).join('');
+  return `<div class="linha-carrinho" data-linha="${esc(l.id)}">
+  <a class="linha-carrinho__foto" href="${p.url}"><img src="${p.foto}" alt="" width="84" height="105" loading="lazy"></a>
+  <div class="linha-carrinho__info">
+    <a class="linha-carrinho__nome" href="${p.url}">${esc(p.nome)}</a>
+    ${resumo ? `<ul class="linha-carrinho__resumo">${resumo}</ul>` : ''}
+    <div class="linha-carrinho__fim">
+      ${editavel ? `<div class="quantidade"><button type="button" class="botao-icone" data-q="-1" aria-label="Menos uma"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input value="${l.qtd}" aria-label="Quantidade" inputmode="numeric" data-qtd><button type="button" class="botao-icone" data-q="1" aria-label="Mais uma"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>` : `<span>${l.qtd} ×</span>`}
+      <span class="linha-carrinho__preco">${euro(r.total)}</span>
+    </div>
+    ${editavel ? `<button type="button" class="linha-carrinho__remover" data-remover>Remover</button>` : ''}
+  </div>
+</div>`;
+}
+
+const VAZIO = `<div class="vazio"><p>O carrinho está vazio.</p><a class="botao botao--acao" href="${BASE}/loja/">Ver a loja</a></div>`;
+
+async function desenharCarrinhos() {
+  await carregarCatalogo();
+  const { linhas, subtotal } = calcular(lerCarrinho());
+  // a gaveta
+  const corpo = $('[data-gaveta-corpo]');
+  if (corpo) {
+    corpo.innerHTML = linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO;
+    $('[data-gaveta-pe]').hidden = !linhas.length;
+    $('[data-gaveta-subtotal]').textContent = euro(subtotal);
+  }
+  // a página do carrinho
+  const pagina = $('[data-carrinho-pagina]');
+  if (pagina) {
+    $('[data-linhas]', pagina).innerHTML = linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO;
+    $('[data-resumo-carrinho]').hidden = !linhas.length;
+    $('[data-subtotal]').textContent = euro(subtotal);
+  }
+  if ($('[data-finalizar]')) desenharFinalizar();
+}
+
+function ligarEdicao(raiz) {
+  raiz.addEventListener('click', (ev) => {
+    const linhaEl = ev.target.closest('[data-linha]');
+    if (!linhaEl) return;
+    const linhas = lerCarrinho();
+    const l = linhas.find((x) => x.id === linhaEl.dataset.linha);
+    if (!l) return;
+    const q = ev.target.closest('[data-q]');
+    if (q) { l.qtd = Math.max(1, Math.min(LIMITES.quantidade[1], l.qtd + Number(q.dataset.q))); gravarCarrinho(linhas); desenharCarrinhos(); }
+    if (ev.target.closest('[data-remover]')) { gravarCarrinho(linhas.filter((x) => x !== l)); desenharCarrinhos(); aviso('Peça removida do carrinho.'); }
+  });
+  raiz.addEventListener('change', (ev) => {
+    const inp = ev.target.closest('[data-qtd]');
+    if (!inp) return;
+    const linhas = lerCarrinho();
+    const l = linhas.find((x) => x.id === inp.closest('[data-linha]').dataset.linha);
+    if (l) { l.qtd = Math.max(1, Math.min(LIMITES.quantidade[1], parseInt(inp.value, 10) || 1)); gravarCarrinho(linhas); desenharCarrinhos(); }
+  });
+}
+
+function abrirGaveta() {
+  const g = $('[data-gaveta]');
+  if (!g) return;
+  desenharCarrinhos();
+  if (!g.open) g.showModal();
+}
+
+// ── a escolha de uma peça (ficha do produto) ──
+function lerEscolha(form) {
+  const fd = new FormData(form);
+  const e = { opcoes: {} };
+  for (const fs of $$('[data-opcao]', form)) e.opcoes[fs.dataset.opcao] = Number(fd.get(`op-${fs.dataset.opcao}`) ?? 0);
+  for (const k of ['tecido', 'detalhes', 'linha', 'laco', 'renda']) { const v = fd.get(k); if (v) e[k] = String(v); }
+  const t = String(fd.get('texto') ?? '').trim(); if (t) e.texto = t;
+  const d = String(fd.get('data') ?? ''); if (d) e.data = d;
+  const n = String(fd.get('notas') ?? '').trim(); if (n) e.notas = n;
+  e.qtd = Math.max(1, Math.min(LIMITES.quantidade[1], parseInt(fd.get('qtd'), 10) || 1));
+  return e;
+}
+
+const dataBordada = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : '23.05.2026'; };
+
+function atualizarPrevia(raiz, e) {
+  const nome = $('[data-previa-nome]', raiz);
+  if (!nome) return;
+  const fig = $('[data-previa]', raiz);
+  nome.textContent = e.texto || fig.dataset.exemplo;
+  fig.classList.toggle('previa--vazia', !e.texto);
+  const data = $('[data-previa-data]', raiz);
+  if (data) data.textContent = dataBordada(e.data);
+  const linha = catalogo?.linhas.find((l) => l.id === e.linha);
+  $('[data-previa]', raiz)?.style.setProperty('--linha-cor', linha?.cor || '');
+}
+
+function valorEscolhido(fs, form) {
+  const id = fs.dataset.escolha;
+  const v = new FormData(form).get(id);
+  const lista = { tecido: 'tecidos', detalhes: 'detalhes', linha: 'linhas', laco: 'lacos', renda: 'rendas' }[id];
+  const item = catalogo?.[lista]?.find((x) => x.id === v);
+  const el = $('[data-valor]', fs);
+  if (el) el.textContent = item ? (item.id === 'combinar' ? 'a combinar com o tecido' : item.nome) : (fs.querySelector('input[required]') ? 'escolha um' : '');
+}
+
+function marcarErro(form, campo, mensagem) {
+  for (const el of $$('[data-com-erro]', form)) el.removeAttribute('data-com-erro');
+  for (const el of $$('[data-erro]', form)) el.hidden = true;
+  for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
+  const geral = $('[data-erro-geral]', form.closest('section') || document);
+  if (geral) geral.hidden = true;
+  if (!campo && !mensagem) return;
+  let alvo = null;
+  if (campo === 'texto' || campo === 'data') {
+    alvo = $('[data-campo-texto]', form) || form;
+    const inp = $(`[name="${campo}"]`, form); if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); }
+  } else alvo = $(`[data-escolha="${campo}"]`, form) || $(`[data-opcao="${campo}"]`, form);
+  if (alvo) {
+    alvo.setAttribute('data-com-erro', '');
+    const e = $('[data-erro]', alvo);
+    if (e) { e.textContent = mensagem; e.hidden = false; }
+    alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else if (geral) { geral.textContent = mensagem; geral.hidden = false; }
+}
+
+async function ligarFicha() {
+  const form = $('[data-configurar]');
+  if (!form) return;
+  const slug = form.closest('[data-produto]').dataset.produto;
+  await carregarCatalogo();
+  const p = catalogo.produtos[slug];
+  if (!p) return;
+  const preco = $('[data-preco]');
+  const botaoTotal = $('[data-total-botao]');
+  const campoTexto = $('[data-campo-texto]', form);
+  const blocoLinha = $('[data-bloco-linha]', form);
+  const atualizar = () => {
+    const e = lerEscolha(form);
+    if (campoTexto) campoTexto.hidden = !pedeTexto(p, e.opcoes);
+    if (blocoLinha) blocoLinha.hidden = p.personalizacao?.tipo === 'bordado' && !p.personalizacao.data && !(pedeTexto(p, e.opcoes) && e.texto);
+    const r = conferirEscolha(p, { ...e, tecido: e.tecido || catalogo.tecidos[0].id, laco: e.laco || catalogo.lacos[0].id, renda: e.renda || catalogo.rendas[0].id, texto: e.texto || (p.personalizacao?.obrigatoria || Array.isArray(p.personalizacao?.seOpcao) ? 'x' : ''), data: e.data || (p.personalizacao?.data ? '2026-01-01' : '') }, catalogo);
+    if (r.ok) { preco.textContent = euro(r.unitario); botaoTotal.textContent = euro(r.unitario * e.qtd); }
+    for (const fs of $$('[data-escolha]', form)) valorEscolhido(fs, form);
+    atualizarPrevia(form, e);
+  };
+  form.addEventListener('input', atualizar);
+  form.addEventListener('change', (ev) => { atualizar(); if (ev.target.closest('[data-com-erro]')) marcarErro(form); });
+  const qtd = $('[name="qtd"]', form);
+  $('[data-menos]', form)?.addEventListener('click', () => { qtd.value = Math.max(1, (parseInt(qtd.value, 10) || 1) - 1); atualizar(); });
+  $('[data-mais]', form)?.addEventListener('click', () => { qtd.value = Math.min(LIMITES.quantidade[1], (parseInt(qtd.value, 10) || 1) + 1); atualizar(); });
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const e = lerEscolha(form);
+    const r = conferirEscolha(p, e, catalogo);
+    if (!r.ok) { marcarErro(form, r.campo, r.erro); return; }
+    marcarErro(form);
+    juntar({ slug, ...e });
+    aviso(`${p.nome} juntou-se ao carrinho.`);
+    abrirGaveta();
+  });
+  atualizar();
+}
+
+// ── o conjunto de batismo ──
+async function ligarConjunto() {
+  const form = $('[data-conjunto]');
+  if (!form) return;
+  await carregarCatalogo();
+  const resumoEl = $('[data-resumo]', form);
+  const totalEl = $('[data-total]', form);
+  const linhasDoConjunto = () => {
+    const fd = new FormData(form);
+    const pecas = fd.getAll('peca');
+    const base = { texto: String(fd.get('texto') || '').trim(), data: String(fd.get('data') || ''), laco: fd.get('laco') ? String(fd.get('laco')) : '', renda: fd.get('renda') ? String(fd.get('renda')) : '', linha: String(fd.get('linha') || 'combinar') };
+    return pecas.map((slug) => {
+      const p = catalogo.produtos[slug];
+      const l = { slug, qtd: 1, opcoes: {} };
+      for (const o of p.opcoes || []) l.opcoes[o.id] = 0;
+      if (slug === 'caixa-de-batismo') l.opcoes.tamanho = Number(fd.get('caixa') || 0);
+      if (slug === 'concha-de-batismo') { l.opcoes.concha = Number(fd.get('concha-concha') || 0); l.opcoes.enfeite = Number(fd.get('concha-enfeite') || 0); }
+      for (const k of p.escolhas || []) if (base[k]) l[k] = base[k];
+      if (p.personalizacao) { if (base.texto) l.texto = base.texto; if (p.personalizacao.data && base.data) l.data = base.data; }
+      return { p, l };
+    });
+  };
+  const atualizar = () => {
+    const fd = new FormData(form);
+    const itens = linhasDoConjunto();
+    let total = 0;
+    resumoEl.innerHTML = itens.length ? itens.map(({ p, l }) => {
+      const r = conferirEscolha(p, { ...l, laco: l.laco || catalogo.lacos[0].id, renda: l.renda || catalogo.rendas[0].id, texto: l.texto || 'x', data: l.data || '2026-01-01' }, catalogo);
+      const c = r.ok ? r.unitario : 0; total += c;
+      return `<li><span>${esc(p.nome)}</span><span>${euro(c)}</span></li>`;
+    }).join('') : '<li><span>Escolha pelo menos uma peça.</span></li>';
+    totalEl.textContent = itens.length ? euro(total) : '—';
+    $('[data-passo-renda]', form).hidden = !fd.getAll('peca').includes('toalha-de-batismo');
+    $('[data-opcao-caixa]', form).hidden = !fd.getAll('peca').includes('caixa-de-batismo');
+    $('[data-opcao-concha]', form).hidden = !fd.getAll('peca').includes('concha-de-batismo');
+    for (const fs of $$('[data-escolha]', form)) valorEscolhido(fs, form);
+    atualizarPrevia(form, { texto: String(fd.get('texto') || '').trim(), data: String(fd.get('data') || ''), linha: String(fd.get('linha') || '') });
+  };
+  form.addEventListener('input', atualizar);
+  form.addEventListener('change', atualizar);
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const itens = linhasDoConjunto();
+    if (!itens.length) { marcarErro(form, null, 'Escolha pelo menos uma peça.'); const g = $('[data-erro-geral]', form); g.textContent = 'Escolha pelo menos uma peça.'; g.hidden = false; return; }
+    for (const { p, l } of itens) {
+      const r = conferirEscolha(p, l, catalogo);
+      if (!r.ok) {
+        const campo = r.campo === 'texto' ? 'b-nome' : r.campo === 'data' ? 'b-data' : null;
+        marcarErro(form);
+        if (campo) { const inp = $('#' + campo); inp.setAttribute('aria-invalid', 'true'); inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        else marcarErro(form, r.campo, r.erro);
+        const g = $('[data-erro-geral]', form); g.textContent = r.erro; g.hidden = false;
+        return;
+      }
+    }
+    marcarErro(form);
+    for (const { l } of itens) juntar(l);
+    aviso('O conjunto de batismo juntou-se ao carrinho.');
+    abrirGaveta();
+  });
+  atualizar();
+}
+
+// ── finalizar (pré-visualização: o pagamento ainda não está ligado) ──
+function desenharFinalizar() {
+  const raiz = $('[data-finalizar]');
+  const { linhas, subtotal } = calcular(lerCarrinho());
+  const lista = $('[data-resumo-finalizar]');
+  if (!linhas.length) {
+    raiz.innerHTML = `<div class="vazio"><p>O carrinho está vazio.</p><a class="botao botao--acao" href="${BASE}/loja/">Ver a loja</a></div>`;
+    return;
+  }
+  lista.innerHTML = linhas.map(({ l, p, r }) => `<li><span>${l.qtd} × ${esc(p.nome)}<small>${esc(r.resumo.filter((x) => !x.startsWith('Nota')).join(' · '))}</small></span><span>${euro(r.total)}</span></li>`).join('');
+  const zona = $('[data-zona]').value;
+  const portes = portesDe({ entrega: catalogo.entrega }, zona, linhas.map(({ l }) => l), catalogo.produtos);
+  $('[data-f-subtotal]').textContent = euro(subtotal);
+  $('[data-f-portes]').textContent = portes === null ? 'a combinar' : euro(portes);
+  $('[data-f-total]').textContent = portes === null ? '—' : euro(subtotal + portes);
+  $('[data-f-total-botao]').textContent = portes === null ? '' : ` · ${euro(subtotal + portes)}`;
+  $('[data-aviso-europa]').hidden = portes !== null;
+  $('[data-morada]').hidden = portes === null;
+  const pagar = $('[data-pagar]');
+  pagar.disabled = portes === null;
+}
+
+function ligarFinalizar() {
+  const raiz = $('[data-finalizar]');
+  if (!raiz) return;
+  const form = $('[data-form-finalizar]');
+  $('[data-zona]').addEventListener('change', desenharFinalizar);
+  const cp = $('#f-cp');
+  cp.addEventListener('input', () => { const d = cp.value.replace(/\D/g, '').slice(0, 7); cp.value = d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d; });
+  $('[data-pagar]').addEventListener('click', () => {
+    const geral = $('[data-erro-geral]', raiz);
+    geral.hidden = true;
+    for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
+    const morada = !$('[data-morada]').hidden;
+    const obrig = ['#f-nome', '#f-email', '#f-tel', ...(morada ? ['#f-morada', '#f-cp', '#f-local'] : [])].map((s) => $(s));
+    const errado = obrig.find((i) => !i.value.trim() || !i.checkValidity());
+    const nif = $('#f-nif');
+    if (errado || (nif.value && !nif.checkValidity())) {
+      const i = errado || nif;
+      i.setAttribute('aria-invalid', 'true'); i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      geral.textContent = i === nif ? 'O NIF tem 9 algarismos.' : i.id === 'f-cp' ? 'Escreva o código postal assim: 0000-000.' : `Preencha: ${$(`label[for="${i.id}"]`).textContent.toLowerCase()}.`;
+      geral.hidden = false;
+      return;
+    }
+    const meio = $('input[name="pagamento"]:checked', form)?.parentElement.querySelector('strong')?.textContent || 'MB WAY';
+    $('[data-previa-meio]').textContent = meio;
+    $('[data-janela-previa]').showModal();
+  });
+  $('[data-fechar-janela]').addEventListener('click', () => $('[data-janela-previa]').close());
+  $('[data-previa-obrigado]').addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch {} });
+}
+
+// ── os separadores da loja: mudam no sítio, sem voltar ao topo ──
+function ligarLoja() {
+  const loja = $('[data-loja]');
+  if (!loja) return;
+  const trocar = async (href, empurrar = true) => {
+    const painel = $('[data-painel]', loja);
+    painel.setAttribute('aria-busy', 'true');
+    try {
+      const r = await fetch(href);
+      if (!r.ok) throw new Error();
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      painel.replaceWith($('[data-painel]', doc));
+      for (const a of $$('[data-separador]', loja)) { if (new URL(a.href).pathname === new URL(href, location.href).pathname) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+      document.title = doc.title;
+      if (empurrar) history.pushState({ loja: true }, '', href);
+    } catch { location.href = href; }
+  };
+  loja.addEventListener('click', (ev) => {
+    const a = ev.target.closest('[data-separador]');
+    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    trocar(a.href);
+  });
+  addEventListener('popstate', () => { if (location.pathname.includes('/loja/')) trocar(location.href, false); });
+}
+
+// ── a galeria da ficha ──
+function ligarGaleria() {
+  const g = $('[data-galeria]');
+  if (!g) return;
+  const fotos = $('[data-galeria-fotos]', g);
+  const minis = $$('[data-miniatura]', g);
+  if (!minis.length) return;
+  minis.forEach((m, i) => m.addEventListener('click', (ev) => { ev.preventDefault(); fotos.scrollTo({ left: i * fotos.clientWidth, behavior: 'smooth' }); }));
+  fotos.addEventListener('scroll', () => {
+    const i = Math.round(fotos.scrollLeft / fotos.clientWidth);
+    minis.forEach((m, j) => m.setAttribute('aria-current', String(i === j)));
+  }, { passive: true });
+}
+
+// ── a fila que desliza ──
+function ligarFilas() {
+  const fila = $('[data-fila]');
+  if (!fila) return;
+  const passo = () => Math.max(260, fila.clientWidth * 0.7);
+  $('[data-fila-ant]')?.addEventListener('click', () => fila.scrollBy({ left: -passo(), behavior: 'smooth' }));
+  $('[data-fila-seg]')?.addEventListener('click', () => fila.scrollBy({ left: passo(), behavior: 'smooth' }));
+}
+
+// ── cabeçalho e menu ──
+function ligarTopo() {
+  const topo = $('[data-topo]');
+  const marcar = () => topo?.setAttribute('data-sombra', scrollY > 8 ? '1' : '0');
+  addEventListener('scroll', marcar, { passive: true }); marcar();
+  const botao = $('[data-menu-botao]');
+  const menu = $('[data-menu]');
+  botao?.addEventListener('click', () => { const abrir = menu.hidden; menu.hidden = !abrir; botao.setAttribute('aria-expanded', String(abrir)); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && menu && !menu.hidden) { menu.hidden = true; botao.setAttribute('aria-expanded', 'false'); botao.focus(); } });
+  for (const b of $$('[data-abrir-carrinho]')) b.addEventListener('click', abrirGaveta);
+  const g = $('[data-gaveta]');
+  if (g) {
+    $('[data-fechar-gaveta]').addEventListener('click', () => g.close());
+    g.addEventListener('click', (ev) => { if (ev.target === g) g.close(); });
+    ligarEdicao(g);
+  }
+  const pag = $('[data-carrinho-pagina]');
+  if (pag) ligarEdicao(pag);
+}
+
+ligarTopo();
+atualizarConta();
+ligarLoja();
+ligarGaleria();
+ligarFilas();
+ligarFicha();
+ligarConjunto();
+ligarFinalizar();
+if ($('[data-carrinho-pagina]') || $('[data-finalizar]')) desenharCarrinhos();
+addEventListener('storage', (ev) => { if (ev.key === CHAVE) { atualizarConta(); if ($('[data-gaveta]')?.open || $('[data-carrinho-pagina]')) desenharCarrinhos(); } });

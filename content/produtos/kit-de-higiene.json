@@ -1,0 +1,27 @@
+{
+  "nome": "Kit de higiene",
+  "categoria": "muda-e-banho",
+  "ordem": 42,
+  "preco": 27,
+  "frase": "Uma bolsa com tudo arrumado para a hora da muda: toalhitas, fraldas e cremes.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Compartimentos para toalhitas, fraldas e cremes"
+  ],
+  "fonte": "preçário 2026 (27 €)",
+  "fotos": [
+    "kit-de-higiene-1",
+    "kit-de-higiene-2"
+  ]
+}

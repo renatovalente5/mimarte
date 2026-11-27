@@ -1,0 +1,517 @@
+{
+ "almofada-bombom-1": {
+  "alt": "Almofada bombom branca com laços azuis e o nome Henrique Maria bordado",
+  "foco": "50% 50%",
+  "origem": "DDRkT9CC37u_01"
+ },
+ "almofada-de-amamentacao-1": {
+  "alt": "Almofada de amamentação em linho com folho rosa",
+  "foco": "50% 50%",
+  "origem": "C5AqGq0NrFQ_01"
+ },
+ "almofada-decorativa-1": {
+  "alt": "Almofada em linho com folho castanho e o nome Afonso bordado",
+  "foco": "50% 50%",
+  "origem": "DY5iqJDidRO_01"
+ },
+ "almofada-decorativa-2": {
+  "alt": "Almofada de plumetis cru com folho e o nome Tomás bordado a azul",
+  "foco": "50% 50%",
+  "origem": "DSLY7XGAt5x_01"
+ },
+ "almofada-decorativa-3": {
+  "alt": "Almofada terracota com o nome Gaspar bordado, sobre lençol de favo",
+  "foco": "50% 50%",
+  "origem": "DOg9_wOgnEC_01"
+ },
+ "almofada-nuvem-1": {
+  "alt": "Almofada nuvem azul com a oração do Anjo da Guarda bordada e almofada bombom",
+  "foco": "50% 50%",
+  "origem": "DDRkT9CC37u_01"
+ },
+ "amiguinho-1": {
+  "alt": "Coelhinho de peluche com lencinho rosa e o nome bordado na orelha",
+  "foco": "50% 50%",
+  "origem": "DbZA_f9xsDQ_01"
+ },
+ "amiguinho-2": {
+  "alt": "Elefante de peluche com lencinho azul",
+  "foco": "50% 50%",
+  "origem": "Db6bfZLxMgo_01"
+ },
+ "babete-1": {
+  "alt": "Babete branco com o nome Benedita bordado e prende chupeta com laço branco",
+  "foco": "50% 50%",
+  "origem": "DKLFRFiiPm9_01"
+ },
+ "babete-de-linho-1": {
+  "alt": "Babete de linho com o nome Vicente bordado a azul e prende chupeta",
+  "foco": "50% 50%",
+  "origem": "story:09-batismos-2026_31"
+ },
+ "balao-decorativo-1": {
+  "alt": "Balões de tecido em terracota, mostarda e rosa na parede do quarto",
+  "foco": "50% 50%",
+  "origem": "DBreICjiXuY_01"
+ },
+ "bandeirolas-1": {
+  "alt": "Berço com bandeirolas em tons de terra e balões de tecido na parede",
+  "foco": "50% 50%",
+  "origem": "DBlXDWziWU5_01"
+ },
+ "bandeirolas-2": {
+  "alt": "Quarto de bebé com balões de tecido, bandeirolas e colcha",
+  "foco": "50% 50%",
+  "origem": "DBreICjiXuY_01"
+ },
+ "batismo-capa": {
+  "alt": "Toalha de batismo bordada com o nome Benedita, com vela e concha",
+  "foco": "50% 50%",
+  "origem": "DJd3bUHiU6h_01"
+ },
+ "batismo-conjunto": {
+  "alt": "Caixa de batismo aberta com a toalha bordada, a vela e a concha",
+  "foco": "50% 50%",
+  "origem": "DaGNmbTChaq_01"
+ },
+ "brinquedo-urso-1": {
+  "alt": "Ursinho de madeira sobre uma fralda com o nome Lourenço bordado",
+  "foco": "50% 50%",
+  "origem": "DPR8hOsAmkx_01"
+ },
+ "caixa-de-batismo-1": {
+  "alt": "Caixa de batismo em estopa de linho bordada com o nome Duarte e a data",
+  "foco": "50% 50%",
+  "origem": "DIjtVmOiCEz_01"
+ },
+ "caixa-de-batismo-2": {
+  "alt": "Caixa de batismo em linho bordada com o nome Jorge",
+  "foco": "50% 50%",
+  "origem": "DE8KW4iiHr1_01"
+ },
+ "capa-caminha": {
+  "alt": "Caminha de bebé com almofada de folho e o nome Olívia bordado, em tons de rosa",
+  "foco": "50% 50%",
+  "origem": "DgIZ_0jRy65_01"
+ },
+ "capa-fralda": {
+  "alt": "Fralda dupla com o nome Aurora bordado e prende chupeta com laço",
+  "foco": "50% 50%",
+  "origem": "DRnVhS3grQI_01"
+ },
+ "capa-muda-fraldas-1": {
+  "alt": "Capa de muda fraldas com turco branco sobre fundo verde-salva",
+  "foco": "50% 50%",
+  "origem": "Dc3pm5MCuSh_01"
+ },
+ "capa-muda-fraldas-2": {
+  "alt": "Capa de muda fraldas branca com debrum creme sobre favo",
+  "foco": "50% 50%",
+  "origem": "DOg9xkdAtdf_01"
+ },
+ "capa-tapa-ovo": {
+  "alt": "Tapa ovo com laço castanho e o nome Francisco bordado",
+  "foco": "50% 50%",
+  "origem": "DOPlaH1AlQC_01"
+ },
+ "cat-batismo": {
+  "alt": "Toalha e vela de batismo",
+  "foco": "50% 50%",
+  "origem": "DcRs2fxREHA_01"
+ },
+ "cat-caminha": {
+  "alt": "Caminha verde-salva com almofada bordada",
+  "foco": "50% 50%",
+  "origem": "Dc0esr6CjuV_01"
+ },
+ "cat-mantas": {
+  "alt": "Manta rosa com folho e o nome Aurora",
+  "foco": "50% 50%",
+  "origem": "DSyRBAlgidE_01"
+ },
+ "cat-miminhos": {
+  "alt": "Prende chupeta com laço e mola de madeira",
+  "foco": "50% 50%",
+  "origem": "DIhQptCiZGJ_01"
+ },
+ "cat-muda-e-banho": {
+  "alt": "Toalha de banho com capuz bordado",
+  "foco": "50% 50%",
+  "origem": "DV-uiqKAita_01"
+ },
+ "cat-passeio": {
+  "alt": "Tapa ovo com florinhas e laço rosa",
+  "foco": "50% 50%",
+  "origem": "DC2RgdIiaAj_01"
+ },
+ "cestos-de-higiene-1": {
+  "alt": "Dois cestos de tecido com plumetis e folho, em linho",
+  "foco": "50% 50%",
+  "origem": "DIhRkflCIAv_01"
+ },
+ "cestos-de-higiene-2": {
+  "alt": "Cestos de tecido azul e linho com folho",
+  "foco": "50% 50%",
+  "origem": "C4AtiG1NLzE_01"
+ },
+ "colcha-dupla-face-1": {
+  "alt": "Colcha de berço com estampado de cãezinhos e banda castanha com o nome Lélio bordado",
+  "foco": "50% 50%",
+  "origem": "DbtMe1BCqGo_01"
+ },
+ "colcha-dupla-face-2": {
+  "alt": "Caminha verde-salva com colcha de folho e almofada com o nome Matteo bordado",
+  "foco": "50% 50%",
+  "origem": "Dc0esr6CjuV_01"
+ },
+ "colcha-dupla-face-3": {
+  "alt": "Colcha rosa com folho num berço branco, com um elefante de peluche com o nome Olívia",
+  "foco": "50% 50%",
+  "origem": "Dceoz9EicrK_01"
+ },
+ "colcha-dupla-face-4": {
+  "alt": "Colcha em linho rosado com o monograma M bordado e folho rosa",
+  "foco": "50% 50%",
+  "origem": "DVtbtrLgmVO_01"
+ },
+ "concha-de-batismo-1": {
+  "alt": "Concha vieira com flores preservadas brancas",
+  "foco": "50% 50%",
+  "origem": "DIMr2kVC8ZN_01"
+ },
+ "concha-de-batismo-2": {
+  "alt": "Concha de madrepérola com laço de linho cru",
+  "foco": "50% 50%",
+  "origem": "DG0dlpriAw3_01"
+ },
+ "doudou-1": {
+  "alt": "Doudou de musselina com flores bordadas e o nome Maya Bella",
+  "foco": "50% 50%",
+  "origem": "DcyFHSzCgfa_01"
+ },
+ "doudou-2": {
+  "alt": "Doudou com estampado de cãezinhos e o nome Lélio bordado",
+  "foco": "50% 50%",
+  "origem": "Dbu_FI3iwjR_01"
+ },
+ "doudou-3": {
+  "alt": "Doudou cru com orelhas rosa e prende chupeta, com o nome Leonor",
+  "foco": "50% 50%",
+  "origem": "DYXTrtCiC4l_01"
+ },
+ "envelope-primeira-roupinha-1": {
+  "alt": "Envelope da primeira roupinha em linho com aba de plumetis, laço e folho azuis e o nome Frederico",
+  "foco": "50% 50%",
+  "origem": "DKvCGWFiim3_01"
+ },
+ "envelope-primeira-roupinha-2": {
+  "alt": "Envelope da primeira roupinha rosa com laço e folho e o nome Maria Francisca",
+  "foco": "50% 50%",
+  "origem": "DLzrQthivUf_01"
+ },
+ "envelope-primeira-roupinha-3": {
+  "alt": "Envelope da primeira roupinha e porta documentos com folho verde-salva e o nome Salvador",
+  "foco": "50% 50%",
+  "origem": "DI4A8C-iu6a_01"
+ },
+ "escova-1": {
+  "alt": "Escova de cabelo de madeira com o nome Alice gravado, sobre uma toalha",
+  "foco": "50% 50%",
+  "origem": "DBMljtxCzuu_01"
+ },
+ "essencia-1": {
+  "alt": "Frasco de essência têxtil da mim'arte em spray",
+  "foco": "50% 50%",
+  "origem": "CyQAOAlNO6a_01"
+ },
+ "fralda-dupla-1": {
+  "alt": "Fralda dupla branca com folho verde-salva e o nome Matteo bordado",
+  "foco": "50% 50%",
+  "origem": "Dc8qYj7ivWS_01"
+ },
+ "fralda-dupla-2": {
+  "alt": "Fralda dupla com banda de plumetis cru e o nome Afonso bordado",
+  "foco": "50% 50%",
+  "origem": "DY77Gd7RuCg_01"
+ },
+ "fralda-dupla-3": {
+  "alt": "Fralda dupla com folho azul e o nome Tomás bordado a azul",
+  "foco": "50% 50%",
+  "origem": "DSU-1aMgjjH_01"
+ },
+ "fralda-dupla-4": {
+  "alt": "Fralda dupla com banda de raminhos e folho verde e o nome Emília",
+  "foco": "50% 50%",
+  "origem": "DOb1GmHgpt7_01"
+ },
+ "kit-de-higiene-1": {
+  "alt": "Kit de higiene em linho com aba branca, folho e laço rosa",
+  "foco": "50% 50%",
+  "origem": "DSnxxK7Ar3m_01"
+ },
+ "kit-de-higiene-2": {
+  "alt": "Kit de higiene em linho com aba de plumetis e laço verde-menta",
+  "foco": "50% 50%",
+  "origem": "C7hqY8hsXl0_01"
+ },
+ "lencois-1": {
+  "alt": "Lençol de berço com banda de plumetis, folho rosa e o nome Carlota bordado",
+  "foco": "50% 50%",
+  "origem": "DVo1Qz4gkCP_01"
+ },
+ "lencois-2": {
+  "alt": "Lençol de mini berço com o nome Maria Carlota, num moisés de verga",
+  "foco": "50% 50%",
+  "origem": "DN1UBeXRLTT_01"
+ },
+ "lencois-3": {
+  "alt": "Lençóis com raminhos verdes e o nome Tomás, num moisés de verga",
+  "foco": "50% 50%",
+  "origem": "DM2xgB1CdZ2_01"
+ },
+ "manta-de-malha-75-1": {
+  "alt": "Manta de malha branca com o nome Lourenço bordado a azul",
+  "foco": "50% 50%",
+  "origem": "DPPQOWdgjhd_01"
+ },
+ "manta-de-malha-75-2": {
+  "alt": "Manta de malha com o nome Afonso bordado e prende chupeta com laço",
+  "foco": "50% 50%",
+  "origem": "DTLBeEzguqT_01"
+ },
+ "manta-de-malha-90-1": {
+  "alt": "Manta de malha cor de areia com o nome Caio bordado a verde-oliva",
+  "foco": "50% 50%",
+  "origem": "DdA3zsGiH4J_01"
+ },
+ "manta-personalizada-1": {
+  "alt": "Manta rosa de musselina com folho e o nome Aurora bordado",
+  "foco": "50% 50%",
+  "origem": "DSyRBAlgidE_01"
+ },
+ "manta-personalizada-2": {
+  "alt": "Manta verde-salva de musselina com folho e o nome Emília bordado",
+  "foco": "50% 50%",
+  "origem": "DOZeN8ugo4k_01"
+ },
+ "manta-personalizada-3": {
+  "alt": "Manta branca de musselina com folho e o nome Madalena bordado",
+  "foco": "50% 50%",
+  "origem": "DQ_Hrf0jO_N_01"
+ },
+ "manta-personalizada-4": {
+  "alt": "Manta branca com folho e o nome Liana bordado, com uma roca de madeira",
+  "foco": "50% 50%",
+  "origem": "DfAttZexrex_01"
+ },
+ "manta-saco-1": {
+  "alt": "Manta saco em linho com laço creme e o nome Xavier bordado",
+  "foco": "50% 50%",
+  "origem": "DFECBXniyPW_01"
+ },
+ "muda-fraldas-portatil-1": {
+  "alt": "Muda fraldas portátil em linho com aba de plumetis e laço verde-salva",
+  "foco": "50% 50%",
+  "origem": "DEVhe80iKPB_01"
+ },
+ "muda-fraldas-portatil-2": {
+  "alt": "Muda fraldas portátil e kit de higiene com laços verde-oliva e o nome Leonor",
+  "foco": "50% 50%",
+  "origem": "DLA5wgQiK5l_01"
+ },
+ "necessaire-1": {
+  "alt": "Necessaire de tecido com folho rosa",
+  "foco": "50% 50%",
+  "origem": "DbyJm1VCjvN_01"
+ },
+ "ninho-almofadado-1": {
+  "alt": "Ninho almofadado branco com folho, dentro de um berço",
+  "foco": "50% 50%",
+  "origem": "DfS8TfhIPFU_01"
+ },
+ "ninho-almofadado-2": {
+  "alt": "Ninho redutor em tecido claro",
+  "foco": "50% 50%",
+  "origem": "DHDRQ86CLDz_01"
+ },
+ "porta-documentos-1": {
+  "alt": "Porta documentos de plumetis com folho castanho, renda e o nome Afonso bordado",
+  "foco": "50% 50%",
+  "origem": "DWOtHXcgjC2_01"
+ },
+ "porta-documentos-2": {
+  "alt": "Porta documentos em linho com folho rosa e o nome Madalena bordado",
+  "foco": "50% 50%",
+  "origem": "DVZdqOMgvrp_01"
+ },
+ "porta-documentos-3": {
+  "alt": "Porta documentos em linho com folho azul e o nome Vicente bordado",
+  "foco": "50% 50%",
+  "origem": "DR_wxEGAtAX_01"
+ },
+ "porta-documentos-4": {
+  "alt": "Porta documentos de vichy bege com o nome Zé Maria bordado",
+  "foco": "50% 50%",
+  "origem": "DF_P1BuimEs_01"
+ },
+ "prende-chupeta-1": {
+  "alt": "Prende chupeta com laço cru e mola de madeira com o nome Duarte",
+  "foco": "50% 50%",
+  "origem": "DIhQptCiZGJ_01"
+ },
+ "prende-chupeta-2": {
+  "alt": "Prende chupeta com laço rosa e mola com o nome Madalena",
+  "foco": "50% 50%",
+  "origem": "DIBrOVpipfV_01"
+ },
+ "prende-chupeta-3": {
+  "alt": "Prende chupeta com laço azul e mola com o nome Francisco",
+  "foco": "50% 50%",
+  "origem": "DH9NKcTiw53_01"
+ },
+ "prende-chupeta-de-linho-1": {
+  "alt": "Babete e prende chupeta de linho com laço azul e o nome Lourenço",
+  "foco": "50% 50%",
+  "origem": "story:09-batismos-2026_01"
+ },
+ "protetor-de-grades-1": {
+  "alt": "Berço com protetor de grades em linho com folho, lençóis e almofada bordada",
+  "foco": "50% 50%",
+  "origem": "DJUuZ8hi1V3_01"
+ },
+ "protetor-de-grades-2": {
+  "alt": "Protetor de grades em linho com folho rosa e lençol rosa",
+  "foco": "50% 50%",
+  "origem": "DVrhRf4gqQn_01"
+ },
+ "protetor-de-grades-3": {
+  "alt": "Protetor de grades branco com folho rosa e almofada com folho",
+  "foco": "50% 50%",
+  "origem": "DNhwuFgiBlu_01"
+ },
+ "roca-1": {
+  "alt": "Roca de madeira com o nome Francisco gravado, sobre uma fralda",
+  "foco": "50% 50%",
+  "origem": "DGllv51Cj68_01"
+ },
+ "saco-de-pano-cru-1": {
+  "alt": "Saco de pano cru com frase estampada, com escova e roca de madeira",
+  "foco": "50% 50%",
+  "origem": "CzMm2rWtFIh_01"
+ },
+ "saquinho-multiusos-1": {
+  "alt": "Saquinhos de florinhas numerados 1, 2 e 3 para a maternidade",
+  "foco": "50% 50%",
+  "origem": "DBwlEy5iYmS_01"
+ },
+ "saquinho-multiusos-2": {
+  "alt": "Saquinhos multiusos de florinhas com fitas rosa",
+  "foco": "50% 50%",
+  "origem": "DGOpDmsieLD_01"
+ },
+ "saquinho-multiusos-3": {
+  "alt": "Saquinho de vichy azul com o nome Gaspar bordado",
+  "foco": "50% 50%",
+  "origem": "DKp68kEi14V_01"
+ },
+ "sobre-bordado": {
+  "alt": "Pormenor do nome Tomás bordado numa almofada de plumetis",
+  "foco": "50% 50%",
+  "origem": "DSLY7XGAt5x_01"
+ },
+ "sobre-mesa": {
+  "alt": "Porta documentos de florinhas com o nome Carlota bordado",
+  "foco": "50% 50%",
+  "origem": "DFQ-AK9iiOK_01"
+ },
+ "tapa-ovo-1": {
+  "alt": "Tapa ovo de plumetis branco com laço castanho e o nome Francisco bordado",
+  "foco": "50% 50%",
+  "origem": "DOPlaH1AlQC_01"
+ },
+ "tapa-ovo-2": {
+  "alt": "Tapa ovo com florinhas rosa, laço rosa-velho e folho, num ovinho",
+  "foco": "50% 50%",
+  "origem": "DC2RgdIiaAj_01"
+ },
+ "tapa-ovo-3": {
+  "alt": "Tapa ovo branco com laço e folho azuis e o nome Vicente bordado",
+  "foco": "50% 50%",
+  "origem": "DTi7tW8gkjC_01"
+ },
+ "tapa-ovo-4": {
+  "alt": "Tapa ovo branco com laço e folho verde-menta sobre linho",
+  "foco": "50% 50%",
+  "origem": "DBjtvvFitDV_01"
+ },
+ "tapa-pezinhos-1": {
+  "alt": "Tapa pezinhos em linho com banda branca e folho, colocado num ovinho",
+  "foco": "50% 50%",
+  "origem": "DgOHqsjRWWn_01"
+ },
+ "tapa-pezinhos-2": {
+  "alt": "Tapa pezinhos com folho rosa e o nome Leonor bordado, num ovinho",
+  "foco": "50% 50%",
+  "origem": "DVUbo5Lgt1b_01"
+ },
+ "tapa-pezinhos-3": {
+  "alt": "Tapa pezinhos em musselina rosa com banda de florinhas",
+  "foco": "50% 50%",
+  "origem": "DDunM01CWkH_01"
+ },
+ "tapa-pezinhos-4": {
+  "alt": "Tapa pezinhos em linho com banda de vichy bege",
+  "foco": "50% 50%",
+  "origem": "DDXze_BiffE_01"
+ },
+ "toalha-de-banho-1": {
+  "alt": "Toalha de banho cru com capuz e o nome Benedita bordado",
+  "foco": "50% 50%",
+  "origem": "DV-uiqKAita_01"
+ },
+ "toalha-de-banho-2": {
+  "alt": "Toalha de banho com capuz em linho e folho castanho e o nome Afonso",
+  "foco": "50% 50%",
+  "origem": "DTPhAAhAiJI_01"
+ },
+ "toalha-de-banho-3": {
+  "alt": "Toalha de banho com banda de raminhos e o nome Duarte bordado",
+  "foco": "50% 50%",
+  "origem": "DFqoaUAC0NW_01"
+ },
+ "toalha-de-banho-4": {
+  "alt": "Toalha de banho com folho azul e o nome Henrique Maria bordado",
+  "foco": "50% 50%",
+  "origem": "DDVMQfOiNBJ_01"
+ },
+ "toalha-de-batismo-1": {
+  "alt": "Toalha de batismo em linho bordada com o nome Carolina e a data, com vela",
+  "foco": "50% 50%",
+  "origem": "DcRs2fxREHA_01"
+ },
+ "toalha-de-batismo-2": {
+  "alt": "Toalha de batismo bordada a azul com o nome Isaac, concha e vela",
+  "foco": "50% 50%",
+  "origem": "DaIgagYCkSq_01"
+ },
+ "toalha-de-batismo-3": {
+  "alt": "Toalha de batismo bordada com o nome Carlota e um raminho",
+  "foco": "50% 50%",
+  "origem": "DXoDSt3Atrc_01"
+ },
+ "vela-de-batismo-1": {
+  "alt": "Vela de batismo com laço de linho bege e toalha bordada com o nome Gabriel",
+  "foco": "50% 50%",
+  "origem": "DKDYIjNCpSl_01"
+ },
+ "vela-de-batismo-2": {
+  "alt": "Pormenor do laço de linho rosa com flores secas e o acrílico dourado da vela",
+  "foco": "50% 50%",
+  "origem": "DJePC0BigFy_01"
+ },
+ "vela-de-batismo-3": {
+  "alt": "Vela de batismo com laço bege e o nome Simão Diniz",
+  "foco": "50% 50%",
+  "origem": "DMtNhq7CVhc_01"
+ }
+}

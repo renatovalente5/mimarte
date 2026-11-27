@@ -1,0 +1,22 @@
+{
+  "nome": "Amiguinho",
+  "categoria": "miminhos",
+  "ordem": 54,
+  "preco": 22,
+  "frase": "Um peluche de muitos miminhos e grandes aventuras, com o lencinho à escolha e o nome bordado.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "detalhes",
+    "linha"
+  ],
+  "fonte": "publicação de 29 jul 2026 (22 €)",
+  "fotos": [
+    "amiguinho-1",
+    "amiguinho-2"
+  ]
+}

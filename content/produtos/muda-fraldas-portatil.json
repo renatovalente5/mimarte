@@ -1,0 +1,27 @@
+{
+  "nome": "Muda fraldas portátil",
+  "categoria": "passeio",
+  "ordem": 25,
+  "preco": 25,
+  "frase": "Abre-se em qualquer sítio para mudar a fralda e dobra-se como uma carteira. Interior impermeável.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Interior impermeável"
+  ],
+  "fonte": "preçário 2026 (25 €)",
+  "fotos": [
+    "muda-fraldas-portatil-1",
+    "muda-fraldas-portatil-2"
+  ]
+}

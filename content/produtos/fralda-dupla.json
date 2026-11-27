@@ -1,0 +1,30 @@
+{
+  "nome": "Fralda dupla",
+  "categoria": "muda-e-banho",
+  "ordem": 40,
+  "destaque": true,
+  "preco": 16,
+  "frase": "Fralda dupla em algodão, com uma banda de tecido, folho e o nome bordado. A peça mais pedida para oferecer.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "100% algodão",
+    "Bordado incluído"
+  ],
+  "fonte": "preçário 2026 (16 €)",
+  "fotos": [
+    "fralda-dupla-1",
+    "fralda-dupla-2",
+    "fralda-dupla-3",
+    "fralda-dupla-4"
+  ]
+}

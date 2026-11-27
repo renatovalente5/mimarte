@@ -1,0 +1,31 @@
+{
+  "nome": "Ninho almofadado",
+  "categoria": "caminha",
+  "ordem": 13,
+  "preco": 65,
+  "volumoso": true,
+  "frase": "O ninho que acolhe o recém-nascido. Leve e fácil de transportar, com capa removível e lavável na máquina.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Capa removível",
+    "Lavável na máquina",
+    "100% algodão",
+    "Enchimento antialérgico"
+  ],
+  "fonte": "preçário 2026 (65 €)",
+  "fotos": [
+    "ninho-almofadado-1",
+    "ninho-almofadado-2"
+  ]
+}

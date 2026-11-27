@@ -1,0 +1,31 @@
+{
+  "nome": "Vela de batismo",
+  "categoria": "batismo",
+  "ordem": 60,
+  "destaque": true,
+  "preco": 27,
+  "frase": "Vela feita em Fátima, com lacinho de linho, flores preservadas e o acrílico dourado com o nome e a data.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome",
+    "max": 22,
+    "obrigatoria": true,
+    "data": true
+  },
+  "escolhas": [
+    "laco"
+  ],
+  "detalhes": [
+    "Vela de Fátima",
+    "Laço de linho",
+    "Flores preservadas",
+    "Acrílico dourado com o nome e a data"
+  ],
+  "fonte": "preçário batismo (27 €); curiosidades da vela (publicação de 8 abr 2025)",
+  "fotos": [
+    "vela-de-batismo-1",
+    "vela-de-batismo-2",
+    "vela-de-batismo-3"
+  ]
+}

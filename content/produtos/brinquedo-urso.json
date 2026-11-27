@@ -1,0 +1,14 @@
+{
+  "nome": "Brinquedo urso",
+  "categoria": "miminhos",
+  "ordem": 53,
+  "preco": 9,
+  "frase": "Ursinho de madeira para as mãos pequeninas.",
+  "detalhes": [
+    "Madeira"
+  ],
+  "fonte": "preçário 2026 (9 €)",
+  "fotos": [
+    "brinquedo-urso-1"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "nome": "Cestos para a higiene",
+  "categoria": "muda-e-banho",
+  "ordem": 44,
+  "preco": 27,
+  "frase": "Dois cestos reversíveis para os produtos de higiene, as fraldas ou os acessórios de cabelo.",
+  "escolhas": [
+    "tecido",
+    "detalhes"
+  ],
+  "detalhes": [
+    "Conjunto de 2",
+    "Reversíveis",
+    "100% algodão"
+  ],
+  "fonte": "preçário 2026 (27 € o conjunto)",
+  "fotos": [
+    "cestos-de-higiene-1",
+    "cestos-de-higiene-2"
+  ]
+}

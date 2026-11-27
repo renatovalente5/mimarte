@@ -1,0 +1,24 @@
+{
+  "nome": "Manta de malha",
+  "categoria": "mantas",
+  "ordem": 32,
+  "preco": 25,
+  "frase": "Manta de malha maior, para durar mais tempo, com o nome bordado na cor que escolher.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "linha"
+  ],
+  "detalhes": [
+    "90×90 cm",
+    "Bordado incluído"
+  ],
+  "fonte": "preçário 2026 (25 €)",
+  "fotos": [
+    "manta-de-malha-90-1"
+  ]
+}

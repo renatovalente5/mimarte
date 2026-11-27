@@ -1,0 +1,41 @@
+{
+  "nome": "Manta de malha branca ou bege",
+  "categoria": "mantas",
+  "ordem": 31,
+  "preco": 22,
+  "frase": "Manta de malha macia com o nome bordado, em branco ou em bege.",
+  "opcoes": [
+    {
+      "id": "cor",
+      "nome": "Cor",
+      "valores": [
+        {
+          "nome": "Branca",
+          "suplemento": 0
+        },
+        {
+          "nome": "Bege",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "linha"
+  ],
+  "detalhes": [
+    "75×75 cm",
+    "Bordado incluído"
+  ],
+  "fonte": "preçário 2026 (22 €)",
+  "fotos": [
+    "manta-de-malha-75-1",
+    "manta-de-malha-75-2"
+  ]
+}

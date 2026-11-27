@@ -1,0 +1,45 @@
+{
+  "nome": "Envelope da primeira roupinha",
+  "categoria": "passeio",
+  "ordem": 23,
+  "preco": 22,
+  "frase": "Para levar a primeira roupinha do bebé para a maternidade, com o nome bordado. Forrado a algodão, com enchimento antialérgico.",
+  "opcoes": [
+    {
+      "id": "folho",
+      "nome": "Acabamento",
+      "valores": [
+        {
+          "nome": "Sem folho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com folho",
+          "suplemento": 3
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Cerca de 30×40 cm",
+    "Bordado incluído",
+    "Forro 100% algodão"
+  ],
+  "fonte": "preçário 2026 (22 € sem folho, 25 € com folho e bordado)",
+  "fotos": [
+    "envelope-primeira-roupinha-1",
+    "envelope-primeira-roupinha-2",
+    "envelope-primeira-roupinha-3"
+  ]
+}

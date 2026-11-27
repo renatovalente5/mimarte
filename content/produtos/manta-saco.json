@@ -1,0 +1,25 @@
+{
+  "nome": "Manta saco",
+  "categoria": "mantas",
+  "ordem": 33,
+  "preco": 35,
+  "frase": "A manta que envolve o bebé e fecha com um laço, com o nome bordado.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Bordado incluído"
+  ],
+  "fonte": "preçário 2026 (35 €)",
+  "fotos": [
+    "manta-saco-1"
+  ]
+}

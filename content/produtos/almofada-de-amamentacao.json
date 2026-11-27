@@ -1,0 +1,45 @@
+{
+  "nome": "Almofada de amamentação",
+  "categoria": "muda-e-banho",
+  "ordem": 47,
+  "preco": 40,
+  "volumoso": true,
+  "frase": "Para amamentar com conforto, com capa removível e enchimento antialérgico. Lisa ou com folho.",
+  "opcoes": [
+    {
+      "id": "folho",
+      "nome": "Acabamento",
+      "valores": [
+        {
+          "nome": "Sem folho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com folho",
+          "suplemento": 5
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Capa removível",
+    "Enchimento antialérgico",
+    "Lavável na máquina"
+  ],
+  "fonte": "preçário 2026 (40 € sem folho, 45 € com folho)",
+  "fotos": [
+    "almofada-de-amamentacao-1"
+  ]
+}

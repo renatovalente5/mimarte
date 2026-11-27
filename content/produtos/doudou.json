@@ -1,0 +1,40 @@
+{
+  "nome": "Doudou",
+  "categoria": "miminhos",
+  "ordem": 51,
+  "preco": 17,
+  "frase": "A mini fralda de conforto com orelhinhas, com pêlo ou em algodão.",
+  "opcoes": [
+    {
+      "id": "tipo",
+      "nome": "Tipo",
+      "valores": [
+        {
+          "nome": "Com pêlo",
+          "suplemento": 0
+        },
+        {
+          "nome": "Em algodão",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "linha"
+  ],
+  "fonte": "preçário 2026 (17 €)",
+  "fotos": [
+    "doudou-1",
+    "doudou-2",
+    "doudou-3"
+  ]
+}

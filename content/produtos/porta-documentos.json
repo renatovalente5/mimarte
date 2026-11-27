@@ -1,0 +1,30 @@
+{
+  "nome": "Porta documentos",
+  "categoria": "passeio",
+  "ordem": 22,
+  "destaque": true,
+  "preco": 24,
+  "frase": "Para o boletim de saúde, o cartão de cidadão e os papéis do bebé, sempre juntos. Fecha com mola.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Bordado incluído",
+    "Fecho com mola"
+  ],
+  "fonte": "preçário 2026 (24 €)",
+  "fotos": [
+    "porta-documentos-1",
+    "porta-documentos-2",
+    "porta-documentos-3",
+    "porta-documentos-4"
+  ]
+}

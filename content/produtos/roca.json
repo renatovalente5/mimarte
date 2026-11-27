@@ -1,0 +1,21 @@
+{
+  "nome": "Roca",
+  "categoria": "miminhos",
+  "ordem": 52,
+  "preco": 10,
+  "frase": "Roca de madeira com o nome gravado a laser.",
+  "personalizacao": {
+    "tipo": "gravacao",
+    "incluida": true,
+    "rotulo": "Nome a gravar",
+    "max": 14
+  },
+  "detalhes": [
+    "Madeira",
+    "Nome gravado a laser"
+  ],
+  "fonte": "preçário 2026 (10 €)",
+  "fotos": [
+    "roca-1"
+  ]
+}

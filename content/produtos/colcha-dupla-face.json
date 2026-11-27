@@ -1,0 +1,50 @@
+{
+  "nome": "Colcha dupla face",
+  "categoria": "caminha",
+  "ordem": 10,
+  "destaque": true,
+  "preco": 57,
+  "volumoso": true,
+  "frase": "Dois tecidos, um de cada lado: vira-se e o berço muda de cara. Tecidos 100% algodão e enchimento antialérgico, suave e aconchegante.",
+  "opcoes": [
+    {
+      "id": "tamanho",
+      "nome": "Tamanho",
+      "valores": [
+        {
+          "nome": "Berço, 60×120 cm",
+          "suplemento": 0
+        },
+        {
+          "nome": "Mini berço, 50×80 cm",
+          "suplemento": -17
+        }
+      ]
+    }
+  ],
+  "nota": "Para camas até 90 cm, peça-nos o preço por mensagem.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Dupla face",
+    "Tecidos 100% algodão",
+    "Enchimento antialérgico"
+  ],
+  "fonte": "preçário 2026 (berço 57 €, mini berço 40 €)",
+  "fotos": [
+    "colcha-dupla-face-1",
+    "colcha-dupla-face-2",
+    "colcha-dupla-face-3",
+    "colcha-dupla-face-4"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "nome": "Tapa ovo",
+  "categoria": "passeio",
+  "ordem": 20,
+  "destaque": true,
+  "preco": 26,
+  "frase": "Protege da chuvinha, do sol e do frio, sempre com aberturas para o ar circular. Fecha com um laço e abre a meio.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "100% algodão",
+    "Abertura a meio",
+    "Para a cadeira do carro (ovinho)"
+  ],
+  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025)",
+  "fotos": [
+    "tapa-ovo-1",
+    "tapa-ovo-2",
+    "tapa-ovo-3",
+    "tapa-ovo-4"
+  ]
+}

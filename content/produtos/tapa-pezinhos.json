@@ -1,0 +1,47 @@
+{
+  "nome": "Tapa pezinhos",
+  "categoria": "passeio",
+  "ordem": 21,
+  "destaque": true,
+  "preco": 26,
+  "frase": "A mantinha que não cai: veste o ovinho e fica no sítio. No inverno com pêlo por dentro, no verão com tecido waffle.",
+  "opcoes": [
+    {
+      "id": "forro",
+      "nome": "Forro",
+      "valores": [
+        {
+          "nome": "Inverno, com pêlo",
+          "suplemento": 0
+        },
+        {
+          "nome": "Verão, com tecido waffle",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "Para a cadeira do carro (ovinho)",
+    "Forro de inverno ou de verão"
+  ],
+  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025)",
+  "fotos": [
+    "tapa-pezinhos-1",
+    "tapa-pezinhos-2",
+    "tapa-pezinhos-3",
+    "tapa-pezinhos-4"
+  ]
+}

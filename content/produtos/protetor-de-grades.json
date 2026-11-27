@@ -1,0 +1,38 @@
+{
+  "nome": "Protetor de grades",
+  "categoria": "caminha",
+  "ordem": 12,
+  "preco": 47,
+  "volumoso": true,
+  "frase": "Protetor acolchoado para o berço, com 180 cm, liso ou com folho.",
+  "opcoes": [
+    {
+      "id": "folho",
+      "nome": "Acabamento",
+      "valores": [
+        {
+          "nome": "Sem folho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com folho",
+          "suplemento": 4
+        }
+      ]
+    }
+  ],
+  "escolhas": [
+    "tecido",
+    "detalhes"
+  ],
+  "detalhes": [
+    "180 cm",
+    "Enchimento antialérgico"
+  ],
+  "fonte": "preçário 2026 (47 € sem folho, 51 € com folho)",
+  "fotos": [
+    "protetor-de-grades-1",
+    "protetor-de-grades-2",
+    "protetor-de-grades-3"
+  ]
+}

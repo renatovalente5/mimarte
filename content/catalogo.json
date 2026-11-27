@@ -1,0 +1,489 @@
+{
+  "categorias": [
+    {
+      "id": "caminha",
+      "nome": "Caminha",
+      "frase": "Colchas, lençóis, almofadas e o ninho, com o nome bordado.",
+      "foto": "cat-caminha"
+    },
+    {
+      "id": "passeio",
+      "nome": "Passeio",
+      "frase": "Para o ovinho, a maternidade e as saídas.",
+      "foto": "cat-passeio"
+    },
+    {
+      "id": "mantas",
+      "nome": "Mantas",
+      "frase": "Em musselina, malha ou com pêlo, sempre com o nome.",
+      "foto": "cat-mantas"
+    },
+    {
+      "id": "muda-e-banho",
+      "nome": "Muda e banho",
+      "frase": "Fraldas, toalhas, a muda da fralda e a amamentação.",
+      "foto": "cat-muda-e-banho"
+    },
+    {
+      "id": "miminhos",
+      "nome": "Miminhos",
+      "frase": "Prende-chupetas, doudous e pequenos presentes.",
+      "foto": "cat-miminhos"
+    },
+    {
+      "id": "batismo",
+      "nome": "Batismo",
+      "frase": "A vela, a toalha e a concha, com o nome e a data.",
+      "foto": "cat-batismo"
+    }
+  ],
+  "gruposTecidos": [
+    {
+      "id": "lisos",
+      "nome": "Musselinas lisas"
+    },
+    {
+      "id": "texturas",
+      "nome": "Plumetis e bordados"
+    },
+    {
+      "id": "vichy",
+      "nome": "Vichy e riscas"
+    },
+    {
+      "id": "estampados",
+      "nome": "Estampados"
+    }
+  ],
+  "tecidos": [
+    {
+      "id": "musselina-branca",
+      "nome": "Musselina branca",
+      "grupo": "lisos",
+      "cor": "#BDC2BE"
+    },
+    {
+      "id": "musselina-cru",
+      "nome": "Musselina cru",
+      "grupo": "lisos",
+      "cor": "#C6C3B4"
+    },
+    {
+      "id": "musselina-rosa-palido",
+      "nome": "Musselina rosa-pálido",
+      "grupo": "lisos",
+      "cor": "#93847E"
+    },
+    {
+      "id": "musselina-rosa-velho",
+      "nome": "Musselina rosa-velho",
+      "grupo": "lisos",
+      "cor": "#9D716D"
+    },
+    {
+      "id": "musselina-terracota",
+      "nome": "Musselina terracota",
+      "grupo": "lisos",
+      "cor": "#994135"
+    },
+    {
+      "id": "musselina-caramelo",
+      "nome": "Musselina caramelo",
+      "grupo": "lisos",
+      "cor": "#B09580"
+    },
+    {
+      "id": "musselina-chocolate",
+      "nome": "Musselina chocolate",
+      "grupo": "lisos",
+      "cor": "#95775F"
+    },
+    {
+      "id": "musselina-taupe",
+      "nome": "Musselina taupe",
+      "grupo": "lisos",
+      "cor": "#9D9791"
+    },
+    {
+      "id": "musselina-salva",
+      "nome": "Musselina verde-salva",
+      "grupo": "lisos",
+      "cor": "#9D9C8E"
+    },
+    {
+      "id": "musselina-menta",
+      "nome": "Musselina verde-menta",
+      "grupo": "lisos",
+      "cor": "#A1A59C"
+    },
+    {
+      "id": "musselina-azul-ceu",
+      "nome": "Musselina azul-céu",
+      "grupo": "lisos",
+      "cor": "#85A6B9"
+    },
+    {
+      "id": "musselina-azul",
+      "nome": "Musselina azul",
+      "grupo": "lisos",
+      "cor": "#7C889B"
+    },
+    {
+      "id": "plumetis-cru",
+      "nome": "Plumetis cru",
+      "grupo": "texturas",
+      "cor": "#D2CAB9"
+    },
+    {
+      "id": "flores-bordadas",
+      "nome": "Flores bordadas",
+      "grupo": "texturas",
+      "cor": "#B1B4B3"
+    },
+    {
+      "id": "vichy-rosa",
+      "nome": "Vichy rosa",
+      "grupo": "vichy",
+      "cor": "#CAB7B6"
+    },
+    {
+      "id": "vichy-bege",
+      "nome": "Vichy bege",
+      "grupo": "vichy",
+      "cor": "#BFC0BB"
+    },
+    {
+      "id": "vichy-cinza",
+      "nome": "Vichy cinza",
+      "grupo": "vichy",
+      "cor": "#8B8983"
+    },
+    {
+      "id": "vichy-salva",
+      "nome": "Vichy verde-salva",
+      "grupo": "vichy",
+      "cor": "#A3A6A3"
+    },
+    {
+      "id": "vichy-verde",
+      "nome": "Vichy verde",
+      "grupo": "vichy",
+      "cor": "#B7BCB6"
+    },
+    {
+      "id": "vichy-verde-flores",
+      "nome": "Vichy verde com flores",
+      "grupo": "vichy",
+      "cor": "#C5CBC5"
+    },
+    {
+      "id": "vichy-taupe-flores",
+      "nome": "Vichy taupe com flores",
+      "grupo": "vichy",
+      "cor": "#9F9A93"
+    },
+    {
+      "id": "riscas-rosa",
+      "nome": "Riscas rosa",
+      "grupo": "vichy",
+      "cor": "#C3BCB4"
+    },
+    {
+      "id": "riscas-verdes",
+      "nome": "Riscas verdes",
+      "grupo": "vichy",
+      "cor": "#B8C6C3"
+    },
+    {
+      "id": "florinhas-mostarda",
+      "nome": "Florinhas mostarda",
+      "grupo": "estampados",
+      "cor": "#BFBBBA"
+    },
+    {
+      "id": "floral-campestre",
+      "nome": "Floral campestre",
+      "grupo": "estampados",
+      "cor": "#D1CAC2"
+    },
+    {
+      "id": "floral-azul-e-rosa",
+      "nome": "Floral azul e rosa",
+      "grupo": "estampados",
+      "cor": "#B9BDB6"
+    },
+    {
+      "id": "ramagens",
+      "nome": "Ramagens",
+      "grupo": "estampados",
+      "cor": "#A9AAA2"
+    },
+    {
+      "id": "borboletas",
+      "nome": "Borboletas",
+      "grupo": "estampados",
+      "cor": "#AFA49D"
+    },
+    {
+      "id": "estrelas",
+      "nome": "Estrelinhas",
+      "grupo": "estampados",
+      "cor": "#B1B0A7"
+    },
+    {
+      "id": "ursinhos",
+      "nome": "Ursinhos",
+      "grupo": "estampados",
+      "cor": "#BFC4C1"
+    },
+    {
+      "id": "caezinhos",
+      "nome": "Cãezinhos",
+      "grupo": "estampados",
+      "cor": "#CCCDC9"
+    },
+    {
+      "id": "caezinhos-cru",
+      "nome": "Cãezinhos em cru",
+      "grupo": "estampados",
+      "cor": "#C8C0AC"
+    },
+    {
+      "id": "leoes",
+      "nome": "Leões",
+      "grupo": "estampados",
+      "cor": "#B3AD9F"
+    }
+  ],
+  "detalhes": [
+    {
+      "id": "combinar",
+      "nome": "A combinar com o tecido",
+      "cor": null
+    },
+    {
+      "id": "musselina-branca",
+      "nome": "Branca",
+      "cor": "#BDC2BE",
+      "tecido": "musselina-branca"
+    },
+    {
+      "id": "musselina-cru",
+      "nome": "Cru",
+      "cor": "#C6C3B4",
+      "tecido": "musselina-cru"
+    },
+    {
+      "id": "musselina-rosa-palido",
+      "nome": "Rosa-pálido",
+      "cor": "#93847E",
+      "tecido": "musselina-rosa-palido"
+    },
+    {
+      "id": "musselina-rosa-velho",
+      "nome": "Rosa-velho",
+      "cor": "#9D716D",
+      "tecido": "musselina-rosa-velho"
+    },
+    {
+      "id": "musselina-terracota",
+      "nome": "Terracota",
+      "cor": "#994135",
+      "tecido": "musselina-terracota"
+    },
+    {
+      "id": "musselina-caramelo",
+      "nome": "Caramelo",
+      "cor": "#B09580",
+      "tecido": "musselina-caramelo"
+    },
+    {
+      "id": "musselina-chocolate",
+      "nome": "Chocolate",
+      "cor": "#95775F",
+      "tecido": "musselina-chocolate"
+    },
+    {
+      "id": "musselina-taupe",
+      "nome": "Taupe",
+      "cor": "#9D9791",
+      "tecido": "musselina-taupe"
+    },
+    {
+      "id": "musselina-salva",
+      "nome": "Verde-salva",
+      "cor": "#9D9C8E",
+      "tecido": "musselina-salva"
+    },
+    {
+      "id": "musselina-menta",
+      "nome": "Verde-menta",
+      "cor": "#A1A59C",
+      "tecido": "musselina-menta"
+    },
+    {
+      "id": "musselina-azul-ceu",
+      "nome": "Azul-céu",
+      "cor": "#85A6B9",
+      "tecido": "musselina-azul-ceu"
+    },
+    {
+      "id": "musselina-azul",
+      "nome": "Azul",
+      "cor": "#7C889B",
+      "tecido": "musselina-azul"
+    }
+  ],
+  "linhas": [
+    {
+      "id": "combinar",
+      "nome": "A combinar com o tecido",
+      "cor": null
+    },
+    {
+      "id": "bege",
+      "nome": "Bege",
+      "cor": "#C9B59A"
+    },
+    {
+      "id": "castanho",
+      "nome": "Castanho",
+      "cor": "#8B6A52"
+    },
+    {
+      "id": "rosa",
+      "nome": "Rosa",
+      "cor": "#D9A3A8"
+    },
+    {
+      "id": "rosa-velho",
+      "nome": "Rosa-velho",
+      "cor": "#B07D82"
+    },
+    {
+      "id": "lilas",
+      "nome": "Lilás",
+      "cor": "#A890B5"
+    },
+    {
+      "id": "azul",
+      "nome": "Azul",
+      "cor": "#8FA8C8"
+    },
+    {
+      "id": "azul-acinzentado",
+      "nome": "Azul-acinzentado",
+      "cor": "#6F8193"
+    },
+    {
+      "id": "verde-salva",
+      "nome": "Verde-salva",
+      "cor": "#9BAA92"
+    },
+    {
+      "id": "verde-oliva",
+      "nome": "Verde-oliva",
+      "cor": "#7A7A52"
+    },
+    {
+      "id": "cinza",
+      "nome": "Cinza",
+      "cor": "#9A9796"
+    },
+    {
+      "id": "branco",
+      "nome": "Branco",
+      "cor": "#FFFFFF"
+    }
+  ],
+  "lacos": [
+    {
+      "id": "amarelo-pastel",
+      "nome": "Amarelo pastel",
+      "cor": "#E9D4B9"
+    },
+    {
+      "id": "verde-oliva",
+      "nome": "Verde-oliva",
+      "cor": "#AE9E7A"
+    },
+    {
+      "id": "verde-agua",
+      "nome": "Verde-água",
+      "cor": "#C6CAC1"
+    },
+    {
+      "id": "azul-claro",
+      "nome": "Azul-claro",
+      "cor": "#C1C8D0"
+    },
+    {
+      "id": "beringela",
+      "nome": "Beringela",
+      "cor": "#B69393"
+    },
+    {
+      "id": "rosa-malva",
+      "nome": "Rosa-malva",
+      "cor": "#D4B8B3"
+    },
+    {
+      "id": "rosa-claro",
+      "nome": "Rosa-claro",
+      "cor": "#E6D1C9"
+    },
+    {
+      "id": "bege",
+      "nome": "Bege",
+      "cor": "#D3C3B9"
+    },
+    {
+      "id": "cinza-claro",
+      "nome": "Cinza-claro",
+      "cor": "#D3CBC7"
+    },
+    {
+      "id": "perola",
+      "nome": "Pérola",
+      "cor": "#E6D9CF"
+    }
+  ],
+  "rendas": [
+    {
+      "id": "renda-1",
+      "nome": "Renda 1"
+    },
+    {
+      "id": "renda-2",
+      "nome": "Renda 2"
+    },
+    {
+      "id": "renda-3",
+      "nome": "Renda 3"
+    },
+    {
+      "id": "renda-4",
+      "nome": "Renda 4"
+    },
+    {
+      "id": "renda-5",
+      "nome": "Renda 5"
+    },
+    {
+      "id": "renda-6",
+      "nome": "Renda 6"
+    },
+    {
+      "id": "renda-7",
+      "nome": "Renda 7"
+    },
+    {
+      "id": "renda-8",
+      "nome": "Renda 8"
+    },
+    {
+      "id": "renda-9",
+      "nome": "Renda 9"
+    }
+  ]
+}

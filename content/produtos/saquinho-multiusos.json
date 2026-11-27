@@ -1,0 +1,48 @@
+{
+  "nome": "Saquinho multiusos",
+  "categoria": "passeio",
+  "ordem": 24,
+  "preco": 12.5,
+  "frase": "Para as primeiras roupinhas na maternidade, a muda de roupa ou para oferecer com um presente dentro. Forrado a algodão.",
+  "opcoes": [
+    {
+      "id": "bordado",
+      "nome": "Nome bordado",
+      "valores": [
+        {
+          "nome": "Sem nome",
+          "suplemento": 0
+        },
+        {
+          "nome": "Com o nome bordado",
+          "suplemento": 3.5
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22,
+    "seOpcao": [
+      "bordado",
+      1
+    ]
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "30×40 cm",
+    "Forrado a algodão"
+  ],
+  "fonte": "preçário 2026 (12,50 € sem bordado, 16 € com bordado)",
+  "fotos": [
+    "saquinho-multiusos-1",
+    "saquinho-multiusos-2",
+    "saquinho-multiusos-3"
+  ]
+}

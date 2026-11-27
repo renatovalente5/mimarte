@@ -1,0 +1,44 @@
+{
+  "nome": "Caixa de batismo",
+  "categoria": "batismo",
+  "ordem": 63,
+  "preco": 45,
+  "volumoso": true,
+  "frase": "Caixa forrada a estopa de linho, bordada com o nome e a data, para guardar as recordações do dia.",
+  "opcoes": [
+    {
+      "id": "tamanho",
+      "nome": "Para guardar",
+      "valores": [
+        {
+          "nome": "A vela, a toalha e a concha",
+          "suplemento": 0
+        },
+        {
+          "nome": "Os acessórios e a roupa",
+          "suplemento": 20
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome",
+    "max": 22,
+    "obrigatoria": true,
+    "data": true
+  },
+  "escolhas": [
+    "linha"
+  ],
+  "detalhes": [
+    "Estopa de linho",
+    "Bordado incluído"
+  ],
+  "fonte": "preçário batismo (45 € e 65 €)",
+  "fotos": [
+    "caixa-de-batismo-1",
+    "caixa-de-batismo-2"
+  ]
+}

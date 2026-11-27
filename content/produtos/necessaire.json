@@ -1,0 +1,23 @@
+{
+  "nome": "Necessaire",
+  "categoria": "passeio",
+  "ordem": 26,
+  "preco": 25,
+  "frase": "Para os cremes, as escovas e os pequenos essenciais do bebé.",
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": false,
+    "suplemento": 3,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "fonte": "preçário 2026 (25 €)",
+  "fotos": [
+    "necessaire-1"
+  ]
+}

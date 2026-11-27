@@ -1,0 +1,24 @@
+{
+  "nome": "Prende chupeta de linho",
+  "categoria": "batismo",
+  "ordem": 65,
+  "preco": 15,
+  "frase": "Prende chupeta de linho, a combinar com a vela, com o nome gravado na mola de madeira.",
+  "personalizacao": {
+    "tipo": "gravacao",
+    "incluida": true,
+    "rotulo": "Nome a gravar",
+    "max": 14
+  },
+  "escolhas": [
+    "laco"
+  ],
+  "detalhes": [
+    "Linho",
+    "Nome gravado a laser"
+  ],
+  "fonte": "preçário batismo (15 €)",
+  "fotos": [
+    "prende-chupeta-de-linho-1"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "nome": "Toalha de banho com capuz",
+  "categoria": "muda-e-banho",
+  "ordem": 45,
+  "destaque": true,
+  "preco": 22,
+  "frase": "Toalha 100% algodão com o capuz bordado. A de 80 cm é perfeita para a maternidade.",
+  "opcoes": [
+    {
+      "id": "tamanho",
+      "nome": "Tamanho",
+      "valores": [
+        {
+          "nome": "80 cm",
+          "suplemento": 0
+        },
+        {
+          "nome": "100 cm",
+          "suplemento": 3
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "bordado",
+    "incluida": true,
+    "rotulo": "Nome a bordar",
+    "max": 22
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes",
+    "linha"
+  ],
+  "detalhes": [
+    "100% algodão",
+    "Capuz bordado"
+  ],
+  "fonte": "preçário 2026 (22 € 80 cm, 25 € 100 cm)",
+  "fotos": [
+    "toalha-de-banho-1",
+    "toalha-de-banho-2",
+    "toalha-de-banho-3",
+    "toalha-de-banho-4"
+  ]
+}

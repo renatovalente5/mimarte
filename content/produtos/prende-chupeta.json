@@ -1,0 +1,44 @@
+{
+  "nome": "Prende chupeta",
+  "categoria": "miminhos",
+  "ordem": 50,
+  "destaque": true,
+  "preco": 13,
+  "frase": "Prende chupeta de tecido com mola de madeira e o nome gravado a laser. Com ou sem laço.",
+  "opcoes": [
+    {
+      "id": "laco",
+      "nome": "Laço",
+      "valores": [
+        {
+          "nome": "Com laço",
+          "suplemento": 0
+        },
+        {
+          "nome": "Sem laço",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "personalizacao": {
+    "tipo": "gravacao",
+    "incluida": true,
+    "rotulo": "Nome a gravar",
+    "max": 14
+  },
+  "escolhas": [
+    "tecido",
+    "detalhes"
+  ],
+  "detalhes": [
+    "Mola de madeira",
+    "Nome gravado a laser"
+  ],
+  "fonte": "preçário 2026 (13 €)",
+  "fotos": [
+    "prende-chupeta-1",
+    "prende-chupeta-2",
+    "prende-chupeta-3"
+  ]
+}
