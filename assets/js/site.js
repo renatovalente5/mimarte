@@ -409,3 +409,15 @@ ligarConjunto();
 ligarFinalizar();
 if ($('[data-carrinho-pagina]') || $('[data-finalizar]')) desenharCarrinhos();
 addEventListener('storage', (ev) => { if (ev.key === CHAVE) { atualizarConta(); if ($('[data-gaveta]')?.open || $('[data-carrinho-pagina]')) desenharCarrinhos(); } });
+
+// a barra das propostas (pré-visualização) sai quando a linha do Livro de Reclamações está por baixo dela, em vez de a tapar
+const barraPropostas = $('.propostas');
+const linhaLivro = $('footer .rodape__livro')?.parentElement;
+if (barraPropostas && linhaLivro) {
+  const verBarra = () => { const r = linhaLivro.getBoundingClientRect(); barraPropostas.classList.toggle('escondida', r.top < innerHeight && r.bottom > innerHeight - 80); };
+  verBarra();
+  addEventListener('scroll', verBarra, { passive: true });
+  addEventListener('resize', verBarra);
+  // o conteúdo pode mudar de altura depois (o finalizar com o carrinho vazio encolhe): voltar a ver
+  if ('ResizeObserver' in window) new ResizeObserver(verBarra).observe(document.body);
+}

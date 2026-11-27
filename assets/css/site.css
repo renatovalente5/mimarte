@@ -78,6 +78,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--topo) + 16px); }
 body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: var(--letra); font-size: 1.0625rem; line-height: 1.6; font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
+/* a página acaba no rodapé: nas páginas curtas (carrinho, finalizar, 404) o rodapé fica no fundo do ecrã, sem a faixa do
+   fundo da página por baixo dele (regra do Renato, 27 nov 2026) */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }
 [data-variante="c"] body { font-size: 1rem; }
 img, picture, svg { display: block; max-width: 100%; }
 [class*="__foto"] > picture { width: 100%; height: 100%; }
@@ -600,6 +604,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .propostas > span { padding: 0 8px 0 10px; opacity: .75; }
 .propostas a { color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
 .propostas a[aria-current="true"] { background: #fff; color: #2F2A29; }
+.propostas { transition: opacity .25s, transform .25s, visibility 0s; }
+.propostas.escondida { opacity: 0; visibility: hidden; transform: translate(-50%, 18px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
 @media (max-width: 859px) { .pg-produto .propostas, .pg-batismo .propostas, .pg-finalizar .propostas, .pg-carrinho .propostas { display: none; } }
 @media (max-width: 420px) { .propostas a { padding: 7px 9px; } .propostas > span { display: none; } }
 
