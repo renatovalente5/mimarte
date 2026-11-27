@@ -190,7 +190,29 @@ main > :last-child { padding-bottom: var(--espaco); }
 /* A: o texto num painel rosa e as fotografias ao lado */
 [data-variante="a"] .capa__texto { background: var(--rosa); border-radius: var(--raio); padding: clamp(24px, 4vw, 52px); }
 [data-variante="a"] .capa__confianca .icone { color: var(--tinta); }
-@media (max-width: 899px) { [data-variante="a"] .capa__texto { background: transparent; padding: 0; } }
+@media (max-width: 899px) {
+  [data-variante="a"] .capa__texto { padding: 24px 20px 26px; }
+  [data-variante="a"] .capa__fotos { grid-template-columns: 1fr 1fr; }
+  [data-variante="a"] .capa__foto--1 { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; }
+  [data-variante="a"] .capa__foto--2, [data-variante="a"] .capa__foto--3 { display: none; }
+}
+/* B no telemóvel: uma fotografia grande e o texto num cartão por cima */
+@media (max-width: 899px) {
+  [data-variante="b"] .capa__fotos { grid-template-columns: 1fr; }
+  [data-variante="b"] .capa__foto--1 { grid-row: auto; aspect-ratio: 4 / 4.3; }
+  [data-variante="b"] .capa__foto--2, [data-variante="b"] .capa__foto--3 { display: none; }
+  [data-variante="b"] .capa__texto { position: relative; z-index: 2; margin: -96px 10px 0; background: var(--superficie); border-radius: var(--raio); padding: 22px 20px 24px; box-shadow: var(--sombra); }
+}
+/* C no telemóvel: o título ao centro e as três fotografias em fila por baixo */
+@media (max-width: 899px) {
+  [data-variante="c"] .capa__grelha { text-align: center; }
+  [data-variante="c"] .capa h1, [data-variante="c"] .capa__frase { margin-inline: auto; }
+  [data-variante="c"] .capa__botoes { justify-content: center; }
+  [data-variante="c"] .capa__fotos { order: 1; grid-template-columns: 1fr 1.35fr 1fr; grid-template-rows: auto; align-items: end; gap: 10px; }
+  [data-variante="c"] .capa__foto--1 { grid-column: 2; grid-row: 1; aspect-ratio: 4 / 5.2; }
+  [data-variante="c"] .capa__foto--2 { grid-column: 1; grid-row: 1; aspect-ratio: 4 / 5.6; }
+  [data-variante="c"] .capa__foto--3 { grid-column: 3; grid-row: 1; aspect-ratio: 4 / 5.6; }
+}
 /* B: uma fotografia grande com o texto num cartão por cima */
 @media (min-width: 900px) {
   [data-variante="b"] .capa__grelha { grid-template-columns: 1fr; position: relative; }
@@ -202,7 +224,6 @@ main > :last-child { padding-bottom: var(--espaco); }
   [data-variante="b"] .capa h1 { font-size: clamp(2.1rem, 1.2rem + 2.4vw, 3rem); }
   [data-variante="b"] .capa__confianca { display: none; }
 }
-[data-variante="b"] .sobretitulo, [data-variante="b"] h1, [data-variante="b"] h2 { text-transform: none; }
 [data-variante="b"] .sobretitulo { font-family: var(--letra-titulos); letter-spacing: .2em; }
 /* C: o título ao centro e três fotografias em fila */
 @media (min-width: 900px) {
