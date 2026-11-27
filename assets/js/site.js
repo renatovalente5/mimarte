@@ -360,11 +360,13 @@ function ligarGaleria() {
   if (!g) return;
   const fotos = $('[data-galeria-fotos]', g);
   const minis = $$('[data-miniatura]', g);
-  if (!minis.length) return;
+  const pontos = $$('[data-pontos] span', g);
+  if (!minis.length && !pontos.length) return;
   minis.forEach((m, i) => m.addEventListener('click', (ev) => { ev.preventDefault(); fotos.scrollTo({ left: i * fotos.clientWidth, behavior: 'smooth' }); }));
   fotos.addEventListener('scroll', () => {
     const i = Math.round(fotos.scrollLeft / fotos.clientWidth);
     minis.forEach((m, j) => m.setAttribute('aria-current', String(i === j)));
+    pontos.forEach((p, j) => p.toggleAttribute('data-atual', i === j));
   }, { passive: true });
 }
 

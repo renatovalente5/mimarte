@@ -4,7 +4,8 @@ Site da **mim'arte** (@mimarte.geral): enxoval de bebé e batismos feitos à mã
 tecido, as cores e o nome à escolha.
 
 - Pré-visualização: https://renatovalente5.github.io/mimarte/ (noindex; o pagamento ainda não está ligado).
-  Três propostas de desenho: A «Rosa» na raiz, B «Linho» em `/propostas/b/`, C «Algodão» em `/propostas/c/`.
+  Três sites para a cliente escolher, cada um com o seu cabeçalho, rodapé, início, loja e ficha: A «Rosa» na raiz,
+  B «Linho» em `/propostas/b/`, C «Algodão» em `/propostas/c/` (o conteúdo e o carrinho são os mesmos).
 - Conteúdo: `content/` (a loja, o catálogo com as categorias, os tecidos, as cores dos laços e as rendas, e um
   JSON por peça) e `media/` (as fotografias e as amostras, do Instagram da marca).
 - Regras dos preços e das escolhas: `src/lib/regras.mjs` (o carrinho no browser usa a mesma cópia).

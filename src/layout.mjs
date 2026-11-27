@@ -19,8 +19,63 @@ const NAV = [
   ['Sobre nós', '/sobre/'],
 ];
 
+const atualDe = (caminho) => (h) => (caminho === h || (h !== '/' && caminho.startsWith(h)) ? ' aria-current="page"' : '');
+const botaoCarrinho = () => `<button class="topo__botao" type="button" data-abrir-carrinho aria-label="Carrinho" aria-haspopup="dialog">${icone('saco')}<span class="topo__conta" data-conta hidden>0</span></button>`;
+const menuGaveta = (atual) => `<div class="menu" id="menu" data-menu hidden>
+    <nav class="menu__nav contentor" aria-label="Menu">
+      ${NAV.map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}${icone('seta', 'icone icone--p')}</a>`).join('')}
+      <a href="${url('/como-encomendar/')}">Como encomendar${icone('seta', 'icone icone--p')}</a>
+      <a href="${url('/contactos/')}">Contactos${icone('seta', 'icone icone--p')}</a>
+    </nav>
+  </div>`;
+
 function cabecalho(caminho) {
-  const atual = (h) => (caminho === h || (h !== '/' && caminho.startsWith(h)) ? ' aria-current="page"' : '');
+  if (VARIANTE === 'b') return cabecalhoB(caminho);
+  if (VARIANTE === 'c') return cabecalhoC(caminho);
+  return cabecalhoA(caminho);
+}
+
+// B «Linho»: o logótipo inteiro ao centro, o menu dividido pelos dois lados (o telemóvel: ☰ · logótipo · saco)
+function cabecalhoB(caminho) {
+  const atual = atualDe(caminho);
+  const liga = ([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}</a>`;
+  return `<header class="topo topo--b" data-topo>
+  <div class="topo__dentro contentor">
+    <div class="topo__lado">
+      <button class="topo__botao topo__menu" type="button" data-menu-botao aria-expanded="false" aria-controls="menu" aria-label="Menu">${icone('menu')}</button>
+      <nav class="topo__nav" aria-label="Loja">${NAV.slice(0, 2).map(liga).join('')}</nav>
+    </div>
+    <a class="topo__marca" href="${url('/')}" aria-label="mim'arte, página inicial">${logoCompleto('logo-completo logo-topo', '170px')}${logoPalavra('logo-palavra logo-topo-p')}</a>
+    <div class="topo__lado topo__lado--dir">
+      <nav class="topo__nav" aria-label="A marca">${NAV.slice(2).map(liga).join('')}</nav>
+      ${botaoCarrinho()}
+    </div>
+  </div>
+  ${menuGaveta(atual)}
+</header>`;
+}
+
+// C «Algodão»: o menu numa cápsula ao centro; no telemóvel, uma fila de pastilhas sempre à vista (sem ☰)
+function cabecalhoC(caminho) {
+  const atual = atualDe(caminho);
+  const fila = [...NAV, ['Como encomendar', '/como-encomendar/']];
+  return `<header class="topo topo--c" data-topo>
+  <div class="topo__dentro contentor">
+    <a class="topo__marca" href="${url('/')}" aria-label="mim'arte, página inicial">${logoPalavra()}</a>
+    <nav class="topo__nav topo__capsula" aria-label="Principal">
+      ${NAV.map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}</a>`).join('')}
+    </nav>
+    <div class="topo__acoes">
+      <a class="topo__botao topo__insta" href="https://www.instagram.com/mimarte.geral/" rel="noopener" aria-label="Instagram da mim'arte">${icone('instagram')}</a>
+      ${botaoCarrinho()}
+    </div>
+  </div>
+  <nav class="topo__fila" aria-label="Páginas"><div class="topo__fila-dentro">${fila.map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}</a>`).join('')}</div></nav>
+</header>`;
+}
+
+function cabecalhoA(caminho) {
+  const atual = atualDe(caminho);
   return `<header class="topo" data-topo>
   <div class="topo__dentro contentor">
     <a class="topo__marca" href="${url('/')}" aria-label="mim'arte, página inicial">${logoPalavra()}</a>
@@ -43,7 +98,51 @@ function cabecalho(caminho) {
 </header>`;
 }
 
+const legal = () => `<a href="${url('/termos/')}">Termos e condições</a>
+      <a href="${url('/privacidade/')}">Privacidade</a>
+      ${livroReclamacoes({ variante: 'texto', classe: 'rodape__livro' })}`;
+
 function rodape(d) {
+  if (VARIANTE === 'b') return rodapeB(d);
+  if (VARIANTE === 'c') return rodapeC(d);
+  return rodapeA(d);
+}
+
+// B: tudo ao centro, sobre o linho mais escuro
+function rodapeB(d) {
+  const { loja } = d;
+  const links = [['Loja', '/loja/'], ['Batismo', '/batismo/'], ['Tecidos', '/tecidos/'], ['Como encomendar', '/como-encomendar/'], ['Envios e devoluções', '/envios-e-devolucoes/'], ['Contactos', '/contactos/']];
+  return `<footer class="rodape rodape--b">
+  <div class="contentor rodape-b">
+    <a class="rodape-b__logo" href="${url('/')}" aria-label="mim'arte, página inicial">${logoCompleto('logo-completo', '220px')}</a>
+    <p class="rodape-b__frase">${esc(loja.frase)}</p>
+    <nav class="rodape-b__links" aria-label="Rodapé">${links.map(([t, h]) => `<a href="${url(h)}">${t}</a>`).join('')}</nav>
+    <a class="rodape__insta" href="https://www.instagram.com/${loja.instagram}/" rel="noopener">${icone('instagram')}@${esc(loja.instagram)}</a>
+    <div class="rodape-b__legal"><p>© ${new Date().getFullYear()} mim'arte</p><nav aria-label="Informação legal">${legal()}</nav></div>
+  </div>
+</footer>`;
+}
+
+// C: curto, numa linha no computador
+function rodapeC(d) {
+  const { loja } = d;
+  return `<footer class="rodape rodape--c">
+  <div class="contentor rodape-c">
+    <div class="rodape-c__marca">
+      <a href="${url('/')}" aria-label="mim'arte, página inicial">${logoPalavra('logo-palavra')}</a>
+      <p>${esc(loja.frase)}</p>
+    </div>
+    <nav class="rodape-c__links" aria-label="Rodapé">
+      <a href="${url('/loja/')}">Loja</a><a href="${url('/batismo/')}">Batismo</a><a href="${url('/tecidos/')}">Tecidos</a>
+      <a href="${url('/como-encomendar/')}">Como encomendar</a><a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a><a href="${url('/contactos/')}">Contactos</a>
+    </nav>
+    <a class="rodape-c__insta botao-icone" href="https://www.instagram.com/${loja.instagram}/" rel="noopener" aria-label="Instagram @${esc(loja.instagram)}">${icone('instagram')}</a>
+  </div>
+  <div class="contentor rodape__legal"><p>© ${new Date().getFullYear()} mim'arte</p><nav aria-label="Informação legal">${legal()}</nav></div>
+</footer>`;
+}
+
+function rodapeA(d) {
   const { loja } = d;
   return `<footer class="rodape">
   <div class="contentor rodape__dentro">
@@ -98,7 +197,7 @@ function propostas(caminho) {
     const atual = v === VARIANTE;
     return `<a href="${base}${caminho}"${atual ? ' aria-current="true"' : ''}><strong>${v.toUpperCase()}</strong> ${esc(VARIANTES[v].nome)}</a>`;
   }).join('');
-  return `<aside class="propostas" aria-label="Propostas de desenho"><span>Proposta</span>${links}</aside>`;
+  return `<aside class="propostas" aria-label="Os três sites"><span>Site</span>${links}</aside>`;
 }
 
 export function pagina(d, pg) {
