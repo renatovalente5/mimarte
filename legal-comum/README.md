@@ -39,7 +39,7 @@ node cli.mjs cookies --json '{"src":"https://www.google.com/maps/embed?pb=…","
 node cli.mjs privacidade --ficheiro privacidade.json
 ```
 
-Cada saída vem assim: `<!-- legal-comum:ral v1.0.0 --> … <!-- /legal-comum:ral -->`.
+Cada saída vem assim: `<!-- legal-comum:ral v<versão> --> … <!-- /legal-comum:ral -->` (o número da versão da biblioteca; aqui sem número, para o `verificar-versoes.mjs` não tomar o exemplo por um marcador desatualizado nas cópias que levam este README).
 
 **Ver o que está desactualizado**, nas cópias e nos marcadores (só lê; código de saída 1 se houver desactualizados):
 
@@ -221,7 +221,7 @@ API:
 
 ## Testes
 
-`npm test` corre `node --test test/*.test.mjs`: 68 testes, entre eles NIF válido/inválido (dígito de controlo, 123456789), números de telefone em nove formatos, a frase exacta sem «a», promoções com histórico e a janela dos 30 dias, conjuntos cuja soma é o riscado, a fachada do mapa num DOM simulado (`node:vm`: nenhuma escrita antes do clique, escrita no clique, remoção ao retirar), o CLI com marcadores, a instalação numa pasta temporária (dentro de `test/.tmp`) e o verificador de versões.
+`npm test` corre `node --test test/*.test.mjs`: 72 testes, entre eles NIF válido/inválido (dígito de controlo, 123456789), números de telefone em nove formatos, a frase exacta sem «a», promoções com histórico e a janela dos 30 dias, conjuntos cuja soma é o riscado, a fachada do mapa num DOM simulado (`node:vm`: nenhuma escrita antes do clique, escrita no clique, remoção ao retirar), o CLI com marcadores, a instalação numa pasta temporária (dentro de `test/.tmp`) e o verificador de versões.
 
 ## Livro de Reclamações: discreto por omissão (v1.1.0, 22 out 2026)
 
@@ -239,3 +239,20 @@ faz (é o que o DL 24/2014, art. 4.º, n.º 1, al. l), pede), sem frases que emp
 «sem dar justificação», «sem indicar o motivo» nem «basta dizer-nos». O mesmo nos emails das encomendas de cada site.
 
 **Sem «obrigação de pagar» (v1.1.1, 8 nov 2026, a pedido do Renato):** nenhum texto da biblioteca usa a fórmula literal. O botão é «Encomendar e pagar» (ou «Pagar agora» nos sites que já o têm); nas encomendas por WhatsApp ou email, a mensagem leva os artigos, o total com IVA e a forma de pagamento, a loja responde com o resumo e o cliente confirma. É o que o art. 5.º, n.os 3 e 4, do DL 24/2014 pede (reconhecimento expresso da obrigação de pagar), sem a frase feita.
+
+**A grafia nova e o «você» até ao fim (v1.1.4, 1 dez 2026, a revisão do site da Franja Kids):** os textos que vão
+para as páginas e para os emails passam à grafia do Acordo Ortográfico, como o resto dos sites: «atualizada»,
+«diretamente», «retificação», «afetar», «Proteção de Dados», «receção», «exceção», «elétrico ou eletrónico» e
+«Livro de Reclamações Eletrónico» (o nome oficial). A livre resolução dizia «diga-nos… envie… devolve o bem»: agora
+«devolva». A Stripe na privacidade deixa de dizer «pagamentos por cartão» (também faz MB WAY, Multibanco, Apple Pay e
+Google Pay): «pagamentos online (os dados de pagamento vão diretamente para a Stripe)». O teste `test/grafia.test.mjs`
+pára se voltar uma palavra da grafia antiga a um texto (os comentários não contam). Um site que compare frases do
+módulo (como o `AVISO_COMUM` da Franja Kids, que procura «aviso de receção») tem de passar à 1.1.4 com a frase nova.
+
+**Duas palavras que tinham escapado (v1.1.5, 1 dez 2026, a revisão do site da ÚNICA):** os prazos da privacidade
+diziam «Encomendas e facturas» (agora «faturas») e o aviso da forma jurídica `sem-actividade` dizia «Actividade por
+abrir… (sem factura…)» (agora «Atividade… fatura»). O teste da grafia procura agora também «factur» e «activ». Ficam de
+fora, de propósito, o valor `'sem-actividade'` da `formaJuridica`, que os sites escrevem na configuração (é um nome do
+código: mudá-lo partia-os), e o estado «Active» da lista do Data Privacy Framework, que se cita em inglês. O erro do
+teste aponta agora a linha certa do ficheiro (os comentários `/* */` apagavam as mudanças de linha).
+
