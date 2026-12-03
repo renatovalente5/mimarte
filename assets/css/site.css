@@ -296,17 +296,17 @@ main > :last-child { padding-bottom: var(--espaco); }
 .previa__data { font-family: 'Josefin Sans', var(--letra); letter-spacing: .12em; font-size: .9rem; color: var(--linha-cor, #A89380); }
 .previa figcaption { font-size: .85rem; color: var(--tinta-2); }
 .previa--vazia .previa__nome, .previa--vazia .previa__data { opacity: .45; }
-/* o bordado: o tecido esticado num bastidor de madeira, com o parafuso em cima */
-.previa--bordado { justify-items: center; text-align: center; gap: 12px; }
-.previa__bastidor { position: relative; width: min(100%, 248px); aspect-ratio: 1; margin-top: 8px; border-radius: 50%; padding: 9px; background: linear-gradient(150deg, #E6CFAE, #CDA97F 48%, #B8915F); box-shadow: inset 0 0 0 1px rgb(90 60 30 / .25), 0 1px 2px rgb(58 50 47 / .12), 0 12px 26px -14px rgb(58 50 47 / .6); }
-.previa__bastidor::before { content: ""; position: absolute; left: 50%; top: -8px; width: 24px; height: 13px; transform: translateX(-50%); border-radius: 3px; background: linear-gradient(#E3DED8, #A39A91); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
-.previa--bordado .previa__fundo { width: 100%; height: 100%; min-height: 0; padding: 26px 20px; border-radius: 50%; background-color: var(--tecido-cor, #F4EEE6); background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), inset 0 5px 14px rgb(40 30 20 / .16); }
+/* o bordado: uma amostra do tecido escolhido, larga, com o nome grande ao meio. A letra mede-se pela largura da
+   amostra (cqi) e encolhe só para caber numa linha (--ajuste, no site.js); à volta das letras, um halo da cor do
+   tecido acalma o desenho do tecido por trás delas */
+.previa--bordado .previa__fundo { container-type: inline-size; aspect-ratio: 2 / 1; min-height: 0; padding: 16px 24px; border-radius: var(--raio-m); background-color: var(--tecido-cor, #F4EEE6); background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgb(58 50 47 / .08), 0 10px 24px -18px rgb(58 50 47 / .55); }
+.previa--bordado.previa--data .previa__fundo { aspect-ratio: 3 / 2; gap: 6px; }
 .previa--bordado .previa__fundo[style*="--tecido-img"] { background-image: var(--tecido-img); }
-.previa--bordado .previa__nome { font-size: calc(2.5rem * var(--escala-nome, 1) * var(--ajuste, 1)); white-space: nowrap; overflow-wrap: normal; color: var(--linha-cor, var(--linha-auto, #8F7A66)); text-shadow: 0 1px 0 rgb(255 255 255 / .28), 0 -1px 0 rgb(0 0 0 / .12); }
-.previa--bordado .previa__titulo, .previa--bordado .previa__data { color: var(--linha-cor, var(--linha-auto, #8F7A66)); }
-.previa--bordado .previa__titulo { font-size: .68rem; }
-.previa--bordado .previa__data { font-size: .8rem; }
-/* o acrílico dourado da vela */
+.previa--bordado .previa__nome { font-size: calc(3.8rem * var(--escala-nome, 1) * var(--ajuste, 1)); font-size: calc(clamp(2.6rem, 21cqi, 5.2rem) * var(--escala-nome, 1) * var(--ajuste, 1)); line-height: 1.15; white-space: nowrap; overflow-wrap: normal; color: var(--linha-cor, var(--linha-auto, #6E5A4A)); text-shadow: 0 0 14px var(--tecido-cor, #F4EEE6), 0 0 4px var(--tecido-cor, #F4EEE6), 0 1px 0 rgb(255 255 255 / .22), 0 -1px 0 rgb(0 0 0 / .14); }
+.previa--bordado .previa__titulo, .previa--bordado .previa__data { color: var(--linha-cor, var(--linha-auto, #6E5A4A)); text-shadow: 0 0 8px var(--tecido-cor, #F4EEE6); }
+.previa--bordado .previa__titulo { font-size: .75rem; }
+.previa--bordado .previa__data { font-size: .9rem; }
+.previa--bordado.previa--vazia .previa__nome { opacity: .6; }
 .previa--acrilico .previa__fundo { background: linear-gradient(135deg, #FFFFFF, #EEE8DF); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
 .previa--acrilico .previa__nome, .previa--acrilico .previa__titulo, .previa--acrilico .previa__data { color: #A9843A; }
 .previa--gravacao .previa__fundo { background: radial-gradient(circle at 50% 50%, #E8CFAE 0 42%, #DDBF98 43% 60%, #F4EEE6 61%); }

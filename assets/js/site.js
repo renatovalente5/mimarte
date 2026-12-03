@@ -135,24 +135,34 @@ function lerEscolha(form) {
 
 const dataBordada = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : '23.05.2026'; };
 
-// a cor da linha «a combinar com o tecido»: um tom do próprio tecido (mais escuro num tecido claro, mais claro num escuro)
+// a cor da linha «a combinar com o tecido»: um tom do próprio tecido (mais escuro num tecido claro, mais claro num
+// escuro), puxado até se ler bem (contraste de 4,5 com a cor do tecido)
+const luz = (rgb) => rgb.map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })
+  .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
 function linhaAutomatica(hex) {
   const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
   if (!m) return '';
   const n = parseInt(m[1], 16);
   const rgb = [n >> 16, (n >> 8) & 255, n & 255];
-  const claro = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 > 0.5;
-  const alvo = claro ? [91, 70, 54] : [250, 244, 236];
-  const t = claro ? 0.6 : 0.72;
-  return `rgb(${rgb.map((c, i) => Math.round(c + (alvo[i] - c) * t)).join(' ')})`;
+  const L = luz(rgb);
+  const claro = L > 0.18;
+  const alvo = claro ? [52, 40, 33] : [255, 251, 246];
+  let cor = rgb;
+  for (let t = 0.55; t <= 1.001; t += 0.05) {
+    cor = rgb.map((c, i) => Math.round(c + (alvo[i] - c) * t));
+    const l = luz(cor);
+    if ((Math.max(L, l) + 0.05) / (Math.min(L, l) + 0.05) >= 4.5) break;
+  }
+  return `rgb(${cor.join(' ')})`;
 }
 
-// o nome cabe no bastidor numa linha: a letra encolhe até caber
+// o nome cabe na amostra numa linha: a letra encolhe até caber
 function ajustarNome(fig, nome) {
   const fundo = nome.closest('.previa__fundo');
   if (!fig.classList.contains('previa--bordado') || !fundo) return;
   fig.style.setProperty('--ajuste', '1');
-  const livre = fundo.clientWidth - 44;
+  const cs = getComputedStyle(fundo);
+  const livre = fundo.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const largura = nome.scrollWidth;
   if (livre > 0 && largura > livre) fig.style.setProperty('--ajuste', Math.max(0.4, livre / largura).toFixed(3));
 }

@@ -165,7 +165,7 @@ function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null
 </fieldset>`;
 }
 
-// A prévia do nome. O bordado num bastidor: o tecido escolhido por baixo (a amostra; sem tecido, o linho), o nome na
+// A prévia do nome. O bordado numa amostra larga do tecido escolhido (sem tecido, o linho), com o nome grande na
 // letra do bordado e na cor da linha («a combinar» = um tom do próprio tecido). A letra é a delas quando a carregam
 // no painel (content/loja.json → bordado.letra); até lá, a Comforter, e a legenda avisa que pode variar.
 export function previa(d, p, { batismo = false } = {}) {
@@ -178,10 +178,8 @@ export function previa(d, p, { batismo = false } = {}) {
     : { bordado: `Assim fica o nome bordado${variar}.`, gravacao: 'Assim fica o nome gravado a laser na madeira.', estampagem: 'Assim fica o nome estampado.', acrilico: 'Assim fica o nome no acrílico dourado.' }[tipo];
   const exemplo = pers.data ? 'Maria Leonor' : tipo === 'gravacao' ? 'Duarte' : 'Matilde';
   const texto = `${pers.data ? '<span class="previa__titulo">O meu batismo</span>' : ''}<span class="previa__nome" data-previa-nome>${exemplo}</span>${pers.data ? '<span class="previa__data" data-previa-data>23.05.2026</span>' : ''}`;
-  const fundo = tipo === 'bordado'
-    ? `<div class="previa__bastidor"><div class="previa__fundo"${comTecido ? ' data-previa-tecido' : ''}>${texto}</div></div>`
-    : `<div class="previa__fundo">${texto}</div>`;
-  return `<figure class="previa previa--${tipo}${batismo ? ' previa--batismo' : ''} previa--vazia" data-previa data-exemplo="${exemplo}" aria-hidden="true">
+  const fundo = `<div class="previa__fundo"${tipo === 'bordado' && comTecido ? ' data-previa-tecido' : ''}>${texto}</div>`;
+  return `<figure class="previa previa--${tipo}${pers.data ? ' previa--data' : ''}${batismo ? ' previa--batismo' : ''} previa--vazia" data-previa data-exemplo="${exemplo}" aria-hidden="true">
   ${fundo}
   <figcaption>${legenda}</figcaption>
 </figure>`;
