@@ -3,17 +3,12 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const RAIZ = fileURLToPath(new URL('..', import.meta.url));
-// --base=/mimarte --site=https://… --variante=a|b|c --producao
+// --base=/mimarte --site=https://… --producao
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 export const BASE = (arg('base') ?? process.env.BASE ?? '').replace(/\/$/, '');
 export const SITE_URL = (arg('site') ?? process.env.SITE_URL ?? 'http://127.0.0.1:8991').replace(/\/$/, '');
 export const PRODUCAO = process.argv.includes('--producao') || process.env.PRODUCAO === '1';
 export const PREVIA = !PRODUCAO;
-export const VARIANTE = (arg('variante') ?? process.env.VARIANTE ?? 'a').toLowerCase();
-// as propostas B e C usam as imagens da A (--base-img=/mimarte): o site não leva três cópias das fotografias
-export const BASE_IMG = (arg('base-img') ?? BASE).replace(/\/$/, '');
-// as propostas (só na pré-visualização): onde está cada uma, para a barrinha de trocar
-export const PROPOSTAS = arg('propostas') ? JSON.parse(arg('propostas')) : null;
 
 export const lerTexto = (f) => readFileSync(RAIZ + f, 'utf8');
 export const ler = (f) => JSON.parse(lerTexto(f));
@@ -44,8 +39,8 @@ export function carregarFotos(indice) {
   Object.assign(AMOSTRAS, m.amostras || {});
   return FOTOS;
 }
-const ficheiroDe = (f, nome, w, fmt) => `${BASE_IMG}/assets/img/${nome}-${f.resumo}-${w}.${fmt}`;
-export const fotoJpg = (nome) => { const f = FOTOS[nome]; return f ? `${SITE_URL}${BASE_IMG}/assets/img/${nome}-${f.resumo}-${f.jpg}.jpg` : null; };
+const ficheiroDe = (f, nome, w, fmt) => `${BASE}/assets/img/${nome}-${f.resumo}-${w}.${fmt}`;
+export const fotoJpg = (nome) => { const f = FOTOS[nome]; return f ? `${SITE_URL}${BASE}/assets/img/${nome}-${f.resumo}-${f.jpg}.jpg` : null; };
 export const fotoPequena = (nome) => { const f = FOTOS[nome]; return f ? ficheiroDe(f, nome, f.larguras[0], 'webp') : ''; };
 
 /** <picture> com AVIF + WebP em todas as larguras. alt '' = decorativa. */
@@ -66,7 +61,7 @@ export function foto(nome, { sizes = '100vw', classe = '', prioridade = false, l
 export function amostra(chave, altura = 160) {
   const a = AMOSTRAS[chave];
   if (!a) throw new Error('amostra em falta: ' + chave);
-  return `${BASE_IMG}/assets/img/${a}-${altura}.webp`;
+  return `${BASE}/assets/img/${a}-${altura}.webp`;
 }
 
 // ── O logótipo verdadeiro (recortado do fundo rosa: _cliente/ferramentas/logotipo.py) ──

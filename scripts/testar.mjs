@@ -3,12 +3,17 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
+import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
+import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
 const loja = ler('content/loja.json');
 const catalogo = ler('content/catalogo.json');
 const fotos = ler('content/fotos.json');
+const inicio = ler(R.FICHEIROS.inicio);
+const sobre = ler(R.FICHEIROS.sobre);
+const como = ler(R.FICHEIROS.como);
 const produtos = Object.fromEntries(readdirSync(RAIZ + 'content/produtos').filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), { slug: f.slice(0, -5), ...ler('content/produtos/' + f) }]));
 
 let ok = 0;
@@ -16,8 +21,9 @@ const falhas = [];
 const conferir = (cond, msg) => (cond ? ok++ : falhas.push(msg));
 
 // 1. Nenhum problema que bloqueie ou esconda produtos
-const probs = R.problemas({ loja, catalogo, produtos, fotos });
-conferir(!probs.some((p) => p.classe !== 'avisa'), 'problemas no conteúdo: ' + probs.map((p) => p.mensagem).join(' | '));
+const conteudo = { loja, catalogo, produtos, fotos, inicio, sobre, como };
+const probs = R.problemas(conteudo);
+conferir(!probs.length, 'problemas no conteúdo: ' + probs.map((p) => p.mensagem).join(' | '));
 
 // 2. Os preços do «preçário 2026» e do «preçário batismo» (destaques do Instagram)
 const T = 'vichy-rosa';
@@ -64,8 +70,49 @@ conferir(R.portesDe(loja, 'europa', [{ slug: 'fralda-dupla' }], produtos) === nu
 for (const [slug, p] of Object.entries(produtos)) for (const f of p.fotos) conferir(Boolean(fotos[f]?.alt), `${slug}: a fotografia ${f} tem descrição`);
 for (const t of catalogo.tecidos) conferir(/^#[0-9A-F]{6}$/i.test(t.cor), `tecido ${t.id} com cor`);
 
-// 6. Nada de frases proibidas pelo Renato
-const tudo = JSON.stringify({ loja, catalogo, produtos });
+// 6. O que o painel pode estragar: o gerador pára (bloqueia) ou só avisa
+const com = (mudar) => { const c = structuredClone(conteudo); mudar(c); return R.problemas(c); };
+const tem = (lista, classe, chave) => lista.some((p) => p.classe === classe && p.chave === chave);
+conferir(tem(com((c) => { c.loja.bordado = { letra: 'adelia.exe', escala: 1 }; }), 'bloqueia', 'loja:bordado:letra'), 'letra do bordado que não é letra: bloqueia');
+conferir(!com((c) => { c.loja.bordado = { letra: 'adelia.woff2', escala: 1.2 }; }).length, 'letra adelia.woff2 com escala 1,2: aceite');
+conferir(tem(com((c) => { c.loja.bordado.escala = 2; }), 'bloqueia', 'loja:bordado:escala'), 'escala 2: bloqueia');
+conferir(tem(com((c) => { c.inicio.capa.titulo = ' '; }), 'bloqueia', 'inicio:capa:titulo'), 'capa sem título: bloqueia');
+conferir(tem(com((c) => { c.inicio.capa.foto = 'nao-existe'; }), 'bloqueia', 'inicio:capa:foto'), 'capa sem fotografia: bloqueia');
+conferir(tem(com((c) => { c.inicio.pedidos.push('nao-existe'); }), 'avisa', 'inicio:pedidos:nao-existe'), 'mais pedidos com uma peça que não existe: avisa');
+conferir(tem(com((c) => { c.catalogo.tecidos.find((t) => t.id === inicio.tecidos[0]).disponivel = false; }), 'avisa', `inicio:tecidos:${inicio.tecidos[0]}`), 'tecido esgotado na página inicial: avisa');
+conferir(tem(com((c) => { c.sobre.titulo = ''; }), 'bloqueia', 'sobre:titulo'), 'Sobre nós sem título: bloqueia');
+conferir(tem(com((c) => { c.como.passos = []; }), 'avisa', 'como:passos'), 'Como encomendar sem passos: avisa');
+conferir(tem(com((c) => { c.catalogo.tecidos.push({ ...c.catalogo.tecidos[0] }); }), 'bloqueia', `tecido:${catalogo.tecidos[0].id}:repetido`), 'tecido repetido: bloqueia');
+conferir(tem(com((c) => { c.catalogo.categorias[0].foto = ''; }), 'bloqueia', `categoria:${catalogo.categorias[0].id}:foto`), 'categoria sem fotografia: bloqueia');
+
+// 7. Um tecido esgotado («disponivel: false») sai das escolhas sem se apagar
+const esgotado = structuredClone(catalogo);
+esgotado.tecidos.find((t) => t.id === T).disponivel = false;
+conferir(!R.conferirEscolha(produtos['tapa-ovo'], { tecido: T }, esgotado).ok, 'tecido esgotado é recusado');
+conferir(R.conferirEscolha(produtos['tapa-ovo'], { tecido: 'vichy-bege' }, esgotado).ok, 'os outros tecidos continuam');
+const semLaco = structuredClone(catalogo);
+semLaco.lacos.find((l) => l.id === B.laco).disponivel = false;
+conferir(!R.conferirEscolha(produtos['vela-de-batismo'], B, semLaco).ok, 'laço esgotado é recusado');
+
+// 8. O texto que elas escrevem: marcadores, negrito, ligações e nada de HTML
+const M = marcadoresDe(loja);
+conferir(M.pagamentos && M.transportadora && M.antecedencia && M.mensagem.startsWith('https://'), 'os marcadores têm valor');
+conferir(emLinha('Pagamento por {{pagamentos}}.', M) === `Pagamento por ${M.pagamentos}.`, 'marcador trocado');
+conferir(emLinha('{{desconhecido}}', M) === '{{desconhecido}}', 'marcador desconhecido fica como está');
+conferir(emLinha('<b>x</b> & "y"') === '&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;', 'o HTML escapa-se');
+conferir(emLinha('**muito** e *pouco*') === '<strong>muito</strong> e <em>pouco</em>', 'negrito e itálico');
+conferir(/^<a href="[^"]*\/loja\/">a loja<\/a>$/.test(emLinha('[a loja](/loja/)')), 'ligação do site');
+conferir(emLinha('[ig](https://ig.me/m/x)').includes('target="_blank"'), 'ligação de fora abre noutro separador');
+conferir(emLinha('[mau](javascript:void0)') === 'mau' && !emLinha('[mau](javascript:alert(1))').includes('<a'), 'ligação estranha fica só o texto');
+conferir(paragrafos('um\n\ndois') === '<p>um</p>\n<p>dois</p>', 'parágrafos');
+const marcadoresUsados = JSON.stringify({ inicio, sobre, como }).match(/\{\{\w+\}\}/g) || [];
+conferir(marcadoresUsados.every((m) => m.slice(2, -2) in M), 'só marcadores que existem: ' + marcadoresUsados.join(' '));
+
+// 9. Os endereços antigos das propostas (60 em cada) continuam a dar
+conferir(PREFIXOS_ANTIGOS.length === 2 && CAMINHOS_ANTIGOS.length === 60 && new Set(CAMINHOS_ANTIGOS).size === 60, '60 endereços antigos, sem repetidos');
+
+// 10. Nada de frases proibidas pelo Renato
+const tudo = JSON.stringify({ loja, catalogo, produtos, inicio, sobre, como });
 conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
 conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas');
 

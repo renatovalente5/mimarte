@@ -1,10 +1,17 @@
-# A PRÉ-VISUALIZAÇÃO da loja mim'arte, no GitHub Pages: https://renatovalente5.github.io/mimarte/
+# O site da mim'arte no GitHub Pages, no domínio delas desde 3 dez 2026: https://mimartebaby.pt/ (o domínio está nas
+# definições do Pages; o endereço antigo, renatovalente5.github.io/mimarte/, reencaminha). A zona DNS está na
+# Cloudflare (registos do site em DNS only, para o GitHub emitir o certificado).
 #
-# Cada envio para a main constrói as três propostas de desenho (A na raiz, B e C em /propostas/b/ e
-# /propostas/c/), sempre com noindex e sem pagamentos ligados: o finalizar confere tudo e acaba numa janela de
-# pré-visualização; os dados legais por escrever aparecem como «[por confirmar: …]». Quando houver domínio e
-# pagamentos, o site passa para a Cloudflare (o GitHub Pages não serve para vender).
-name: Pré-visualização
+# Cada envio para a main constrói o site: o desenho «Linho» (a proposta B, escolhida pela Diana a 3 dez 2026) na raiz;
+# os endereços das propostas que ela recebeu (/propostas/b/… e /propostas/c/…) levam à mesma página na raiz. AINDA SEM
+# IR PARA O GOOGLE (noindex) e sem pagamentos: faltam a identificação de quem vende (firma, NIF, morada, email), o
+# prazo e os portes, e a conta Stripe. Até lá, o finalizar confere tudo e acaba numa janela de pré-visualização e o que
+# a marca ainda não disse aparece «[por confirmar: …]». Quando houver: --producao aqui (a falta desses dados pára a
+# publicação).
+#
+# O PAINEL (backoffice.mimartebaby.pt) grava no main e acompanha as corridas deste workflow: o job «publicar» acabado
+# bem quer dizer «publicado»; as razões de uma publicação parada são as anotações ::error do gerador.
+name: Publicar
 
 on:
   push:
@@ -14,7 +21,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: pre-visualizacao
+  group: publicar
   cancel-in-progress: true
 
 jobs:
@@ -46,16 +53,22 @@ jobs:
         run: python scripts/imagens.py
       - name: Testar
         run: node scripts/testar.mjs
-      - name: Construir as três propostas
-        run: sh scripts/construir.sh /mimarte https://renatovalente5.github.io
+      - name: Construir o site
+        run: sh scripts/construir.sh "" https://mimartebaby.pt
       - name: Conferir o que sai
         run: |
           set -euo pipefail
-          for f in _site/index.html _site/404.html _site/propostas/b/index.html _site/propostas/c/index.html; do
+          for f in _site/index.html _site/404.html _site/loja/index.html _site/batismo/index.html _site/sobre/index.html \
+                   _site/como-encomendar/index.html _site/propostas/b/index.html _site/propostas/c/loja/index.html; do
             test -f "$f" || { echo "FALTA $f"; exit 1; }
           done
-          grep -q 'name="robots" content="noindex' _site/index.html || { echo "a pré-visualização tem de ser noindex"; exit 1; }
-          grep -q 'data-base="/mimarte"' _site/index.html || { echo "falta a base /mimarte"; exit 1; }
+          grep -q 'name="robots" content="noindex' _site/index.html || { echo "ainda sem dados legais: tem de ser noindex"; exit 1; }
+          grep -q 'data-base=""' _site/index.html || { echo "o site está na raiz do domínio (data-base vazio)"; exit 1; }
+          grep -q 'content="https://mimartebaby.pt/' _site/index.html || { echo "a imagem de partilha tem de ser do domínio"; exit 1; }
+          grep -q 'url=/loja/' _site/propostas/c/loja/index.html || { echo "o endereço antigo /propostas/c/loja/ tem de levar a /loja/"; exit 1; }
+          if grep -rl 'renatovalente5.github.io' _site --include='*.html' --include='*.css' --include='*.js' --include='*.json' | head -1 | grep -q .; then
+            echo "há endereços do github.io no site"; exit 1
+          fi
           echo "ok: $(find _site -type f | wc -l | tr -d ' ') ficheiros"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

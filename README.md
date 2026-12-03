@@ -3,15 +3,18 @@
 Site da **mim'arte** (@mimarte.geral): enxoval de bebé e batismos feitos à mão pela Tânia e pela Diana, com o
 tecido, as cores e o nome à escolha.
 
-- Pré-visualização: https://renatovalente5.github.io/mimarte/ (noindex; o pagamento ainda não está ligado).
-  Três sites para a cliente escolher, cada um com o seu cabeçalho, rodapé, início, loja e ficha: A «Rosa» na raiz,
-  B «Linho» em `/propostas/b/`, C «Algodão» em `/propostas/c/` (o conteúdo e o carrinho são os mesmos).
-- Conteúdo: `content/` (a loja, o catálogo com as categorias, os tecidos, as cores dos laços e as rendas, e um
-  JSON por peça) e `media/` (as fotografias e as amostras, do Instagram da marca).
-- Regras dos preços e das escolhas: `src/lib/regras.mjs` (o carrinho no browser usa a mesma cópia).
+- No ar: https://mimartebaby.pt/ (GitHub Pages; noindex e sem pagamentos até haver os dados legais e a Stripe).
+  O desenho é o «Linho» (a proposta B, escolhida a 3 dez 2026); os endereços das propostas que a Diana recebeu
+  (`/propostas/b/…`, `/propostas/c/…`) levam à mesma página na raiz (`src/reencaminhar.mjs`).
+- Conteúdo, que o painel também edita: `content/` (a loja, o catálogo com as categorias, os tecidos, as cores dos
+  laços e as rendas, um JSON por peça, a página inicial e as páginas «Sobre nós» e «Como encomendar») e `media/`
+  (as fotografias, as amostras dos tecidos e, quando houver, a letra do bordado em `media/letras/`). O modelo está
+  no início de `src/lib/regras.mjs`.
+- Regras dos preços, das escolhas e do conteúdo: `src/lib/regras.mjs` (o carrinho no browser e o painel usam a mesma
+  cópia).
 
 ```sh
 python3 scripts/imagens.py     # versões web das fotografias e das amostras (AVIF/WebP/JPEG, com cache)
-node scripts/testar.mjs        # testes do conteúdo e dos preços
-sh scripts/construir.sh        # gera _site/ com as três propostas (local: http://127.0.0.1:8991)
+node scripts/testar.mjs        # testes do conteúdo, dos preços e das regras
+sh scripts/construir.sh        # gera _site/ (local: http://127.0.0.1:8991)
 ```

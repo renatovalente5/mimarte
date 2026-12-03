@@ -15,11 +15,30 @@
     "porConfirmar": true,
     "transportadora": "CTT",
     "zonas": [
-      { "id": "pt", "nome": "Portugal", "portes": 6, "portesVolume": 8.5 },
-      { "id": "europa", "nome": "Outro país da Europa", "portes": null }
+      {
+        "id": "pt",
+        "nome": "Portugal",
+        "portes": 6,
+        "portesVolume": 8.5
+      },
+      {
+        "id": "europa",
+        "nome": "Outro país da Europa",
+        "portes": null
+      }
     ]
   },
-  "pagamentos": { "meios": ["MB WAY", "Multibanco", "cartão"] },
+  "pagamentos": {
+    "meios": [
+      "MB WAY",
+      "Multibanco",
+      "cartão"
+    ]
+  },
   "prazo": null,
-  "batismoAntecedencia": "cerca de dois meses"
+  "batismoAntecedencia": "cerca de dois meses",
+  "bordado": {
+    "letra": null,
+    "escala": 1
+  }
 }

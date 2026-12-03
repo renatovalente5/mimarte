@@ -1,5 +1,6 @@
 // mim'arte — o que mexe nas páginas: o menu, o carrinho (gaveta e página), a escolha de cada peça com o preço
-// ao vivo, o conjunto de batismo, os separadores da loja, a galeria e o finalizar (pré-visualização).
+// ao vivo e a prévia do bordado, o conjunto de batismo, os separadores da loja, a galeria e o finalizar
+// (pré-visualização).
 // O preço vem SEMPRE das regras (regras.mjs, a mesma cópia do gerador), nunca do que está escrito na página.
 import { conferirEscolha, linhaDoCarrinho, portesDe, pedeTexto, LIMITES } from './regras.mjs';
 
@@ -134,6 +135,28 @@ function lerEscolha(form) {
 
 const dataBordada = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : '23.05.2026'; };
 
+// a cor da linha «a combinar com o tecido»: um tom do próprio tecido (mais escuro num tecido claro, mais claro num escuro)
+function linhaAutomatica(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return '';
+  const n = parseInt(m[1], 16);
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  const claro = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 > 0.5;
+  const alvo = claro ? [91, 70, 54] : [250, 244, 236];
+  const t = claro ? 0.6 : 0.72;
+  return `rgb(${rgb.map((c, i) => Math.round(c + (alvo[i] - c) * t)).join(' ')})`;
+}
+
+// o nome cabe no bastidor numa linha: a letra encolhe até caber
+function ajustarNome(fig, nome) {
+  const fundo = nome.closest('.previa__fundo');
+  if (!fig.classList.contains('previa--bordado') || !fundo) return;
+  fig.style.setProperty('--ajuste', '1');
+  const livre = fundo.clientWidth - 44;
+  const largura = nome.scrollWidth;
+  if (livre > 0 && largura > livre) fig.style.setProperty('--ajuste', Math.max(0.4, livre / largura).toFixed(3));
+}
+
 function atualizarPrevia(raiz, e) {
   const nome = $('[data-previa-nome]', raiz);
   if (!nome) return;
@@ -143,7 +166,16 @@ function atualizarPrevia(raiz, e) {
   const data = $('[data-previa-data]', raiz);
   if (data) data.textContent = dataBordada(e.data);
   const linha = catalogo?.linhas.find((l) => l.id === e.linha);
-  $('[data-previa]', raiz)?.style.setProperty('--linha-cor', linha?.cor || '');
+  fig.style.setProperty('--linha-cor', linha?.cor || '');
+  // o tecido escolhido por baixo do nome (sem tecido, o linho)
+  const fundo = $('[data-previa-tecido]', fig);
+  if (fundo) {
+    const t = catalogo?.tecidos.find((x) => x.id === e.tecido);
+    fundo.style.setProperty('--tecido-img', t ? `url("${t.img2 || t.img}")` : '');
+    fundo.style.setProperty('--tecido-cor', t?.cor || '');
+    fig.style.setProperty('--linha-auto', t ? linhaAutomatica(t.cor) : '');
+  }
+  ajustarNome(fig, nome);
 }
 
 function valorEscolhido(fs, form) {
@@ -189,6 +221,8 @@ async function ligarFicha() {
   const atualizar = () => {
     const e = lerEscolha(form);
     if (campoTexto) campoTexto.hidden = !pedeTexto(p, e.opcoes);
+    const fig = $('[data-previa]', form);
+    if (fig) fig.hidden = !pedeTexto(p, e.opcoes);
     if (blocoLinha) blocoLinha.hidden = p.personalizacao?.tipo === 'bordado' && !p.personalizacao.data && !(pedeTexto(p, e.opcoes) && e.texto);
     const r = conferirEscolha(p, { ...e, tecido: e.tecido || catalogo.tecidos[0].id, laco: e.laco || catalogo.lacos[0].id, renda: e.renda || catalogo.rendas[0].id, texto: e.texto || (p.personalizacao?.obrigatoria || Array.isArray(p.personalizacao?.seOpcao) ? 'x' : ''), data: e.data || (p.personalizacao?.data ? '2026-01-01' : '') }, catalogo);
     if (r.ok) { preco.textContent = euro(r.unitario); botaoTotal.textContent = euro(r.unitario * e.qtd); }
@@ -211,6 +245,7 @@ async function ligarFicha() {
     abrirGaveta();
   });
   atualizar();
+  document.fonts?.ready.then(atualizar);
 }
 
 // ── o conjunto de batismo ──
@@ -274,6 +309,7 @@ async function ligarConjunto() {
     abrirGaveta();
   });
   atualizar();
+  document.fonts?.ready.then(atualizar);
 }
 
 // ── finalizar (pré-visualização: o pagamento ainda não está ligado) ──
@@ -360,23 +396,12 @@ function ligarGaleria() {
   if (!g) return;
   const fotos = $('[data-galeria-fotos]', g);
   const minis = $$('[data-miniatura]', g);
-  const pontos = $$('[data-pontos] span', g);
-  if (!minis.length && !pontos.length) return;
+  if (!minis.length) return;
   minis.forEach((m, i) => m.addEventListener('click', (ev) => { ev.preventDefault(); fotos.scrollTo({ left: i * fotos.clientWidth, behavior: 'smooth' }); }));
   fotos.addEventListener('scroll', () => {
     const i = Math.round(fotos.scrollLeft / fotos.clientWidth);
     minis.forEach((m, j) => m.setAttribute('aria-current', String(i === j)));
-    pontos.forEach((p, j) => p.toggleAttribute('data-atual', i === j));
   }, { passive: true });
-}
-
-// ── a fila que desliza ──
-function ligarFilas() {
-  const fila = $('[data-fila]');
-  if (!fila) return;
-  const passo = () => Math.max(260, fila.clientWidth * 0.7);
-  $('[data-fila-ant]')?.addEventListener('click', () => fila.scrollBy({ left: -passo(), behavior: 'smooth' }));
-  $('[data-fila-seg]')?.addEventListener('click', () => fila.scrollBy({ left: passo(), behavior: 'smooth' }));
 }
 
 // ── cabeçalho e menu ──
@@ -403,21 +428,8 @@ ligarTopo();
 atualizarConta();
 ligarLoja();
 ligarGaleria();
-ligarFilas();
 ligarFicha();
 ligarConjunto();
 ligarFinalizar();
 if ($('[data-carrinho-pagina]') || $('[data-finalizar]')) desenharCarrinhos();
 addEventListener('storage', (ev) => { if (ev.key === CHAVE) { atualizarConta(); if ($('[data-gaveta]')?.open || $('[data-carrinho-pagina]')) desenharCarrinhos(); } });
-
-// a barra das propostas (pré-visualização) sai quando a linha do Livro de Reclamações está por baixo dela, em vez de a tapar
-const barraPropostas = $('.propostas');
-const linhaLivro = $('footer .rodape__livro')?.parentElement;
-if (barraPropostas && linhaLivro) {
-  const verBarra = () => { const r = linhaLivro.getBoundingClientRect(); barraPropostas.classList.toggle('escondida', r.top < innerHeight && r.bottom > innerHeight - 80); };
-  verBarra();
-  addEventListener('scroll', verBarra, { passive: true });
-  addEventListener('resize', verBarra);
-  // o conteúdo pode mudar de altura depois (o finalizar com o carrinho vazio encolhe): voltar a ver
-  if ('ResizeObserver' in window) new ResizeObserver(verBarra).observe(document.body);
-}

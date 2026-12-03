@@ -1,41 +1,61 @@
-// Gera o site em _site/:  node src/build.mjs [--base=/mimarte] [--site=https://…] [--variante=a|b|c] [--saida=_site]
-//                                            [--propostas='{"a":"/mimarte","b":"/mimarte/propostas/b"}'] [--producao]
+// Gera o site em _site/:  node src/build.mjs [--base=] [--site=https://mimartebaby.pt] [--saida=_site] [--producao]
 // Antes: python3 scripts/imagens.py (as fotografias e as amostras em versões web, com cache).
-// O conteúdo está em content/ e as regras em src/lib/regras.mjs: um problema que «bloqueia» pára o build; um
-// que «neutraliza» esconde só aquele produto.
+// O conteúdo está em content/ (o painel edita-o) e as regras em src/lib/regras.mjs: um problema que «bloqueia»
+// pára o build; um que «neutraliza» esconde só aquele produto; um que «avisa» só se escreve. No GitHub Actions, cada
+// problema vai também como anotação (::error / ::warning): é o que o painel lê para dizer porque é que a publicação
+// parou (o site publicado fica como estava).
 import { mkdirSync, rmSync, writeFileSync, cpSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { procurarFrasesProibidas } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
-import { RAIZ, BASE, BASE_IMG, PRODUCAO, PREVIA, VARIANTE, lerTexto, absoluto, url, carregarFotos, FOTOS, fotoPequena, amostra } from './util.mjs';
-import { pagina, VERSAO, VARIANTES } from './layout.mjs';
+import { RAIZ, BASE, PRODUCAO, PREVIA, lerTexto, absoluto, url, esc, carregarFotos, FOTOS, fotoPequena, amostra } from './util.mjs';
+import { pagina, VERSAO } from './layout.mjs';
 import * as P from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SAIDA = RAIZ + (arg('saida') || '_site').replace(/\/?$/, '/');
 const ler = (f) => JSON.parse(lerTexto(f));
-if (!VARIANTES[VARIANTE]) { console.error(`variante «${VARIANTE}» desconhecida (a, b ou c)`); process.exit(1); }
+
+const NO_CI = process.env.GITHUB_ACTIONS === 'true';
+const escaparDados = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escaparPropriedade = (t) => escaparDados(t).replace(/:/g, '%3A').replace(/,/g, '%2C');
+function anotar(nivel, t) {
+  if (!NO_CI) return;
+  const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t));
+  console.log(m ? `::${nivel} title=${escaparPropriedade(m[1])}::${escaparDados(m[2])}` : `::${nivel}::${escaparDados(t)}`);
+}
+function parar(titulo, erros, { tecnico = false } = {}) {
+  console.error(`${titulo}\n` + erros.map((e) => ' - ' + e).join('\n'));
+  for (const e of [...new Set(erros)].slice(0, 10)) anotar('error', tecnico ? `${e} (Só o Renato pode corrigir.)` : e);
+  process.exit(1);
+}
 
 // ── O conteúdo ──
 const loja = ler(R.FICHEIROS.loja);
 const catalogo = ler(R.FICHEIROS.catalogo);
 const fotos = ler(R.FICHEIROS.fotos);
+const inicio = ler(R.FICHEIROS.inicio);
+const sobre = ler(R.FICHEIROS.sobre);
+const como = ler(R.FICHEIROS.como);
 const produtos = Object.fromEntries(readdirSync(RAIZ + R.PASTAS.produtos).filter((f) => f.endsWith('.json')).sort()
   .map((f) => [f.slice(0, -5), { slug: f.slice(0, -5), ...ler(`${R.PASTAS.produtos}/${f}`) }]));
 
 // ── As regras ──
-const problemas = R.problemas({ loja, catalogo, produtos, fotos });
+const problemas = R.problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como });
 for (const p of problemas) console.log(`  ${p.classe === 'avisa' ? '!' : '×'} ${p.mensagem}`);
 const bloqueiam = problemas.filter((p) => p.classe === 'bloqueia');
-if (bloqueiam.length) { console.error('O site não se constrói:\n' + bloqueiam.map((p) => ' - ' + p.mensagem).join('\n')); process.exit(1); }
+if (bloqueiam.length) parar(`A publicação parou: ${bloqueiam.length === 1 ? 'um problema' : `${bloqueiam.length} problemas`} no conteúdo.`, bloqueiam.map((p) => p.mensagem));
+for (const p of problemas.filter((x) => x.classe !== 'bloqueia')) anotar('warning', p.mensagem);
 const escondidos = new Set(problemas.filter((p) => p.classe === 'neutraliza').map((p) => p.chave.split(':')[1]));
 if (PRODUCAO) {
   const falta = ['nome', 'nif', 'morada', 'email'].filter((k) => !loja.empresa?.[k]);
-  if (falta.length) { console.error('Em produção faltam os dados legais da loja: ' + falta.join(', ')); process.exit(1); }
-  if (loja.entrega.porConfirmar) { console.error('Em produção os portes têm de estar confirmados (entrega.porConfirmar).'); process.exit(1); }
-  if (!loja.prazo) { console.error('Em produção falta o prazo de confeção (loja.prazo).'); process.exit(1); }
+  const erros = [];
+  if (falta.length) erros.push('Dados da loja: faltam os dados legais (' + falta.join(', ') + ').');
+  if (loja.entrega.porConfirmar) erros.push('Dados da loja: os portes têm de estar confirmados.');
+  if (!loja.prazo) erros.push('Dados da loja: falta o prazo de confeção.');
+  if (erros.length) parar('Em produção, a lei pede estes dados:', erros);
 }
 
 // ── As fotografias e as amostras ──
@@ -44,7 +64,10 @@ carregarFotos(fotos);
 
 const lista = Object.values(produtos).filter((p) => R.noSite(p) && !escondidos.has(p.slug)).sort((a, b) => (a.ordem ?? 500) - (b.ordem ?? 500));
 const visiveis = Object.fromEntries(lista.map((p) => [p.slug, p]));
-const d = { loja, catalogo, produtos: visiveis, lista };
+// as escolhas com «disponivel: false» saem do site (as páginas, o carrinho e as regras deixam de as aceitar)
+const aVenda = { ...catalogo };
+for (const { lista: l } of Object.values(R.ESCOLHAS)) aVenda[l] = (catalogo[l] || []).filter(R.disponivel);
+const d = { loja, catalogo: aVenda, produtos: visiveis, lista, inicio, paginas: { sobre, como }, fotos };
 
 // ── A saída ──
 rmSync(SAIDA, { recursive: true, force: true });
@@ -52,17 +75,33 @@ mkdirSync(SAIDA + 'assets/img', { recursive: true });
 for (const pasta of ['css', 'js', 'fontes', 'marca']) cpSync(RAIZ + 'assets/' + pasta, SAIDA + 'assets/' + pasta, { recursive: true });
 cpSync(RAIZ + 'src/lib/regras.mjs', SAIDA + 'assets/js/regras.mjs');
 const manifesto = JSON.parse(readFileSync(RAIZ + '.cache/imagens/manifesto.json', 'utf8'));
-if (BASE_IMG === BASE) {   // as propostas B e C usam as imagens da A
-  for (const [nome, f] of Object.entries(manifesto.fotos)) {
-    if (!FOTOS[nome]) continue;
-    for (const x of [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`]) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
-  }
-  for (const n of Object.values(manifesto.amostras)) for (const alt of [160, 320]) cpSync(RAIZ + `.cache/imagens/${n}-${alt}.webp`, SAIDA + `assets/img/${n}-${alt}.webp`);
+for (const [nome, f] of Object.entries(manifesto.fotos)) {
+  if (!FOTOS[nome]) continue;
+  for (const x of [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`]) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
 }
+for (const n of Object.values(manifesto.amostras)) for (const alt of [160, 320]) cpSync(RAIZ + `.cache/imagens/${n}-${alt}.webp`, SAIDA + `assets/img/${n}-${alt}.webp`);
 
 // A versão de cada ficheiro (o GitHub Pages guarda tudo 10 minutos em cache: o «?v=» muda com o conteúdo)
 const resumo = (...fs) => { const h = createHash('sha256'); for (const f of fs) h.update(readFileSync(f)); return h.digest('hex').slice(0, 10); };
-VERSAO.css = resumo(RAIZ + 'assets/css/site.css', RAIZ + 'assets/fontes/fontes.css');
+
+// A letra do nome bordado: a delas (content/loja.json → bordado.letra, um ficheiro de media/letras/ que carregam no
+// painel) ou, sem ela, a Comforter. Uma letra que falte nunca parte o site: fica a Comforter e escreve-se o aviso.
+let cssLetra = '';
+const letra = loja.bordado?.letra;
+if (letra) {
+  const origem = `${RAIZ}${R.PASTAS.letras}/${letra}`;
+  if (R.LETRA_FICHEIRO.test(letra) && existsSync(origem)) {
+    mkdirSync(SAIDA + 'assets/letras', { recursive: true });
+    cpSync(origem, SAIDA + 'assets/letras/' + letra);
+    const formato = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' }[letra.split('.').pop().toLowerCase()];
+    const escala = typeof loja.bordado.escala === 'number' ? loja.bordado.escala : 1;
+    cssLetra = `@font-face{font-family:'Bordado';font-style:normal;font-weight:400;font-display:swap;src:url(../letras/${letra}?v=${resumo(origem)}) format('${formato}')}\n:root{--escala-nome:${escala}}\n`;
+  } else console.warn(`  ! a letra do bordado «${letra}» não está em ${R.PASTAS.letras}/: fica a Comforter`);
+}
+d.letraPropria = Boolean(cssLetra);
+const fontesCss = readFileSync(RAIZ + 'assets/fontes/fontes.css', 'utf8') + cssLetra;
+writeFileSync(SAIDA + 'assets/fontes/fontes.css', fontesCss);
+VERSAO.css = createHash('sha256').update(readFileSync(RAIZ + 'assets/css/site.css')).update(fontesCss).digest('hex').slice(0, 10);
 VERSAO.js = resumo(RAIZ + 'assets/js/site.js', RAIZ + 'src/lib/regras.mjs');
 writeFileSync(SAIDA + 'assets/js/site.js', readFileSync(RAIZ + 'assets/js/site.js', 'utf8').replace("from './regras.mjs'", `from './regras.mjs?v=${VERSAO.js}'`));
 
@@ -74,11 +113,11 @@ const dadosBrowser = {
     personalizacao: p.personalizacao || null, escolhas: p.escolhas || [],
     foto: fotoPequena(p.fotos[0]), url: url(`/loja/${p.categoria}/${p.slug}/`),
   }])),
-  tecidos: catalogo.tecidos.map((t) => ({ id: t.id, nome: t.nome, img: amostra('tecido:' + t.id) })),
-  detalhes: catalogo.detalhes.map((t) => ({ id: t.id, nome: t.nome, img: t.id === 'combinar' ? null : amostra('tecido:' + t.id) })),
-  linhas: catalogo.linhas,
-  lacos: catalogo.lacos.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor, img: amostra('laco:' + t.id) })),
-  rendas: catalogo.rendas.map((t) => ({ id: t.id, nome: t.nome, img: amostra('renda:' + t.id) })),
+  tecidos: aVenda.tecidos.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor || null, img: amostra('tecido:' + t.id), img2: amostra('tecido:' + t.id, 320) })),
+  detalhes: aVenda.detalhes.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor || null, img: t.id === 'combinar' ? null : amostra('tecido:' + t.id) })),
+  linhas: aVenda.linhas,
+  lacos: aVenda.lacos.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor, img: amostra('laco:' + t.id) })),
+  rendas: aVenda.rendas.map((t) => ({ id: t.id, nome: t.nome, img: amostra('renda:' + t.id) })),
   entrega: loja.entrega, instagram: loja.instagram,
 };
 mkdirSync(SAIDA + 'assets/dados', { recursive: true });
@@ -86,7 +125,7 @@ writeFileSync(SAIDA + 'assets/dados/catalogo.json', JSON.stringify(dadosBrowser)
 
 // ── As páginas ──
 const paginas = [
-  P.inicio(d), P.loja(d), ...catalogo.categorias.map((c) => P.loja(d, c.id)), ...lista.map((p) => P.produto(d, p)),
+  P.inicio(d), P.loja(d), ...aVenda.categorias.map((c) => P.loja(d, c.id)), ...lista.map((p) => P.produto(d, p)),
   P.batismo(d), P.tecidos(d), P.sobre(d), P.comoEncomendar(d),
   P.carrinho(d), P.finalizar(d), P.obrigado(d), ...paginasDeTexto(loja), P.naoEncontrada(d),
 ];
@@ -98,7 +137,37 @@ for (const pg of paginas) {
   writeFileSync(destino, html);
   for (const f of procurarFrasesProibidas(html)) frases.push(`${pg.caminho}: ${f.frase || f}`);
 }
-if (frases.length) { console.error('Frases proibidas (legal-comum):\n' + frases.join('\n')); process.exit(1); }
+if (frases.length) parar('Frases proibidas (legal-comum):', frases, { tecnico: true });
+
+// ── Os endereços das propostas B e C que a Diana recebeu: levam à mesma página do site ──
+const { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } = await import('./reencaminhar.mjs');
+const existe = new Set(paginas.map((pg) => pg.caminho));
+const destinoDe = (c) => (existe.has(c) ? c : c.startsWith('/loja/') ? (existe.has(c.replace(/[^/]+\/$/, '')) ? c.replace(/[^/]+\/$/, '') : '/loja/') : '/');
+let stubs = 0;
+for (const prefixo of PREFIXOS_ANTIGOS) {
+  for (const c of CAMINHOS_ANTIGOS) {
+    const para = destinoDe(c);
+    if (para !== c) console.warn(`  ~ ${prefixo}${c} → ${para} (a página já não existe)`);
+    const href = url(para);
+    mkdirSync(SAIDA + (prefixo + c).slice(1), { recursive: true });
+    writeFileSync(SAIDA + (prefixo + c).slice(1) + 'index.html', `<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>mim'arte</title>
+<link rel="canonical" href="${esc(absoluto(para))}">
+<meta http-equiv="refresh" content="0; url=${esc(href)}">
+</head>
+<body>
+<p><a id="ir" href="${esc(href)}">mim'arte</a></p>
+<script>location.replace(document.getElementById('ir').href + location.search + location.hash);</script>
+</body>
+</html>
+`);
+    stubs += 1;
+  }
+}
 
 // ── robots.txt e sitemap (só as páginas de destino; as legais ficam de fora, com noindex) ──
 const indexaveis = paginas.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
@@ -108,4 +177,4 @@ if (!PREVIA) {
   writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => `<url><loc>${absoluto(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 }
 writeFileSync(SAIDA + '.nojekyll', '');
-console.log(`site ${VARIANTE.toUpperCase()}: ${paginas.length} páginas (${lista.length} produtos) em ${SAIDA.replace(RAIZ, '')}${BASE ? ` com base ${BASE}` : ''}${PREVIA ? ', pré-visualização (noindex)' : ''}`);
+console.log(`site: ${paginas.length} páginas (${lista.length} produtos) e ${stubs} reencaminhamentos em ${SAIDA.replace(RAIZ, '')}${BASE ? ` com base ${BASE}` : ''}${PREVIA ? ', pré-visualização (noindex)' : ''}${d.letraPropria ? `, letra do bordado: ${letra}` : ''}`);

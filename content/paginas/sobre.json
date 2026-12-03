@@ -1,0 +1,34 @@
+{
+  "titulo": "Somos a Tânia e a Diana",
+  "frase": "Duas mães e amigas, unidas pelo amor à maternidade e à criação de peças especiais para bebés e famílias.",
+  "descricao": "A mim'arte é a Tânia e a Diana, duas mães e amigas que fazem à mão o enxoval do bebé e os acessórios de batismo.",
+  "texto": "Começámos esta página antes de sermos mães, movidas pela paixão pelo universo do bebé. Com a maternidade, conseguimos melhorar e ajustar os nossos produtos às necessidades reais e às falhas que encontrámos em alguns produtos.",
+  "pessoas": [
+    {
+      "nome": "Tânia",
+      "frase": "Mãe da Camila e do Pedro"
+    },
+    {
+      "nome": "Diana",
+      "frase": "Mãe da Caetana e do Bento"
+    }
+  ],
+  "fotos": [
+    "sobre-bordado",
+    "sobre-mesa"
+  ],
+  "valores": [
+    {
+      "titulo": "Conforto",
+      "texto": "Algodão, musselina e enchimento antialérgico, macios para a pele do bebé."
+    },
+    {
+      "titulo": "Qualidade",
+      "texto": "Cada peça é revista e fotografada antes de sair, e só a enviamos depois de a aprovar."
+    },
+    {
+      "titulo": "Produção artesanal",
+      "texto": "Cortamos, cosemos e bordamos tudo à mão, por ordem de chegada das encomendas."
+    }
+  ]
+}

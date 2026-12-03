@@ -1,0 +1,45 @@
+{
+  "titulo": "Como encomendar",
+  "frase": "Do tecido ao envio, em cinco passos.",
+  "descricao": "Como encomendar na mim'arte: escolhe a peça, o tecido e o nome, paga no site, e recebe fotografias para aprovar antes do envio.",
+  "passos": [
+    {
+      "titulo": "Escolha e personalize",
+      "texto": "Na página de cada peça escolhe o tecido, as cores e o nome, e vê logo o preço."
+    },
+    {
+      "titulo": "Pague no site",
+      "texto": "Com {{pagamentos}}. Recebe logo a confirmação por email."
+    },
+    {
+      "titulo": "Confeção",
+      "texto": "Todas as peças são feitas com carinho e dedicação, respeitando a ordem de entrada das encomendas."
+    },
+    {
+      "titulo": "Fotografias e aprovação",
+      "texto": "Quando a encomenda estiver pronta, enviamos-lhe fotografias. O envio só é feito depois da sua aprovação."
+    },
+    {
+      "titulo": "Envio",
+      "texto": "Enviamos pelos {{transportadora}}."
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "Posso pedir uma peça diferente das da loja?",
+      "resposta": "Sim. Envie-nos uma [mensagem no Instagram]({{mensagem}}) com a ideia e dizemos-lhe o preço."
+    },
+    {
+      "pergunta": "Enviam para fora de Portugal?",
+      "resposta": "Sim, para toda a Europa. Os portes dependem do país: fale connosco antes de encomendar e dizemos-lhe o valor."
+    },
+    {
+      "pergunta": "E se não souber que tecido escolher?",
+      "resposta": "Deixe o folho e o laço «a combinar com o tecido», ou escreva-nos uma nota: combinamos as cores por si."
+    },
+    {
+      "pergunta": "Com quanto tempo devo encomendar para um batismo?",
+      "resposta": "Com {{antecedencia}} de antecedência, sobretudo na primavera e no verão."
+    }
+  ]
+}

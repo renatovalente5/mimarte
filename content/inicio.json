@@ -1,0 +1,40 @@
+{
+  "capa": {
+    "sobretitulo": "Feito à mão, com o nome bordado",
+    "titulo": "O enxoval do seu bebé, feito à mão",
+    "texto": "Fraldas, mantas, a caminha e o batismo. Escolha o tecido, as cores e o nome: nós fazemos a peça para si.",
+    "foto": "capa-caminha",
+    "legenda": "A caminha da Olívia"
+  },
+  "faixa": [
+    "Feito à mão",
+    "Bordado com o nome",
+    "Envios para Portugal e Europa"
+  ],
+  "pedidos": [
+    "fralda-dupla",
+    "tapa-ovo",
+    "manta-personalizada",
+    "porta-documentos"
+  ],
+  "batismo": {
+    "foto": "batismo-capa",
+    "titulo": "O batismo, com o nome e a data",
+    "texto": "A vela, a toalha de linho e a concha, com o laço na cor que escolher. Pode ver o conjunto a ganhar forma antes de encomendar."
+  },
+  "tecidos": [
+    "vichy-bege",
+    "musselina-rosa-velho",
+    "florinhas-mostarda",
+    "musselina-salva",
+    "plumetis-cru",
+    "riscas-rosa",
+    "musselina-caramelo",
+    "estrelas"
+  ],
+  "citacao": {
+    "texto": "As coisinhas chegaram e, mais uma vez, tudo perfeito, super cheiroso e bem embalado.",
+    "quem": "Mãe do Vicente"
+  },
+  "nos": "Somos a Tânia e a Diana, duas mães e amigas."
+}
