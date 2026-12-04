@@ -24,6 +24,14 @@ export function euro(c) {
   const v = c / 100;
   return (Number.isInteger(v) ? v.toLocaleString('pt-PT') : v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' €';
 }
+/** Os portes para Portugal (content/loja.json, que o painel muda), como os textos os escrevem, sem o «€»: { normal: '6',
+ *  grande: '8,50' } (as peças grandes; sem valor próprio, os normais). */
+export function portesPT(loja) {
+  const z = (loja?.entrega?.zonas || []).find((x) => x?.id === 'pt') || {};
+  const normal = typeof z.portes === 'number' ? z.portes : 0;
+  const n = (v) => euro(Math.round(v * 100)).slice(0, -2);
+  return { normal: n(normal), grande: n(typeof z.portesVolume === 'number' ? z.portesVolume : normal) };
+}
 
 // ── Fotografias ──
 export const MANIFESTO = RAIZ + '.cache/imagens/manifesto.json';

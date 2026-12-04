@@ -113,6 +113,10 @@ def principal():
         print(f'  ! {a}', file=sys.stderr)
     if erros:
         print('\n'.join(erros), file=sys.stderr)
+        if os.environ.get('GITHUB_ACTIONS') == 'true':   # anotações: é o que o painel lê para dizer porque parou
+            for e in erros[:10]:
+                titulo, _, resto = e.partition(': ')
+                print(f'::error title={titulo}::{resto.replace("%", "%25")}')
         sys.exit(1)
     if '--verificar' in sys.argv:
         print('fotografias conferidas:', len(json.load(open(INDICE, encoding='utf-8'))))

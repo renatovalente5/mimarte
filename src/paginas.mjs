@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -250,7 +250,7 @@ export function produto(d, p) {
         <ul class="ficha__garantias" role="list">
           <li>${icone('agulha', 'icone icone--p')}<span>Feito à mão, por encomenda. ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')}</span></li>
           <li>${icone('camara', 'icone icone--p')}<span>Antes de enviar, mandamos-lhe fotografias para aprovar.</span></li>
-          <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos CTT: ${p.volumoso ? '8,50' : '6'}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
+          <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
         </ul>
         ${p.nota ? `<p class="ficha__nota">${esc(p.nota)} <a href="${instagramDM(d.loja.instagram)}" rel="noopener">Enviar mensagem</a></p>` : ''}
       </div>
@@ -401,10 +401,10 @@ export function comoEncomendar(d) {
   <div class="portes">
     <h2>Portes</h2>
     <ul role="list">
-      <li><strong>Portugal</strong><span>6&nbsp;€, ou 8,50&nbsp;€ com peças grandes (colchas, ninho, almofada de amamentação)</span></li>
+      <li><strong>Portugal</strong><span>${portesPT(d.loja).normal}&nbsp;€, ou ${portesPT(d.loja).grande}&nbsp;€ com peças grandes (colchas, ninho, almofada de amamentação)</span></li>
       <li><strong>Restante Europa</strong><span>Sob consulta: fale connosco antes de encomendar</span></li>
     </ul>
-    ${d.loja.entrega.porConfirmar ? `<p>${porConfirmar('a divisão dos portes entre 6 € e 8,50 €')}</p>` : ''}
+    ${d.loja.entrega.porConfirmar ? `<p>${porConfirmar(`a divisão dos portes entre ${portesPT(d.loja).normal} € e ${portesPT(d.loja).grande} €`)}</p>` : ''}
   </div>
   ${(C.perguntas || []).length ? `<div class="perguntas">
     <h2>Perguntas frequentes</h2>
@@ -424,7 +424,7 @@ export function carrinho(d) {
   <aside class="carrinho__resumo" data-resumo-carrinho hidden>
     <div class="resumo-caixa">
       <p class="resumo-caixa__total"><span>Subtotal</span><strong data-subtotal></strong></p>
-      <p class="resumo-caixa__nota">Os portes aparecem no passo seguinte: ${'6'}&nbsp;€ ou 8,50&nbsp;€ em Portugal.</p>
+      <p class="resumo-caixa__nota">Os portes aparecem no passo seguinte: ${portesPT(d.loja).normal}&nbsp;€ ou ${portesPT(d.loja).grande}&nbsp;€ em Portugal.</p>
       <a class="botao botao--acao botao--largo" href="${url('/finalizar/')}">Finalizar a encomenda</a>
     </div>
   </aside>
@@ -505,7 +505,7 @@ export function obrigado(d) {
   <ol class="passos passos--curtos" role="list">
     <li class="passos__item"><span class="passos__n">1</span><div><h2>Confeção</h2><p>Começamos a sua peça pela ordem de chegada.</p></div></li>
     <li class="passos__item"><span class="passos__n">2</span><div><h2>Fotografias</h2><p>Quando estiver pronta, mandamos-lhe fotografias para aprovar.</p></div></li>
-    <li class="passos__item"><span class="passos__n">3</span><div><h2>Envio</h2><p>Depois da sua aprovação, segue pelos CTT.</p></div></li>
+    <li class="passos__item"><span class="passos__n">3</span><div><h2>Envio</h2><p>Depois da sua aprovação, segue pelos ${esc(d.loja.entrega.transportadora)}.</p></div></li>
   </ol>
   <p class="nota-previa">Pré-visualização: esta é a página que aparece depois de pagar.</p>
   <a class="botao botao--linha" href="${url('/loja/')}">Voltar à loja</a>

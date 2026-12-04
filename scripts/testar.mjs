@@ -1,9 +1,17 @@
 // Testes rápidos do conteúdo e das regras (correm antes de cada publicação):  node scripts/testar.mjs
 // O caminho da compra no browser prova-se à parte (Playwright, no Chromium e no WebKit).
+//
+// O CONTEÚDO MUDA NO PAINEL (backoffice.mimartebaby.pt): os preços, os tecidos à venda, os portes e as peças no site
+// são delas. No conteúdo de hoje confere-se só o que pararia ou estragaria o site (o que bloqueia, e uma peça à venda
+// que o gerador esconderia); um aviso, ou uma peça fora do site («No site» desligado), não pára nada. As contas das
+// regras (as opções, os suplementos, o nome, o batismo, os portes) conferem-se no «preçário 2026», CONGELADO AQUI como
+// estava a 4 dez 2026: um preço novo no painel nunca pára a publicação. No GitHub Actions, cada falha vai também como
+// anotação (::error), como as do gerador: é o que o painel lê para dizer porque é que a publicação parou.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
+import { portesPT } from '../src/util.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
@@ -20,14 +28,48 @@ let ok = 0;
 const falhas = [];
 const conferir = (cond, msg) => (cond ? ok++ : falhas.push(msg));
 
-// 1. Nenhum problema que bloqueie ou esconda produtos
+// 1. O conteúdo de hoje: nada que bloqueie, e nenhuma peça à venda escondida (também com o que há nas pastas de media/,
+//    como o gerador). Os avisos e as peças fora do site não contam: o painel deixa gravá-los, e o gerador segue.
 const conteudo = { loja, catalogo, produtos, fotos, inicio, sobre, como };
-const probs = R.problemas(conteudo);
-conferir(!probs.length, 'problemas no conteúdo: ' + probs.map((p) => p.mensagem).join(' | '));
+const nomesEm = (pasta) => { try { return readdirSync(RAIZ + pasta); } catch { return []; } };
+const ficheiros = {
+  fotos: nomesEm(R.PASTAS.fotos).filter((f) => /\.jpg$/i.test(f)).map((f) => f.replace(/\.jpg$/i, '')),
+  amostras: [R.PASTAS.tecidos, R.PASTAS.batismo].flatMap((p) => nomesEm(p).map((f) => R.chaveDeAmostra(p, f)).filter(Boolean)),
+  letras: nomesEm(R.PASTAS.letras),
+};
+const paramOSite = (lista) => lista.filter((p) => p.classe === 'bloqueia' || (p.classe === 'neutraliza' && R.noSite(produtos[String(p.chave).split(':')[1]])));
+const doConteudo = [];
+for (const [lista, oQue] of [[R.problemas(conteudo), 'problemas no conteúdo'], [R.problemas({ ...conteudo, ficheiros }), 'problemas com os ficheiros']]) {
+  const maus = paramOSite(lista);
+  doConteudo.push(...maus);
+  conferir(!maus.length, `${oQue}: ${maus.map((p) => p.mensagem).join(' | ')}`);
+}
 
-// 2. Os preços do «preçário 2026» e do «preçário batismo» (destaques do Instagram)
+// 2. As contas das regras, no «preçário 2026» e no «preçário batismo» (destaques do Instagram), congelados aqui: só os
+//    campos que as regras lêem, e as escolhas, os laços e as rendas que os testes usam.
+const PRECARIO = {
+  'fralda-dupla': {"nome":"Fralda dupla","preco":16,"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'tapa-ovo': {"nome":"Tapa ovo","preco":26,"personalizacao":{"tipo":"bordado","incluida":false,"suplemento":3,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'colcha-dupla-face': {"nome":"Colcha dupla face","preco":57,"volumoso":true,"opcoes":[{"id":"tamanho","nome":"Tamanho","valores":[{"nome":"Berço, 60×120 cm","suplemento":0},{"nome":"Mini berço, 50×80 cm","suplemento":-17}]}],"personalizacao":{"tipo":"bordado","incluida":false,"suplemento":3,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'lencois': {"nome":"Conjunto de lençóis","preco":37,"opcoes":[{"id":"tamanho","nome":"Tamanho","valores":[{"nome":"Berço","suplemento":0},{"nome":"Mini berço, 50×80 cm","suplemento":-9}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'protetor-de-grades': {"nome":"Protetor de grades","preco":47,"volumoso":true,"opcoes":[{"id":"folho","nome":"Acabamento","valores":[{"nome":"Sem folho","suplemento":0},{"nome":"Com folho","suplemento":4}]}],"escolhas":["tecido","detalhes"]},
+  'saquinho-multiusos': {"nome":"Saquinho multiusos","preco":12.5,"opcoes":[{"id":"bordado","nome":"Nome bordado","valores":[{"nome":"Sem nome","suplemento":0},{"nome":"Com o nome bordado","suplemento":3.5}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22,"seOpcao":["bordado",1]},"escolhas":["tecido","detalhes","linha"]},
+  'envelope-primeira-roupinha': {"nome":"Envelope da primeira roupinha","preco":22,"opcoes":[{"id":"folho","nome":"Acabamento","valores":[{"nome":"Sem folho","suplemento":0},{"nome":"Com folho","suplemento":3}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'manta-personalizada': {"nome":"Manta personalizada","preco":30,"opcoes":[{"id":"folho","nome":"Acabamento","valores":[{"nome":"Sem folho","suplemento":0},{"nome":"Com folho","suplemento":5}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'toalha-de-banho': {"nome":"Toalha de banho com capuz","preco":22,"opcoes":[{"id":"tamanho","nome":"Tamanho","valores":[{"nome":"80 cm","suplemento":0},{"nome":"100 cm","suplemento":3}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'almofada-de-amamentacao': {"nome":"Almofada de amamentação","preco":40,"volumoso":true,"opcoes":[{"id":"folho","nome":"Acabamento","valores":[{"nome":"Sem folho","suplemento":0},{"nome":"Com folho","suplemento":5}]}],"personalizacao":{"tipo":"bordado","incluida":false,"suplemento":3,"rotulo":"Nome a bordar","max":22},"escolhas":["tecido","detalhes","linha"]},
+  'prende-chupeta': {"nome":"Prende chupeta","preco":13,"opcoes":[{"id":"laco","nome":"Laço","valores":[{"nome":"Com laço","suplemento":0},{"nome":"Sem laço","suplemento":0}]}],"personalizacao":{"tipo":"gravacao","incluida":true,"rotulo":"Nome a gravar","max":14},"escolhas":["tecido","detalhes"]},
+  'babete': {"nome":"Babete","preco":7.5,"escolhas":["tecido"]},
+  'escova': {"nome":"Escova de cabelo","preco":10,"personalizacao":{"tipo":"gravacao","incluida":true,"rotulo":"Nome a gravar","max":14}},
+  'vela-de-batismo': {"nome":"Vela de batismo","preco":27,"personalizacao":{"tipo":"acrilico","incluida":true,"rotulo":"Nome","max":22,"obrigatoria":true,"data":true},"escolhas":["laco"]},
+  'toalha-de-batismo': {"nome":"Toalha de batismo","preco":28,"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome","max":22,"obrigatoria":true,"data":true},"escolhas":["renda","linha"]},
+  'concha-de-batismo': {"nome":"Concha de batismo","preco":16,"opcoes":[{"id":"concha","nome":"Concha","valores":[{"nome":"Vieira","suplemento":0},{"nome":"Madrepérola","suplemento":0}]},{"id":"enfeite","nome":"Enfeite","valores":[{"nome":"Com laço","suplemento":0},{"nome":"Com flores","suplemento":0}]}],"escolhas":["laco"]},
+  'caixa-de-batismo': {"nome":"Caixa de batismo","preco":45,"volumoso":true,"opcoes":[{"id":"tamanho","nome":"Para guardar","valores":[{"nome":"A vela, a toalha e a concha","suplemento":0},{"nome":"Os acessórios e a roupa","suplemento":20}]}],"personalizacao":{"tipo":"bordado","incluida":true,"rotulo":"Nome","max":22,"obrigatoria":true,"data":true},"escolhas":["linha"]},
+};
+const CAT = {"tecidos":[{"id":"vichy-rosa","nome":"Vichy rosa","grupo":"vichy","cor":"#CAB7B6"},{"id":"vichy-bege","nome":"Vichy bege","grupo":"vichy","cor":"#BFC0BB"}],"detalhes":[{"id":"combinar","nome":"A combinar com o tecido","cor":null}],"linhas":[{"id":"combinar","nome":"A combinar com o tecido","cor":null}],"lacos":[{"id":"bege","nome":"Bege","cor":"#D3C3B9"}],"rendas":[{"id":"renda-1","nome":"Renda 1"}]};
+const LOJA_2026 = {"instagram":"mimarte.geral","entrega":{"porConfirmar":true,"transportadora":"CTT","zonas":[{"id":"pt","nome":"Portugal","portes":6,"portesVolume":8.5},{"id":"europa","nome":"Outro país da Europa","portes":null}]},"pagamentos":{"meios":["MB WAY","Multibanco","cartão"]},"prazo":null,"batismoAntecedencia":"cerca de dois meses","empresa":{"nome":null,"nif":null,"morada":null,"email":null,"localidade":null}};
 const T = 'vichy-rosa';
-const preco = (slug, escolha = {}) => R.conferirEscolha(produtos[slug], { tecido: T, ...escolha }, catalogo);
+const preco = (slug, escolha = {}) => R.conferirEscolha(PRECARIO[slug], { tecido: T, ...escolha }, CAT);
 const euros = (slug, escolha) => preco(slug, escolha).unitario;
 conferir(euros('fralda-dupla') === 1600, 'fralda dupla 16 €');
 conferir(euros('fralda-dupla', { texto: 'Matilde' }) === 1600, 'fralda com o nome continua 16 € (bordado incluído)');
@@ -44,13 +86,13 @@ conferir(euros('manta-personalizada') === 3000 && euros('manta-personalizada', {
 conferir(euros('toalha-de-banho') === 2200 && euros('toalha-de-banho', { opcoes: { tamanho: 1 } }) === 2500, 'toalha 22 € / 25 €');
 conferir(euros('almofada-de-amamentacao') === 4000 && euros('almofada-de-amamentacao', { opcoes: { folho: 1 } }) === 4500, 'amamentação 40 € / 45 €');
 conferir(euros('prende-chupeta') === 1300 && euros('babete') === 750 && euros('escova') === 1000, 'prende chupeta 13 €, babete 7,50 €, escova 10 €');
-conferir(R.precoBase(produtos['colcha-dupla-face']).base === 4000 && R.precoBase(produtos['colcha-dupla-face']).desde, 'colcha «desde 40 €»');
+conferir(R.precoBase(PRECARIO['colcha-dupla-face']).base === 4000 && R.precoBase(PRECARIO['colcha-dupla-face']).desde, 'colcha «desde 40 €»');
 const B = { laco: 'bege', renda: 'renda-1', texto: 'Maria', data: '2026-05-23' };
 conferir(euros('vela-de-batismo', B) === 2700 && euros('toalha-de-batismo', B) === 2800 && euros('concha-de-batismo', B) === 1600, 'vela 27 €, toalha 28 €, concha 16 €');
 conferir(euros('caixa-de-batismo', B) === 4500 && euros('caixa-de-batismo', { ...B, opcoes: { tamanho: 1 } }) === 6500, 'caixa 45 € / 65 €');
 
 // 3. As regras recusam o que a página não deixa fazer
-conferir(!R.conferirEscolha(produtos['tapa-ovo'], {}, catalogo).ok, 'sem tecido é recusado');
+conferir(!R.conferirEscolha(PRECARIO['tapa-ovo'], {}, CAT).ok, 'sem tecido é recusado');
 conferir(!preco('tapa-ovo', { tecido: 'nao-existe' }).ok, 'tecido que não existe é recusado');
 conferir(!preco('vela-de-batismo', { ...B, laco: '' }).ok, 'vela sem a cor do laço é recusada');
 conferir(!preco('vela-de-batismo', { ...B, texto: '' }).ok, 'vela sem o nome é recusada');
@@ -58,45 +100,50 @@ conferir(!preco('vela-de-batismo', { ...B, data: '' }).ok, 'vela sem a data é r
 conferir(!preco('toalha-de-batismo', { ...B, renda: 'renda-99' }).ok, 'renda que não existe é recusada');
 conferir(!preco('fralda-dupla', { texto: 'x'.repeat(40) }).ok, 'nome comprido demais é recusado');
 conferir(!preco('colcha-dupla-face', { opcoes: { tamanho: 7 } }).ok, 'opção que não existe é recusada');
-conferir(R.linhaDoCarrinho(produtos['babete'], { tecido: T, qtd: 0 }, catalogo).ok === false, 'quantidade 0 recusada');
-conferir(R.linhaDoCarrinho(produtos['babete'], { tecido: T, qtd: 21 }, catalogo).ok === false, 'quantidade 21 recusada');
+conferir(R.linhaDoCarrinho(PRECARIO['babete'], { tecido: T, qtd: 0 }, CAT).ok === false, 'quantidade 0 recusada');
+conferir(R.linhaDoCarrinho(PRECARIO['babete'], { tecido: T, qtd: 21 }, CAT).ok === false, 'quantidade 21 recusada');
 
 // 4. Os portes: 6 € em Portugal, 8,50 € com peças grandes, a combinar para a Europa
-conferir(R.portesDe(loja, 'pt', [{ slug: 'fralda-dupla' }], produtos) === 600, 'portes 6 €');
-conferir(R.portesDe(loja, 'pt', [{ slug: 'fralda-dupla' }, { slug: 'colcha-dupla-face' }], produtos) === 850, 'portes 8,50 € com a colcha');
-conferir(R.portesDe(loja, 'europa', [{ slug: 'fralda-dupla' }], produtos) === null, 'Europa: a combinar');
+conferir(R.portesDe(LOJA_2026, 'pt', [{ slug: 'fralda-dupla' }], PRECARIO) === 600, 'portes 6 €');
+conferir(R.portesDe(LOJA_2026, 'pt', [{ slug: 'fralda-dupla' }, { slug: 'colcha-dupla-face' }], PRECARIO) === 850, 'portes 8,50 € com a colcha');
+conferir(R.portesDe(LOJA_2026, 'europa', [{ slug: 'fralda-dupla' }], PRECARIO) === null, 'Europa: a combinar');
 
-// 5. Cada fotografia tem descrição; cada tecido tem amostra e cor
-for (const [slug, p] of Object.entries(produtos)) for (const f of p.fotos) conferir(Boolean(fotos[f]?.alt), `${slug}: a fotografia ${f} tem descrição`);
-for (const t of catalogo.tecidos) conferir(/^#[0-9A-F]{6}$/i.test(t.cor), `tecido ${t.id} com cor`);
+// 5. Cada fotografia das peças no site tem descrição; a cor de um tecido, quando a tem, é #RRGGBB
+for (const p of Object.values(produtos).filter(R.noSite)) for (const f of p.fotos || []) conferir(Boolean(fotos[f]?.alt), `${p.slug}: a fotografia ${f} tem descrição`);
+for (const t of catalogo.tecidos) conferir(t.cor == null || /^#[0-9A-F]{6}$/i.test(t.cor), `tecido ${t.id}: a cor é #RRGGBB`);
 
-// 6. O que o painel pode estragar: o gerador pára (bloqueia) ou só avisa
+// 6. O que o painel pode estragar: o gerador pára (bloqueia) ou só avisa (os problemas que o conteúdo de hoje já tem
+//    não contam: um aviso de hoje não é deste teste)
 const com = (mudar) => { const c = structuredClone(conteudo); mudar(c); return R.problemas(c); };
 const tem = (lista, classe, chave) => lista.some((p) => p.classe === classe && p.chave === chave);
+const deHoje = new Set(R.problemas(conteudo).map((p) => p.chave));
+const novos = (lista) => lista.filter((p) => !deHoje.has(p.chave));
 conferir(tem(com((c) => { c.loja.bordado = { letra: 'adelia.exe', escala: 1 }; }), 'bloqueia', 'loja:bordado:letra'), 'letra do bordado que não é letra: bloqueia');
-conferir(!com((c) => { c.loja.bordado = { letra: 'adelia.woff2', escala: 1.2 }; }).length, 'letra adelia.woff2 com escala 1,2: aceite');
-conferir(tem(com((c) => { c.loja.bordado.escala = 2; }), 'bloqueia', 'loja:bordado:escala'), 'escala 2: bloqueia');
+conferir(!novos(com((c) => { c.loja.bordado = { letra: 'adelia.woff2', escala: 1.2 }; })).length, 'letra adelia.woff2 com escala 1,2: aceite');
+conferir(tem(com((c) => { c.loja.bordado = { ...c.loja.bordado, escala: 2 }; }), 'bloqueia', 'loja:bordado:escala'), 'escala 2: bloqueia');
 conferir(tem(com((c) => { c.inicio.capa.titulo = ' '; }), 'bloqueia', 'inicio:capa:titulo'), 'capa sem título: bloqueia');
 conferir(tem(com((c) => { c.inicio.capa.foto = 'nao-existe'; }), 'bloqueia', 'inicio:capa:foto'), 'capa sem fotografia: bloqueia');
-conferir(tem(com((c) => { c.inicio.pedidos.push('nao-existe'); }), 'avisa', 'inicio:pedidos:nao-existe'), 'mais pedidos com uma peça que não existe: avisa');
-conferir(tem(com((c) => { c.catalogo.tecidos.find((t) => t.id === inicio.tecidos[0]).disponivel = false; }), 'avisa', `inicio:tecidos:${inicio.tecidos[0]}`), 'tecido esgotado na página inicial: avisa');
+conferir(tem(com((c) => { c.inicio.pedidos = [...(c.inicio.pedidos || []), 'nao-existe']; }), 'avisa', 'inicio:pedidos:nao-existe'), 'mais pedidos com uma peça que não existe: avisa');
+const T0 = catalogo.tecidos[0].id;
+conferir(tem(com((c) => { c.inicio.tecidos = [T0]; c.catalogo.tecidos[0].disponivel = false; }), 'avisa', `inicio:tecidos:${T0}`), 'tecido esgotado na página inicial: avisa');
 conferir(tem(com((c) => { c.sobre.titulo = ''; }), 'bloqueia', 'sobre:titulo'), 'Sobre nós sem título: bloqueia');
 conferir(tem(com((c) => { c.como.passos = []; }), 'avisa', 'como:passos'), 'Como encomendar sem passos: avisa');
-conferir(tem(com((c) => { c.catalogo.tecidos.push({ ...c.catalogo.tecidos[0] }); }), 'bloqueia', `tecido:${catalogo.tecidos[0].id}:repetido`), 'tecido repetido: bloqueia');
+conferir(tem(com((c) => { c.catalogo.tecidos.push({ ...c.catalogo.tecidos[0] }); }), 'bloqueia', `tecido:${T0}:repetido`), 'tecido repetido: bloqueia');
 conferir(tem(com((c) => { c.catalogo.categorias[0].foto = ''; }), 'bloqueia', `categoria:${catalogo.categorias[0].id}:foto`), 'categoria sem fotografia: bloqueia');
 
 // 7. Um tecido esgotado («disponivel: false») sai das escolhas sem se apagar
-const esgotado = structuredClone(catalogo);
+const esgotado = structuredClone(CAT);
 esgotado.tecidos.find((t) => t.id === T).disponivel = false;
-conferir(!R.conferirEscolha(produtos['tapa-ovo'], { tecido: T }, esgotado).ok, 'tecido esgotado é recusado');
-conferir(R.conferirEscolha(produtos['tapa-ovo'], { tecido: 'vichy-bege' }, esgotado).ok, 'os outros tecidos continuam');
-const semLaco = structuredClone(catalogo);
+conferir(!R.conferirEscolha(PRECARIO['tapa-ovo'], { tecido: T }, esgotado).ok, 'tecido esgotado é recusado');
+conferir(R.conferirEscolha(PRECARIO['tapa-ovo'], { tecido: 'vichy-bege' }, esgotado).ok, 'os outros tecidos continuam');
+const semLaco = structuredClone(CAT);
 semLaco.lacos.find((l) => l.id === B.laco).disponivel = false;
-conferir(!R.conferirEscolha(produtos['vela-de-batismo'], B, semLaco).ok, 'laço esgotado é recusado');
+conferir(!R.conferirEscolha(PRECARIO['vela-de-batismo'], B, semLaco).ok, 'laço esgotado é recusado');
 
 // 8. O texto que elas escrevem: marcadores, negrito, ligações e nada de HTML
-const M = marcadoresDe(loja);
+const M = marcadoresDe(LOJA_2026);
 conferir(M.pagamentos && M.transportadora && M.antecedencia && M.mensagem.startsWith('https://'), 'os marcadores têm valor');
+conferir(R.MARCADORES.every((k) => typeof marcadoresDe(loja)[k] === 'string'), 'os marcadores da loja de hoje lêem-se');
 conferir(emLinha('Pagamento por {{pagamentos}}.', M) === `Pagamento por ${M.pagamentos}.`, 'marcador trocado');
 conferir(emLinha('{{desconhecido}}', M) === '{{desconhecido}}', 'marcador desconhecido fica como está');
 conferir(emLinha('<b>x</b> & "y"') === '&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;', 'o HTML escapa-se');
@@ -108,6 +155,42 @@ conferir(paragrafos('um\n\ndois') === '<p>um</p>\n<p>dois</p>', 'parágrafos');
 const marcadoresUsados = JSON.stringify({ inicio, sobre, como }).match(/\{\{\w+\}\}/g) || [];
 conferir(marcadoresUsados.every((m) => m.slice(2, -2) in M), 'só marcadores que existem: ' + marcadoresUsados.join(' '));
 
+conferir(JSON.stringify(Object.keys(M)) === JSON.stringify(R.MARCADORES), 'os marcadores são os das regras (MARCADORES)');
+conferir(emLinha('{{transportadora}}', { transportadora: 'X', outro: 'Y' }) === 'X' && emLinha('{{outro}}', { outro: 'Y' }) === '{{outro}}', 'só se trocam os marcadores das regras');
+
+// 8b. As regras que o painel também usa: o marcador que não existe, os ficheiros, os portes e o ecrã de cada problema
+const comMarcador = R.problemas({ ...conteudo, sobre: { ...sobre, valores: [{ titulo: 'a', texto: 'Pago com {{pagamento}}.' }] } });
+const pm = comMarcador.find((p) => p.chave === 'sobre:marcador:valores.0.texto:pagamento');
+conferir(pm && pm.classe === 'bloqueia' && pm.ecra === 'Sobre nós' && pm.mensagem.includes('{{pagamento}}'), 'marcador que não existe bloqueia, no ecrã Sobre nós');
+conferir(R.marcadoresDesconhecidos('{{pagamentos}} {{x}} {{x}} {{Mensagem}}').join() === 'x,Mensagem', 'marcadores desconhecidos, sem repetidos');
+conferir(R.chaveDeAmostra('media/tecidos', 'vichy-rosa.jpg') === 'tecido:vichy-rosa' && R.chaveDeAmostra('media/batismo', 'laco-bege.jpg') === 'laco:bege'
+  && R.chaveDeAmostra('media/batismo', 'renda-3.jpg') === 'renda:renda-3' && R.chaveDeAmostra('media/batismo', 'x.png') === null, 'a chave de cada amostra (como o imagens.py)');
+const catA = { ...catalogo, ...CAT };
+const amostrasA = ['tecido:vichy-rosa', 'tecido:vichy-bege', 'laco:bege', 'renda:renda-1'];
+const semAmostra = R.problemas({ ...conteudo, catalogo: catA, ficheiros: { ...ficheiros, amostras: amostrasA.filter((a) => a !== 'tecido:vichy-rosa' && a !== 'laco:bege') } });
+conferir(semAmostra.some((p) => p.chave === 'tecido:vichy-rosa:amostra' && p.classe === 'bloqueia' && p.ecra === 'Tecidos e escolhas')
+  && semAmostra.some((p) => p.chave === 'laco:bege:amostra'), 'um tecido ou um laço à venda sem amostra bloqueia');
+const fora = { ...catA, tecidos: catA.tecidos.map((t) => (t.id === 'vichy-rosa' ? { ...t, disponivel: false } : t)) };
+conferir(!R.problemas({ ...conteudo, catalogo: fora, ficheiros: { ...ficheiros, amostras: amostrasA.filter((a) => a !== 'tecido:vichy-rosa') } }).some((p) => p.chave === 'tecido:vichy-rosa:amostra'), 'um tecido que não está à venda não precisa de amostra');
+const umaFoto = Object.values(produtos).find((p) => R.noSite(p) && p.fotos?.length)?.fotos[0];
+const semFicheiro = R.problemas({ ...conteudo, ficheiros: { ...ficheiros, fotos: ficheiros.fotos.filter((f) => f !== umaFoto) } });
+conferir(umaFoto && semFicheiro.some((p) => p.classe === 'neutraliza' && p.mensagem.includes(umaFoto)), 'uma fotografia sem ficheiro esconde a peça');
+conferir(R.problemas({ ...conteudo, ficheiros: { ...ficheiros, fotos: [...ficheiros.fotos, 'sem-descricao'] } }).some((p) => p.chave === 'foto:sem-descricao:alt' && p.classe === 'bloqueia'), 'uma fotografia sem descrição bloqueia (como o imagens.py)');
+const comLetra = { ...loja, bordado: { letra: 'adelia.woff2', escala: 1.2 } };
+const deHojeF = new Set(R.problemas({ ...conteudo, ficheiros }).map((p) => p.chave));
+conferir(R.problemas({ ...conteudo, loja: comLetra, ficheiros: { ...ficheiros, letras: ficheiros.letras.filter((l) => l !== 'adelia.woff2') } }).some((p) => p.chave === 'loja:bordado:ficheiro' && p.classe === 'avisa')
+  && !R.problemas({ ...conteudo, loja: comLetra, ficheiros: { ...ficheiros, letras: [...ficheiros.letras, 'adelia.woff2'] } }).some((p) => !deHojeF.has(p.chave)), 'a letra que não está carregada só avisa');
+const semPortes = { ...loja, entrega: { ...loja.entrega, zonas: loja.entrega.zonas.map((z) => (z.id === 'pt' ? { ...z, portes: null } : z)) } };
+conferir(R.problemas({ ...conteudo, loja: semPortes }).some((p) => p.chave === 'loja:entrega:pt' && p.ecra === 'Dados da loja'), 'sem os portes de Portugal bloqueia');
+conferir(portesPT(LOJA_2026).normal === '6' && portesPT(LOJA_2026).grande === '8,50', 'os portes nos textos: 6 e 8,50');
+conferir(Object.values(R.ECRAS).every(Boolean) && R.ecraDe('produto:x:preco') === 'Peças' && R.ecraDe('nada') === '', 'o ecrã de cada problema');
+{
+  const prod = R.problemasDeProducao(LOJA_2026).map((p) => p.chave).sort().join();
+  const pronta = { ...LOJA_2026, prazo: '3 semanas', entrega: { ...LOJA_2026.entrega, porConfirmar: false }, empresa: { nome: 'A', nif: '1', morada: 'M', email: 'e@x.pt' } };
+  conferir(prod === 'loja:entrega:porConfirmar,loja:legal,loja:prazo' && R.problemasDeProducao(pronta).length === 0 && R.problemasDeProducao(LOJA_2026).every((p) => p.classe === 'bloqueia' && p.ecra === 'Dados da loja'),
+    'em produção: os dados legais, os portes confirmados e o prazo param a publicação');
+}
+
 // 9. Os endereços antigos das propostas (60 em cada) continuam a dar
 conferir(PREFIXOS_ANTIGOS.length === 2 && CAMINHOS_ANTIGOS.length === 60 && new Set(CAMINHOS_ANTIGOS).size === 60, '60 endereços antigos, sem repetidos');
 
@@ -117,4 +200,15 @@ conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
 conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas');
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
+// As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do
+// gerador; o resto, com «(Só o Renato pode corrigir.)».
+if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
+  const dados = (t) => String(t).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const propriedade = (t) => dados(t).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  const anotar = (t) => { const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t)); console.log(m ? `::error title=${propriedade(m[1])}::${dados(m[2])}` : `::error::${dados(t)}`); };
+  const doConteudoSo = [...new Map(doConteudo.map((p) => [p.chave, p])).values()];
+  for (const p of doConteudoSo.slice(0, 10)) anotar(p.mensagem);
+  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f));
+  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Só o Renato pode corrigir.)`);
+}
 process.exit(falhas.length ? 1 : 0);

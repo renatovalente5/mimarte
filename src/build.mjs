@@ -43,18 +43,22 @@ const produtos = Object.fromEntries(readdirSync(RAIZ + R.PASTAS.produtos).filter
   .map((f) => [f.slice(0, -5), { slug: f.slice(0, -5), ...ler(`${R.PASTAS.produtos}/${f}`) }]));
 
 // ── As regras ──
-const problemas = R.problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como });
+// Com o que há nas pastas de media/: as regras conferem também que cada fotografia usada existe e que cada escolha à
+// venda tem amostra (sem isto, o gerador parava a meio, sem dizer porquê ao painel).
+const nomesEm = (pasta) => (existsSync(RAIZ + pasta) ? readdirSync(RAIZ + pasta) : []);
+const ficheiros = {
+  fotos: nomesEm(R.PASTAS.fotos).filter((f) => /\.jpg$/i.test(f)).map((f) => f.replace(/\.jpg$/i, '')),
+  amostras: [R.PASTAS.tecidos, R.PASTAS.batismo].flatMap((p) => nomesEm(p).map((f) => R.chaveDeAmostra(p, f)).filter(Boolean)),
+  letras: nomesEm(R.PASTAS.letras),
+};
+const problemas = R.problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como, ficheiros });
 for (const p of problemas) console.log(`  ${p.classe === 'avisa' ? '!' : '×'} ${p.mensagem}`);
 const bloqueiam = problemas.filter((p) => p.classe === 'bloqueia');
 if (bloqueiam.length) parar(`A publicação parou: ${bloqueiam.length === 1 ? 'um problema' : `${bloqueiam.length} problemas`} no conteúdo.`, bloqueiam.map((p) => p.mensagem));
 for (const p of problemas.filter((x) => x.classe !== 'bloqueia')) anotar('warning', p.mensagem);
 const escondidos = new Set(problemas.filter((p) => p.classe === 'neutraliza').map((p) => p.chave.split(':')[1]));
 if (PRODUCAO) {
-  const falta = ['nome', 'nif', 'morada', 'email'].filter((k) => !loja.empresa?.[k]);
-  const erros = [];
-  if (falta.length) erros.push('Dados da loja: faltam os dados legais (' + falta.join(', ') + ').');
-  if (loja.entrega.porConfirmar) erros.push('Dados da loja: os portes têm de estar confirmados.');
-  if (!loja.prazo) erros.push('Dados da loja: falta o prazo de confeção.');
+  const erros = R.problemasDeProducao(loja).map((p) => p.mensagem);
   if (erros.length) parar('Em produção, a lei pede estes dados:', erros);
 }
 
@@ -80,6 +84,18 @@ for (const [nome, f] of Object.entries(manifesto.fotos)) {
   for (const x of [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`]) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
 }
 for (const n of Object.values(manifesto.amostras)) for (const alt of [160, 320]) cpSync(RAIZ + `.cache/imagens/${n}-${alt}.webp`, SAIDA + `assets/img/${n}-${alt}.webp`);
+// As miniaturas do painel (backoffice.mimartebaby.pt), com nomes que não mudam (nenhuma página as usa):
+//   assets/painel/fotos/<nome>.webp      a fotografia pequena (a primeira largura)
+//   assets/painel/grandes/<nome>.webp    a do meio (a janela de cada fotografia)
+//   assets/painel/amostras/<tecido|laco|renda>-<id>.webp   cada amostra, com 320 px de altura
+for (const pasta of ['fotos', 'grandes', 'amostras']) mkdirSync(SAIDA + 'assets/painel/' + pasta, { recursive: true });
+for (const [nome, f] of Object.entries(manifesto.fotos)) {
+  if (!FOTOS[nome]) continue;
+  const w = f.larguras;
+  cpSync(RAIZ + `.cache/imagens/${nome}-${f.resumo}-${w[0]}.webp`, SAIDA + `assets/painel/fotos/${nome}.webp`);
+  cpSync(RAIZ + `.cache/imagens/${nome}-${f.resumo}-${w[Math.min(1, w.length - 1)]}.webp`, SAIDA + `assets/painel/grandes/${nome}.webp`);
+}
+for (const [chave, n] of Object.entries(manifesto.amostras)) cpSync(RAIZ + `.cache/imagens/${n}-320.webp`, SAIDA + `assets/painel/amostras/${chave.replace(':', '-')}.webp`);
 
 // A versão de cada ficheiro (o GitHub Pages guarda tudo 10 minutos em cache: o «?v=» muda com o conteúdo)
 const resumo = (...fs) => { const h = createHash('sha256'); for (const f of fs) h.update(readFileSync(f)); return h.digest('hex').slice(0, 10); };
@@ -88,17 +104,18 @@ const resumo = (...fs) => { const h = createHash('sha256'); for (const f of fs) 
 // painel) ou, sem ela, a Comforter. Uma letra que falte nunca parte o site: fica a Comforter e escreve-se o aviso.
 let cssLetra = '';
 const letra = loja.bordado?.letra;
+const escala = typeof loja.bordado?.escala === 'number' ? loja.bordado.escala : 1;
 if (letra) {
   const origem = `${RAIZ}${R.PASTAS.letras}/${letra}`;
   if (R.LETRA_FICHEIRO.test(letra) && existsSync(origem)) {
     mkdirSync(SAIDA + 'assets/letras', { recursive: true });
     cpSync(origem, SAIDA + 'assets/letras/' + letra);
     const formato = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' }[letra.split('.').pop().toLowerCase()];
-    const escala = typeof loja.bordado.escala === 'number' ? loja.bordado.escala : 1;
     cssLetra = `@font-face{font-family:'Bordado';font-style:normal;font-weight:400;font-display:swap;src:url(../letras/${letra}?v=${resumo(origem)}) format('${formato}')}\n:root{--escala-nome:${escala}}\n`;
   } else console.warn(`  ! a letra do bordado «${letra}» não está em ${R.PASTAS.letras}/: fica a Comforter`);
 }
 d.letraPropria = Boolean(cssLetra);
+if (!cssLetra && escala !== 1) cssLetra = `:root{--escala-nome:${escala}}\n`;   // o tamanho vale também para a Comforter
 const fontesCss = readFileSync(RAIZ + 'assets/fontes/fontes.css', 'utf8') + cssLetra;
 writeFileSync(SAIDA + 'assets/fontes/fontes.css', fontesCss);
 VERSAO.css = createHash('sha256').update(readFileSync(RAIZ + 'assets/css/site.css')).update(fontesCss).digest('hex').slice(0, 10);

@@ -7,22 +7,26 @@
 //   {{transportadora}} «CTT»
 //   {{antecedencia}}   «cerca de dois meses» (o batismo)
 //   {{mensagem}}       o endereço das mensagens do Instagram (para uma ligação: «[escreva-nos]({{mensagem}})»)
+// A lista dos marcadores é a das regras (MARCADORES, em src/lib/regras.mjs): a mesma que o painel confere; um que não
+// esteja lá fica escrito tal e qual (e as regras param a publicação).
 // A forma é a mesma do painel (que mostra a pré-visualização com as mesmas regras).
 import { esc, url, instagramDM } from './util.mjs';
+import { MARCADORES } from './lib/regras.mjs';
 
+const VALORES = {
+  pagamentos: (loja) => { const meios = loja.pagamentos?.meios || []; return meios.length > 1 ? `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}` : meios[0] || ''; },
+  transportadora: (loja) => loja.entrega?.transportadora || '',
+  antecedencia: (loja) => loja.batismoAntecedencia || '',
+  mensagem: (loja) => instagramDM(loja.instagram),
+};
+/** O valor de cada marcador de MARCADORES, a partir dos dados da loja. */
 export function marcadoresDe(loja) {
-  const meios = loja.pagamentos?.meios || [];
-  return {
-    pagamentos: meios.length > 1 ? `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}` : meios[0] || '',
-    transportadora: loja.entrega?.transportadora || '',
-    antecedencia: loja.batismoAntecedencia || '',
-    mensagem: instagramDM(loja.instagram),
-  };
+  return Object.fromEntries(MARCADORES.map((k) => [k, VALORES[k](loja)]));
 }
 
 /** Uma linha em HTML (escapado): **negrito**, *itálico* e [ligações](…). */
 export function emLinha(t, marcadores = {}) {
-  let h = esc(String(t ?? '').replace(/\{\{(\w+)\}\}/g, (m, k) => (k in marcadores ? marcadores[k] : m)));
+  let h = esc(String(t ?? '').replace(/\{\{(\w+)\}\}/g, (m, k) => (MARCADORES.includes(k) && k in marcadores ? marcadores[k] : m)));
   h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
   h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, u) => {
     const externo = /^https?:/.test(u);

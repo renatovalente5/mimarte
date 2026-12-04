@@ -6,7 +6,7 @@ import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
@@ -31,7 +31,9 @@ export function paginasDeTexto(loja) {
   const meios = loja.pagamentos.meios;
   const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
   const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
-  const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar('a divisão dos portes entre 6 € e 8,50 €; os valores são os do Instagram')}</p>` : '';
+  const pp = portesPT(loja);
+  const pelos = esc(ent.transportadora);
+  const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar(`a divisão dos portes entre ${pp.normal} € e ${pp.grande} €; os valores são os do Instagram`)}</p>` : '';
 
   const contactos = {
     caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos',
@@ -49,10 +51,10 @@ export function paginasDeTexto(loja) {
 
   return [
     contactos,
-    texto('/envios-e-devolucoes/', 'Envios e devoluções', 'Enviamos pelos CTT para Portugal e para a Europa.', `
+    texto('/envios-e-devolucoes/', 'Envios e devoluções', `Enviamos pelos ${pelos} para Portugal e para a Europa.`, `
 <h2>Portes</h2>
 <ul>
-  <li>Portugal: 6 €, ou 8,50 € quando a encomenda leva peças grandes (colchas, protetor de grades, ninho, capa de muda fraldas, almofada de amamentação ou caixa de batismo).</li>
+  <li>Portugal: ${pp.normal} €, ou ${pp.grande} € quando a encomenda leva peças grandes (colchas, protetor de grades, ninho, capa de muda fraldas, almofada de amamentação ou caixa de batismo).</li>
   <li>Restante Europa: sob consulta. Fale connosco antes de encomendar e dizemos-lhe o valor.</li>
 </ul>
 ${notaExemplo}
@@ -67,7 +69,7 @@ ${notaExemplo}
 ${paragrafos(textoGarantia({ feitoAMao: true }))}
 <h2>Como pedir</h2>
 <p>Por <a href="${instagramDM(loja.instagram)}" rel="noopener">mensagem no Instagram</a> ou por email para ${emailOu}. Também pode usar este formulário:</p>
-<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, "Portes, prazos e devoluções na mim'arte: envios pelos CTT; as peças com o nome são personalizadas.", { indexar: false }),
+<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, `Portes, prazos e devoluções na mim'arte: envios pelos ${ent.transportadora}; as peças com o nome são personalizadas.`, { indexar: false }),
 
     texto('/termos/', 'Termos e condições', "As condições das compras na loja online da mim'arte.", `
 <h2>1. Quem vende</h2>
@@ -85,7 +87,7 @@ ${identificacao(e)}
 <h2>4. Peças personalizadas</h2>
 <p>As peças são feitas por encomenda com o tecido, as cores e o texto escolhidos. O nome e a data são bordados exatamente como foram escritos na encomenda. Quando a peça estiver pronta, enviamos-lhe fotografias para aprovar antes do envio.</p>
 <h2>5. Prazos e entrega</h2>
-<p>${loja.prazo ? `As peças ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Enviamos pelos CTT para Portugal e, com portes sob consulta, para o resto da Europa.</p>
+<p>${loja.prazo ? `As peças ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Enviamos pelos ${pelos} para Portugal e, com portes sob consulta, para o resto da Europa.</p>
 <h2>6. Direito de livre resolução</h2>
 <p>${esc(LIVRE_RESOLUCAO)}</p>
 <p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>

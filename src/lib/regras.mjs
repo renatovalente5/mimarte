@@ -26,6 +26,9 @@
  *                                       valores [{ titulo, texto }] (até 3)
  *   content/paginas/como-encomendar.json titulo, frase, descricao, passos [{ titulo, texto }], perguntas [{ pergunta, resposta }]
  *   loja.bordado                        { letra: ficheiro de media/letras/ ou null (a Comforter), escala: 0,6 a 1,6 }
+ *
+ * O PAINEL (backoffice.mimartebaby.pt) usa uma cópia byte a byte deste ficheiro: os mesmos problemas, os mesmos
+ * MARCADORES, e o ecrã do painel onde cada problema se corrige (ecraDe).
  */
 
 export const FICHEIROS = Object.freeze({
@@ -43,6 +46,49 @@ export const ESCOLHAS = Object.freeze({
   laco: { lista: 'lacos', nome: 'Cor do laço', obrigatoria: true, pedido: 'Escolha a cor do laço.' },
   renda: { lista: 'rendas', nome: 'Renda', obrigatoria: true, pedido: 'Escolha a renda da toalha.' },
 });
+
+/* Os marcadores que o texto delas pode levar ({{pagamentos}}…): o src/escrita.mjs troca-os pelos dados da loja.
+   Um que não esteja aqui ficava escrito tal e qual na página: pára a publicação, e o painel recusa-o. */
+export const MARCADORES = Object.freeze(['pagamentos', 'transportadora', 'antecedencia', 'mensagem']);
+/** Os marcadores de um texto que não existem (sem repetidos). */
+export function marcadoresDesconhecidos(t) {
+  const fora = new Set();
+  for (const m of String(t ?? '').matchAll(/\{\{(\w+)\}\}/g)) if (!MARCADORES.includes(m[1])) fora.add(m[1]);
+  return [...fora];
+}
+
+/* A amostra que o scripts/imagens.py faz de cada ficheiro (o nome é o identificador da escolha):
+   media/tecidos/<id>.jpg → «tecido:<id>»; media/batismo/laco-<id>.jpg → «laco:<id>»; media/batismo/<id>.jpg → «renda:<id>». */
+export function chaveDeAmostra(pasta, ficheiro) {
+  const m = /^(.+)\.jpg$/i.exec(String(ficheiro ?? ''));
+  if (!m) return null;
+  if (pasta === PASTAS.tecidos) return `tecido:${m[1]}`;
+  if (pasta !== PASTAS.batismo) return null;
+  return m[1].startsWith('laco-') ? `laco:${m[1].slice(5)}` : `renda:${m[1]}`;
+}
+/* A amostra que cada lista do catálogo pede (os folhos e laços usam a do tecido com o mesmo identificador). */
+const AMOSTRA_DE = Object.freeze({ tecidos: 'tecido', detalhes: 'tecido', lacos: 'laco', rendas: 'renda' });
+
+/* O ecrã do painel onde se corrige cada problema (pelo princípio da chave). */
+export const ECRAS = Object.freeze({
+  loja: 'Dados da loja', catalogo: 'Categorias', categoria: 'Categorias',
+  tecido: 'Tecidos e escolhas', detalhes: 'Tecidos e escolhas', linha: 'Tecidos e escolhas', laco: 'Tecidos e escolhas', renda: 'Tecidos e escolhas',
+  inicio: 'Página inicial', sobre: 'Sobre nós', como: 'Como encomendar', produto: 'Peças', foto: 'Peças',
+});
+export const ecraDe = (chave) => ECRAS[String(chave ?? '').split(':')[0]] ?? '';
+
+/* O QUE A LEI PEDE EM PRODUÇÃO (o --producao do gerador): a identificação de quem vende, os portes confirmados e o
+   prazo. Fora de produção, o que falta aparece no site «[por confirmar: …]». O painel usa-o quando o site constrói
+   em produção (SITE_PRODUCAO), para não gravar o que pararia a publicação. */
+export function problemasDeProducao(loja) {
+  const out = [];
+  const add = (chave, mensagem) => out.push({ classe: 'bloqueia', chave, mensagem, ecra: ecraDe(chave) });
+  const falta = ['nome', 'nif', 'morada', 'email'].filter((k) => !loja?.empresa?.[k]);
+  if (falta.length) add('loja:legal', 'Dados da loja: faltam os dados legais (' + falta.join(', ') + ').');
+  if (loja?.entrega?.porConfirmar) add('loja:entrega:porConfirmar', 'Dados da loja: os portes têm de estar confirmados.');
+  if (!loja?.prazo) add('loja:prazo', 'Dados da loja: falta o prazo de confeção.');
+  return out;
+}
 
 export const centimos = (v) => Math.round(Number(v) * 100);
 const eObjecto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -148,13 +194,43 @@ export function portesDe(loja, zonaId, linhas = [], produtos = {}) {
 }
 
 /* ── Problemas do conteúdo (o gerador pára com os que bloqueiam e esconde os produtos que não se podem mostrar;
- *    o painel avisa e o Worker recusa só os problemas NOVOS que bloqueiam) ── */
-export function problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como }) {
+ *    o painel avisa e o Worker recusa só os problemas NOVOS que bloqueiam) ──
+ * `ficheiros` (opcional; o gerador e o painel dão-no) é o que há nas pastas de media/:
+ *   { fotos: [nomes de media/fotos/, sem .jpg], amostras: [chaveDeAmostra(…)], letras: [ficheiros de media/letras/] }
+ * Com ele confere-se também que cada fotografia usada existe e tem descrição, e que cada escolha à venda tem amostra. */
+export function problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como, ficheiros = null }) {
   const lista = [];
-  const add = (classe, chave, mensagem) => lista.push({ classe, chave, mensagem });
-  const temFoto = (f) => typeof f === 'string' && Boolean(fotos?.[f]);
+  const add = (classe, chave, mensagem) => lista.push({ classe, chave, mensagem, ecra: ecraDe(chave) });
+  const naPasta = eObjecto(ficheiros) && Array.isArray(ficheiros.fotos) ? new Set(ficheiros.fotos) : null;
+  const temFoto = (f) => typeof f === 'string' && Boolean(fotos?.[f]) && (!naPasta || naPasta.has(f));
   const texto = (v) => typeof v === 'string' && v.trim().length > 0;
   if (!eObjecto(loja) || !loja.nome) add('bloqueia', 'loja', 'Falta o nome da loja.');
+  const pt = (loja?.entrega?.zonas || []).find((z) => z?.id === 'pt');
+  if (eObjecto(loja) && !(typeof pt?.portes === 'number' && pt.portes >= 0)) add('bloqueia', 'loja:entrega:pt', 'Dados da loja: faltam os portes para Portugal.');
+  if (pt && pt.portesVolume != null && !(typeof pt.portesVolume === 'number' && pt.portesVolume >= 0)) add('bloqueia', 'loja:entrega:volume', 'Dados da loja: os portes das peças grandes têm de ser um valor em euros.');
+  if (eObjecto(loja) && !texto(loja.entrega?.transportadora)) add('bloqueia', 'loja:entrega:transportadora', 'Dados da loja: falta a transportadora.');
+  if (eObjecto(ficheiros)) {
+    const letra = loja?.bordado?.letra;
+    if (typeof letra === 'string' && LETRA_FICHEIRO.test(letra) && Array.isArray(ficheiros.letras) && !ficheiros.letras.includes(letra)) add('avisa', 'loja:bordado:ficheiro', `Dados da loja: a letra do bordado «${letra}» não está carregada; fica a de origem.`);
+    if (naPasta) for (const n of naPasta) if (!texto(fotos?.[n]?.alt)) add('bloqueia', `foto:${n}:alt`, `A fotografia «${n}» não tem descrição.`);
+    const amostras = new Set(Array.isArray(ficheiros.amostras) ? ficheiros.amostras : []);
+    for (const [id, def] of Object.entries(ESCOLHAS)) {
+      const tipo = AMOSTRA_DE[def.lista];
+      if (!tipo) continue;   // as cores do bordado não têm amostra
+      for (const x of catalogo?.[def.lista] || []) {
+        if (!disponivel(x) || x.id === 'combinar' || typeof x.id !== 'string') continue;
+        if (!amostras.has(`${tipo}:${x.id}`)) add('bloqueia', `${id}:${x.id}:amostra`, `${def.nome}: «${x.nome || x.id}» não tem amostra.`);
+      }
+    }
+  }
+  for (const [doc, obj, nome] of [['inicio', inicio, 'Página inicial'], ['sobre', sobre, 'Sobre nós'], ['como', como, 'Como encomendar']]) {
+    const ver = (v, caminho) => {
+      if (typeof v === 'string') { for (const m of marcadoresDesconhecidos(v)) add('bloqueia', `${doc}:marcador:${caminho.join('.')}:${m}`, `${nome}: o marcador {{${m}}} não existe.`); }
+      else if (Array.isArray(v)) v.forEach((x, i) => ver(x, [...caminho, i]));
+      else if (eObjecto(v)) for (const [k, x] of Object.entries(v)) ver(x, [...caminho, k]);
+    };
+    ver(obj, []);
+  }
   if (eObjecto(loja?.bordado)) {
     const { letra, escala } = loja.bordado;
     if (letra != null && !(typeof letra === 'string' && LETRA_FICHEIRO.test(letra))) add('bloqueia', 'loja:bordado:letra', 'A letra do bordado tem de ser um ficheiro .woff2, .woff, .ttf ou .otf.');
@@ -195,7 +271,7 @@ export function problemas({ loja, catalogo, produtos, fotos, inicio, sobre, como
     if (!cats.has(p.categoria)) add('neutraliza', `produto:${slug}:categoria`, `«${p.nome}» está numa categoria que não existe (${p.categoria}).`);
     if (!compravel(p)) add('neutraliza', `produto:${slug}:preco`, `«${p.nome}» não tem preço.`);
     if (!Array.isArray(p.fotos) || !p.fotos.length) add('neutraliza', `produto:${slug}:fotos`, `«${p.nome}» não tem fotografias.`);
-    for (const f of p.fotos || []) if (!fotos?.[f]) add('neutraliza', `produto:${slug}:foto`, `«${p.nome}» usa a fotografia «${f}», que não existe.`);
+    for (const f of p.fotos || []) if (!temFoto(f)) add('neutraliza', `produto:${slug}:foto`, `«${p.nome}» usa a fotografia «${f}», que não existe.`);
     for (const id of p.escolhas || []) if (!ESCOLHAS[id]) add('bloqueia', `produto:${slug}:escolha`, `«${p.nome}»: a escolha «${id}» não existe.`);
     const b = precoBase(p);
     if (b && b.base <= 0) add('bloqueia', `produto:${slug}:base`, `«${p.nome}»: o preço mais baixo não é positivo.`);
