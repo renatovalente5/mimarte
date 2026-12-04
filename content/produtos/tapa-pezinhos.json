@@ -4,14 +4,14 @@
   "ordem": 21,
   "destaque": true,
   "preco": 26,
-  "frase": "A mantinha que não cai: veste o ovinho e fica no sítio. No inverno com pêlo por dentro, no verão com tecido waffle.",
+  "frase": "A mantinha que não cai: veste o ovinho e fica no sítio. No inverno com pelo por dentro, no verão com tecido waffle.",
   "opcoes": [
     {
       "id": "forro",
       "nome": "Forro",
       "valores": [
         {
-          "nome": "Inverno, com pêlo",
+          "nome": "Inverno, com pelo",
           "suplemento": 0
         },
         {
