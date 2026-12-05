@@ -6,7 +6,7 @@ import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM, portesPT } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
@@ -37,12 +37,13 @@ export function paginasDeTexto(loja) {
 
   const contactos = {
     caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos',
-    descricao: "Fale com a mim'arte por mensagem no Instagram: encomendas, peças especiais e batismos.",
+    descricao: `Fale com a mim'arte por ${loja.whatsapp ? 'WhatsApp ou ' : ''}mensagem no Instagram: encomendas, peças especiais e batismos.`,
     corpo: `<section class="pagina-topo"><div class="contentor texto-medio">
   <h1>Contactos</h1>
   <p class="pagina-topo__frase">Para uma peça especial, uma dúvida sobre tecidos ou um batismo, fale connosco. Respondemos assim que possível.</p>
   <div class="cartoes-contacto">
-    <a class="cartao-contacto" href="${instagramDM(loja.instagram)}" rel="noopener"><span class="cartao-contacto__icone">${icone('instagram')}</span><span><strong>Mensagem no Instagram</strong>@${esc(loja.instagram)}</span>${icone('seta', 'icone icone--p')}</a>
+    ${loja.whatsapp ? `<a class="cartao-contacto" href="${whatsappUrl(loja.whatsapp)}" ${FORA}><span class="cartao-contacto__icone">${icone('whatsapp')}</span><span><strong>WhatsApp</strong>${esc(telefoneBonito(loja.whatsapp))}</span>${icone('seta', 'icone icone--p')}</a>` : ''}
+    <a class="cartao-contacto" href="${instagramDM(loja.instagram)}" ${FORA}><span class="cartao-contacto__icone">${icone('instagram')}</span><span><strong>Mensagem no Instagram</strong>@${esc(loja.instagram)}</span>${icone('seta', 'icone icone--p')}</a>
     <div class="cartao-contacto"><span class="cartao-contacto__icone">${icone('mensagem')}</span><span><strong>Email</strong>${emailOu}</span></div>
   </div>
 </div></section>
@@ -68,7 +69,7 @@ ${notaExemplo}
 <p>Diga-nos logo, com uma fotografia, e resolvemos.</p>
 ${paragrafos(textoGarantia({ feitoAMao: true }))}
 <h2>Como pedir</h2>
-<p>Por <a href="${instagramDM(loja.instagram)}" rel="noopener">mensagem no Instagram</a> ou por email para ${emailOu}. Também pode usar este formulário:</p>
+<p>Por <a href="${instagramDM(loja.instagram)}" ${FORA}>mensagem no Instagram</a> ou por email para ${emailOu}. Também pode usar este formulário:</p>
 <pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, `Portes, prazos e devoluções na mim'arte: envios pelos ${ent.transportadora}; as peças com o nome são personalizadas.`, { indexar: false }),
 
     texto('/termos/', 'Termos e condições', "As condições das compras na loja online da mim'arte.", `
@@ -95,7 +96,7 @@ ${identificacao(e)}
 ${paragrafos(textoGarantia({ feitoAMao: true }))}
 <h2>8. Litígios e reclamações</h2>
 ${ralHtml({ ambito: 'nacional' })}
-<p>Pode também usar o <a href="${LIVRO_URL}" rel="noopener">Livro de Reclamações Eletrónico</a>.</p>`,
+<p>Pode também usar o <a href="${LIVRO_URL}" ${FORA}>Livro de Reclamações Eletrónico</a>.</p>`,
     "Termos e condições da loja online da mim'arte.", { indexar: false }),
 
     texto('/privacidade/', 'Política de privacidade', 'Que dados pedimos, para quê, e os seus direitos.', `
@@ -104,11 +105,11 @@ ${identificacao(e)}
 <h2>Que dados e para quê</h2>
 <ul>
   <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas 10 anos, como a lei fiscal obriga.</li>
-  <li><strong>Mensagens:</strong> o que nos escreve no Instagram ou por email, para responder (12 meses).</li>
+  <li><strong>Mensagens:</strong> o que nos escreve no ${loja.whatsapp ? 'WhatsApp, no ' : ''}Instagram ou por email, para responder (12 meses).</li>
   <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas. Não usamos cookies nem estatísticas.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'github', pagamentos: 'stripe', instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'github', pagamentos: 'stripe', instagram: true, facebookPage: true, whatsapp: Boolean(loja.whatsapp) }, { formato: 'lista' })}
 <h2>Os seus direitos</h2>
 ${direitosHtml({ email: e.email || '[por confirmar: email]' })}`,
     "Política de privacidade da mim'arte.", { indexar: false }),

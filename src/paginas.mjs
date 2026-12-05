@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -39,7 +39,7 @@ export function inicio(d) {
     caminho: '/', id: 'inicio', titulo: "mim'arte", classe: 'pg-inicio', imagem: I.capa.foto,
     descricao: "Enxoval de bebé e batismos feitos à mão: fraldas, mantas, tapa ovo, caminha e o conjunto de batismo, com o tecido, as cores e o nome à sua escolha.",
     ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: "mim'arte", url: absoluto('/'), image: absoluto('/assets/marca/partilha.jpg'),
-      description: d.loja.frase, sameAs: [`https://www.instagram.com/${d.loja.instagram}/`] }],
+      description: d.loja.frase, sameAs: redesDe(d.loja).filter((r) => r.id !== 'whatsapp').map((r) => r.href) }],
     corpo: `
 <section class="capa-b">
   <div class="capa-b__texto">
@@ -53,7 +53,7 @@ export function inicio(d) {
   </div>
   <figure class="capa-b__foto">${foto(I.capa.foto, { sizes: '(max-width: 900px) 100vw, 50vw', prioridade: true })}${I.capa.legenda ? `<figcaption>${esc(I.capa.legenda)}</figcaption>` : ''}</figure>
 </section>
-${(I.faixa || []).length ? `<div class="contentor"><p class="linha-b">${I.faixa.map((x) => esc(x)).join(' <span aria-hidden="true">·</span> ')}</p></div>` : ''}
+${(I.faixa || []).length ? `<div class="contentor"><ul class="linha-b" role="list">${I.faixa.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 
 <section class="seccao" aria-labelledby="t-categorias">
   <div class="contentor">
@@ -252,7 +252,7 @@ export function produto(d, p) {
           <li>${icone('camara', 'icone icone--p')}<span>Antes de enviar, mandamos-lhe fotografias para aprovar.</span></li>
           <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
         </ul>
-        ${p.nota ? `<p class="ficha__nota">${esc(p.nota)} <a href="${instagramDM(d.loja.instagram)}" rel="noopener">Enviar mensagem</a></p>` : ''}
+        ${p.nota ? `<p class="ficha__nota">${esc(p.nota)} <a href="${instagramDM(d.loja.instagram)}" ${FORA}>Enviar mensagem</a></p>` : ''}
       </div>
     </div>
   </div>
@@ -323,7 +323,7 @@ export function batismo(d) {
         <p class="resumo-caixa__total"><span>Total</span><strong data-total>—</strong></p>
         <button class="botao botao--acao botao--largo" type="submit">Adicionar ao carrinho</button>
         <p class="configurar__erro" data-erro-geral role="alert" hidden></p>
-        <p class="resumo-caixa__nota">Também fazemos a faixa em linho para o vestido e lacinhos de cabelo a combinar: <a href="${instagramDM(d.loja.instagram)}" rel="noopener">peça-nos por mensagem</a>.</p>
+        <p class="resumo-caixa__nota">Também fazemos a faixa em linho para o vestido e lacinhos de cabelo a combinar: <a href="${instagramDM(d.loja.instagram)}" ${FORA}>peça-nos por mensagem</a>.</p>
       </div>
     </aside>
   </form>
@@ -349,7 +349,7 @@ export function tecidos(d) {
     <h2 class="tecidos-grupo__titulo">As cores do bordado</h2>
     <ul class="linhas-grelha" role="list">${d.catalogo.linhas.filter((l) => l.cor).map((l) => `<li><span class="linha-cor" style="--cor:${l.cor}"></span>${esc(l.nome)}</li>`).join('')}</ul>
   </div>
-  <p class="nota-suave">${icone('mensagem', 'icone icone--p')}As cores podem variar um pouco de ecrã para ecrã. Se quiser ajuda a combinar, <a href="${instagramDM(d.loja.instagram)}" rel="noopener">fale connosco</a>.</p>
+  <p class="nota-suave">${icone('mensagem', 'icone icone--p')}As cores podem variar um pouco de ecrã para ecrã. Se quiser ajuda a combinar, <a href="${instagramDM(d.loja.instagram)}" ${FORA}>fale connosco</a>.</p>
 </div></section>`,
   };
 }
@@ -458,7 +458,7 @@ export function finalizar(d) {
           <div class="campo"><label for="f-local">Localidade</label><input id="f-local" name="localidade" autocomplete="address-level2" required></div>
         </div>
       </div>
-      <p class="aviso-europa" data-aviso-europa hidden>${icone('mensagem', 'icone icone--p')}<span>Para outros países da Europa os portes são sob consulta. <a href="${instagramDM(d.loja.instagram)}" rel="noopener">Envie-nos uma mensagem</a> com o país e as peças, e dizemos-lhe o valor antes de pagar.</span></p>
+      <p class="aviso-europa" data-aviso-europa hidden>${icone('mensagem', 'icone icone--p')}<span>Para outros países da Europa os portes são sob consulta. <a href="${instagramDM(d.loja.instagram)}" ${FORA}>Envie-nos uma mensagem</a> com o país e as peças, e dizemos-lhe o valor antes de pagar.</span></p>
     </fieldset>
     <fieldset class="bloco">
       <legend>Fatura <span class="opcional">(opcional)</span></legend>

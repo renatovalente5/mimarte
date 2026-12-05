@@ -419,10 +419,29 @@ function ligarTopo() {
   const topo = $('[data-topo]');
   const marcar = () => topo?.setAttribute('data-sombra', scrollY > 8 ? '1' : '0');
   addEventListener('scroll', marcar, { passive: true }); marcar();
+  // o menu do telemóvel ocupa o ecrã todo: enquanto está aberto, a página por trás não se mexe nem recebe o foco
   const botao = $('[data-menu-botao]');
   const menu = $('[data-menu]');
-  botao?.addEventListener('click', () => { const abrir = menu.hidden; menu.hidden = !abrir; botao.setAttribute('aria-expanded', String(abrir)); });
-  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && menu && !menu.hidden) { menu.hidden = true; botao.setAttribute('aria-expanded', 'false'); botao.focus(); } });
+  const porTras = [$('main'), $('.rodape')].filter(Boolean);
+  const mudarMenu = (abrir, { foco = true } = {}) => {
+    if (!botao || !menu || menu.hidden === !abrir) return;
+    menu.hidden = !abrir;
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.setAttribute('aria-label', abrir ? 'Fechar o menu' : 'Abrir o menu');
+    topo?.toggleAttribute('data-menu-aberto', abrir);
+    document.documentElement.classList.toggle('menu-aberto', abrir);
+    for (const el of porTras) el.inert = abrir;
+    if (abrir) menu.scrollTop = 0;
+    if (foco) (abrir ? $('a', menu) : botao)?.focus({ preventScroll: true });
+  };
+  botao?.addEventListener('click', () => mudarMenu(menu.hidden));
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape') mudarMenu(false); });
+  // a página onde já se está: só fecha o menu
+  menu?.addEventListener('click', (ev) => { if (ev.target.closest('a[aria-current="page"]')) { ev.preventDefault(); mudarMenu(false); } });
+  // a rodar o telemóvel ou a alargar a janela até ao menu do computador
+  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) mudarMenu(false, { foco: false }); });
+  // voltar atrás para uma página guardada (bfcache) com o menu aberto
+  addEventListener('pageshow', (ev) => { if (ev.persisted) mudarMenu(false, { foco: false }); });
   for (const b of $$('[data-abrir-carrinho]')) b.addEventListener('click', abrirGaveta);
   const g = $('[data-gaveta]');
   if (g) {

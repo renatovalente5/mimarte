@@ -34,7 +34,12 @@
   --espaco: clamp(48px, 6vw, 84px);
   --topo: 64px;
   --largura: 1200px;
-  color-scheme: light;
+  /* «light dark» sem estilos escuros, de propósito: no Android, o navegador das apps do Facebook e do Instagram
+     escurecia o site por conta própria (fundo preto: a Diana, 4 dez 2026). A um site que diz «também sei ser escuro»
+     o Android não mexe; e como as cores são todas explícitas, fica claro na mesma. «only light» não chega: o Chrome
+     escurece-o na mesma. O que o browser desenha sozinho (caixas de marcar, data, preenchimento automático) está
+     acertado mais abaixo, em «o browser em modo escuro». */
+  color-scheme: light dark;
 }
 
 /* ── base ── */
@@ -97,16 +102,28 @@ ul[role="list"], ol[role="list"] { list-style: none; margin: 0; padding: 0; }
 .topo__nav a { text-decoration: none; padding: 10px 12px; font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; font-weight: 600; color: var(--tinta); }
 .topo__nav a:hover, .topo__nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1.5px; }
 .topo__botao { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent; cursor: pointer; color: var(--tinta); }
-.topo__botao:hover { background: var(--rosa-2); }
+@media (hover: hover) { .topo__botao:hover { background: var(--rosa-2); } }
+.topo__menu .icone--fechar, .topo__menu[aria-expanded="true"] .icone--abrir { display: none; }
+.topo__menu[aria-expanded="true"] .icone--fechar { display: block; }
 .topo__conta { position: absolute; top: 4px; right: 2px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--acento); color: #fff; font-size: 12px; font-weight: 700; line-height: 19px; text-align: center; font-family: var(--letra); }
 .logo-completo img { width: 190px; height: auto; }
 .logo-topo { display: none; }
 .logo-topo img { width: auto; height: 62px; }
 .logo-topo-p img { width: auto; height: 34px; }
-.menu { border-top: 1px solid var(--linha); background: var(--fundo); }
-.menu__nav { display: grid; padding-block: 8px 18px; }
-.menu__nav a { display: flex; justify-content: space-between; align-items: center; min-height: 54px; text-decoration: none; font-size: 1.15rem; border-bottom: 1px solid var(--linha); }
-.menu__nav a:last-child { border-bottom: 0; }
+/* o menu do telemóvel: o ecrã todo por baixo do cabeçalho, as páginas em cima e o WhatsApp e as redes no fundo; a
+   página por trás não se mexe (html.menu-aberto) */
+.topo[data-menu-aberto] { background: var(--fundo); border-bottom-color: var(--linha); }
+.menu { position: absolute; top: 100%; left: 0; right: 0; height: calc(100vh - var(--topo)); height: calc(100dvh - var(--topo)); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--fundo); animation: menu-entra .22s ease-out; }
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-6px); } }
+html.menu-aberto, html.menu-aberto body { overflow: hidden; }
+.menu__nav { display: grid; padding-block: 6px 0; }
+.menu__nav a { display: flex; justify-content: space-between; align-items: center; min-height: 62px; text-decoration: none; font-family: var(--letra-titulos); font-weight: 600; font-size: 1.45rem; line-height: 1.2; border-bottom: 1px solid var(--linha); }
+.menu__nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+.menu__nav .icone { color: var(--tinta-2); }
+.menu__fim { display: grid; gap: 10px; margin-top: auto; padding-block: 30px calc(24px + env(safe-area-inset-bottom)); }
+.menu__fim .sobretitulo { margin-bottom: 2px; }
+.menu__redes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.menu__fim .botao .icone { width: 20px; height: 20px; }
 @media (min-width: 900px) {
   :root { --topo: 92px; }
   .topo__nav { display: flex; }
@@ -129,7 +146,9 @@ main > :last-child { padding-bottom: var(--espaco); }
 .pagina-topo .pagina-topo__frase { margin-inline: auto; }
 
 /* ── cartão do produto ── */
-.cartao { display: grid; gap: 4px; text-decoration: none; background: var(--superficie); border-radius: 4px; padding: 10px 10px 16px; }
+/* os cartões de uma fila ficam da mesma altura, mesmo quando um nome ocupa duas linhas (o conteúdo fica em cima) */
+.grelha > li { display: grid; }
+.cartao { display: grid; align-content: start; gap: 4px; text-decoration: none; background: var(--superficie); border-radius: 4px; padding: 10px 10px 16px; }
 .cartao__foto { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: var(--rosa-2); margin-bottom: 8px; }
 .cartao__foto picture, .cartao__foto img { width: 100%; height: 100%; object-fit: cover; }
 .cartao__foto2 { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
@@ -150,28 +169,45 @@ main > :last-child { padding-bottom: var(--espaco); }
 .capa__frase { margin-top: 16px; font-size: clamp(1.06rem, 1rem + .3vw, 1.2rem); color: var(--tinta-2); max-width: 44ch; }
 .capa__botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .capa__botoes--centro { justify-content: center; }
-@media (max-width: 480px) { .capa__botoes { gap: 10px; } }
+/* no telemóvel, a fotografia primeiro e o texto por baixo, curto: o primeiro ecrã mostra a peça, o título e os dois
+   botões, lado a lado e da mesma largura */
+@media (max-width: 899px) {
+  .capa-b__foto { order: -1; aspect-ratio: 4 / 3.4; }
+  .capa-b__foto figcaption { left: 12px; bottom: 12px; padding: 5px 10px; font-size: .7rem; }
+  .capa-b__texto { padding-top: 24px; }
+  .capa-b h1 { font-size: clamp(1.95rem, 1.5rem + 2vw, 2.6rem); max-width: 16ch; }
+  .capa__frase { margin-top: 12px; }
+  .capa__botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+  .capa__botoes .botao { padding-inline: 8px; letter-spacing: .08em; }
+}
 @media (min-width: 900px) {
   .capa-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: min(calc(100svh - var(--topo)), 620px); }
   .capa-b__texto { padding: 40px 56px 40px max(var(--margem), calc((100vw - var(--largura)) / 2 + var(--margem))); }
   .capa-b__foto { aspect-ratio: auto; height: 100%; min-height: 500px; }
 }
-.linha-b { text-align: center; padding: 16px 0; margin-top: clamp(28px, 4vw, 48px); border-block: 1px solid var(--linha-forte); font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; font-weight: 600; color: var(--tinta-2); }
-.linha-b span { margin-inline: 8px; }
+/* a faixa: numa linha com «·» entre as frases; no telemóvel, uma frase por linha (sem um «·» solto no início) */
+.linha-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; list-style: none; border-block: 1px solid var(--linha-forte); font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; font-weight: 600; color: var(--tinta-2); text-align: center; }
+/* «[role=list]»: a regra geral das listas (margem e espaço a zero) ganhava a «.linha-b» e colava a faixa aos botões */
+.linha-b[role="list"] { padding: 16px 0; margin: clamp(28px, 4vw, 48px) 0 0; }
+.linha-b li { white-space: nowrap; }
+.linha-b li + li::before { content: '·'; margin-inline: 12px; }
+@media (max-width: 819px) { .linha-b { flex-direction: column; letter-spacing: .12em; } .linha-b li + li::before { content: none; } }
 
 /* as categorias em mosaico */
 .mosaico-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
 @media (min-width: 760px) { .mosaico-b { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; } }
-.mosaico-b__item { display: grid; gap: 12px; text-decoration: none; }
+/* o traço por baixo de cada nome fica à mesma altura em cada fila, mesmo quando um nome ocupa duas linhas */
+.mosaico-b > li { display: grid; }
+.mosaico-b__item { display: grid; grid-template-rows: auto 1fr; gap: 12px; text-decoration: none; }
 .mosaico-b__foto { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 2px; }
 @media (min-width: 760px) { .mosaico-b__foto { aspect-ratio: 4 / 5; } }
 .mosaico-b__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
 .mosaico-b__item:hover img { transform: scale(1.03); }
-.mosaico-b__nome { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--linha-forte); font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 600; line-height: 1.25; }
+.mosaico-b__nome { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--linha-forte); font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 600; line-height: 1.25; }
 @media (max-width: 759px) { .mosaico-b__nome .icone { display: none; } }
 
 /* os mais pedidos: no telemóvel, uma fila que desliza */
-@media (max-width: 699px) { .grelha--fila-telemovel { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 46%; overflow-x: auto; overflow-y: hidden; position: relative; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--margem)); padding-inline: var(--margem); } .grelha--fila-telemovel::-webkit-scrollbar { display: none; } .grelha--fila-telemovel li { scroll-snap-align: start; } }
+@media (max-width: 699px) { .grelha--fila-telemovel { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 42%; overflow-x: auto; overflow-y: hidden; position: relative; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--margem)); padding-inline: var(--margem); } .grelha--fila-telemovel::-webkit-scrollbar { display: none; } .grelha--fila-telemovel li { scroll-snap-align: start; } }
 
 /* o batismo, ao lado de uma fotografia */
 .batismo-b { display: grid; background: var(--superficie); border-radius: 2px; overflow: hidden; }
@@ -283,6 +319,14 @@ main > :last-child { padding-bottom: var(--espaco); }
   width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 4px; border: 1.5px solid var(--linha-forte); background: var(--superficie); font-size: 16px !important; }
 .escolha--texto input:focus, .campo input:focus, .campo select:focus, .escolha--notas textarea:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px var(--rosa); }
 .escolha--texto [aria-invalid="true"], .campo [aria-invalid="true"] { border-color: #A2262E; }
+/* o calendário da data, desenhado aqui como a seta das listas: o do browser fica branco com o telemóvel em modo escuro */
+input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233E3433' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E"); cursor: pointer; }
+/* o preenchimento automático com o telemóvel em modo escuro: o Chrome pinta o campo de azul-escuro e a letra de
+   branco, que num campo claro não se lê; volta às cores do site */
+@media (prefers-color-scheme: dark) {
+  input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill { -webkit-text-fill-color: var(--tinta); caret-color: var(--tinta); box-shadow: inset 0 0 0 100vmax var(--superficie); }
+  input:-webkit-autofill:focus, textarea:-webkit-autofill:focus, select:-webkit-autofill:focus { box-shadow: 0 0 0 3px var(--rosa), inset 0 0 0 100vmax var(--superficie); }
+}
 .rotulo-data { display: block; font-weight: 600; margin: 14px 0 10px; }
 .escolha--notas summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-weight: 600; }
 .escolha--notas summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--rosa); font-weight: 600; }
@@ -336,7 +380,10 @@ main > :last-child { padding-bottom: var(--espaco); }
 .passo__n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 4px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha-forte); font-family: var(--letra); font-size: .95rem; font-weight: 700; flex: none; }
 .pecas { display: grid; gap: 10px; }
 .peca { display: grid; grid-template-columns: auto 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px 10px 12px; border-radius: 4px; border: 1.5px solid var(--linha); background: var(--superficie); cursor: pointer; }
-.peca input { width: 24px; height: 24px; accent-color: var(--acento); margin: 0; }
+/* a caixa de marcar é desenhada aqui: a do browser fica escura com o telemóvel em modo escuro (ver «color-scheme») */
+.peca input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--tinta-2); border-radius: 4px; background: var(--superficie) center / 16px no-repeat; cursor: pointer; }
+.peca input:checked { border-color: var(--acento); background-color: var(--acento); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFDF9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.peca input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .peca:has(input:checked) { border-color: var(--tinta); }
 .peca__foto { width: 64px; aspect-ratio: 1; border-radius: 2px; overflow: hidden; }
 .peca__foto img { width: 100%; height: 100%; object-fit: cover; }
@@ -493,7 +540,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .rodape-b__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; }
 .rodape-b__links a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; font-family: var(--letra-titulos); text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 600; }
 .rodape-b__links a:hover { text-decoration: underline; }
-.rodape__insta { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 500; min-height: 44px; }
+.rodape__redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }
+.rodape__redes a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 500; min-height: 44px; }
+@media (hover: hover) { .rodape__redes a:hover { text-decoration: underline; } }
 .rodape-b__legal { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--linha-forte); font-size: .9rem; color: var(--tinta-2); text-align: left; }
 .rodape-b__legal nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .rodape-b__legal a { min-height: 24px; display: inline-flex; align-items: center; gap: 6px; }

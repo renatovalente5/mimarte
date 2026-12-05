@@ -91,6 +91,8 @@ const TRACOS = {
   fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
   saco: '<path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+  facebook: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M15.2 7.6h-1.4a2.3 2.3 0 0 0-2.3 2.3v10.6M9.3 12.6h5.4"/>',
+  whatsapp: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9.1 8.3c.3-.3.8-.2 1 .2l.7 1.5c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.5.7c.4.2.5.7.2 1-.6.7-1.5 1-2.4.7-2.1-.7-3.8-2.4-4.5-4.5-.3-.9 0-1.8.4-2.4z"/>',
   certo: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   carrinha: '<path d="M3 7h11v9H3zM14 10h3.5l3 3v3H14"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -117,3 +119,23 @@ export function icone(nome, classe = 'icone') {
 // O que ainda não foi dito (os dados legais, o prazo): na pré-visualização, um marcador à vista.
 export const porConfirmar = (o_que) => `<span class="por-confirmar">[por confirmar: ${esc(o_que)}]</span>`;
 export const instagramDM = (conta) => `https://ig.me/m/${conta}`;
+
+// As ligações para outros sites abrem num separador novo (regra do Renato).
+export const FORA = 'target="_blank" rel="noopener noreferrer"';
+/** A página do Facebook delas (a «Mim'arte», sem nome curto; o painel não a edita). */
+export const FACEBOOK = 'https://www.facebook.com/profile.php?id=100052728076670';
+/** O WhatsApp da loja: content/loja.json → whatsapp, com o indicativo («351912981867»; o painel não o muda). */
+export const whatsappUrl = (n) => `https://wa.me/${String(n ?? '').replace(/\D/g, '')}`;
+/** «351912981867» → «912 981 867» */
+export function telefoneBonito(n) {
+  const d = String(n ?? '').replace(/\D/g, '').replace(/^351(?=\d{9}$)/, '');
+  return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : d;
+}
+/** O WhatsApp e as redes, por esta ordem (o menu do telemóvel, o rodapé e os contactos). */
+export function redesDe(loja) {
+  return [
+    loja.whatsapp && { id: 'whatsapp', nome: 'WhatsApp', href: whatsappUrl(loja.whatsapp), detalhe: telefoneBonito(loja.whatsapp) },
+    loja.instagram && { id: 'instagram', nome: 'Instagram', href: `https://www.instagram.com/${loja.instagram}/`, detalhe: `@${loja.instagram}` },
+    { id: 'facebook', nome: 'Facebook', href: FACEBOOK, detalhe: "Mim'arte" },
+  ].filter(Boolean);
+}

@@ -1,6 +1,6 @@
 // O esqueleto de todas as páginas: <head>, cabeçalho, rodapé e a gaveta do carrinho. O desenho é o «Linho» (a
 // proposta B, escolhida pela Diana a 3 dez 2026): o logótipo inteiro ao centro e o menu dividido pelos dois lados.
-import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, fotoJpg } from './util.mjs';
+import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, fotoJpg, FORA, redesDe } from './util.mjs';
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 
 export const VERSAO = { css: '', js: '' };
@@ -15,14 +15,19 @@ const NAV = [
   ['Sobre nós', '/sobre/'],
 ];
 
-// O cabeçalho: no computador, Loja · Batismo | logótipo | Tecidos · Sobre nós · saco; no telemóvel, ☰ · logótipo · saco
-function cabecalho(caminho) {
+// O cabeçalho: no computador, Loja · Batismo | logótipo | Tecidos · Sobre nós · saco; no telemóvel, ☰ · logótipo · saco.
+// O menu do telemóvel ocupa o ecrã todo, por baixo do cabeçalho: as páginas e, no fundo, o WhatsApp e as redes
+// (o Renato, 4 dez 2026).
+function cabecalho(caminho, loja) {
   const atual = (h) => (caminho === h || (h !== '/' && caminho.startsWith(h)) ? ' aria-current="page"' : '');
   const liga = ([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}</a>`;
+  const redes = redesDe(loja);
+  const wa = redes.find((r) => r.id === 'whatsapp');
+  const outras = redes.filter((r) => r !== wa);
   return `<header class="topo" data-topo>
   <div class="topo__dentro contentor">
     <div class="topo__lado">
-      <button class="topo__botao topo__menu" type="button" data-menu-botao aria-expanded="false" aria-controls="menu" aria-label="Menu">${icone('menu')}</button>
+      <button class="topo__botao topo__menu" type="button" data-menu-botao aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu">${icone('menu', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}</button>
       <nav class="topo__nav" aria-label="Loja">${NAV.slice(0, 2).map(liga).join('')}</nav>
     </div>
     <a class="topo__marca" href="${url('/')}" aria-label="mim'arte, página inicial">${logoCompleto('logo-completo logo-topo', '170px')}${logoPalavra('logo-palavra logo-topo-p')}</a>
@@ -33,10 +38,13 @@ function cabecalho(caminho) {
   </div>
   <div class="menu" id="menu" data-menu hidden>
     <nav class="menu__nav contentor" aria-label="Menu">
-      ${NAV.map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}${icone('seta', 'icone icone--p')}</a>`).join('')}
-      <a href="${url('/como-encomendar/')}">Como encomendar${icone('seta', 'icone icone--p')}</a>
-      <a href="${url('/contactos/')}">Contactos${icone('seta', 'icone icone--p')}</a>
+      ${[...NAV, ['Como encomendar', '/como-encomendar/'], ['Contactos', '/contactos/']].map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}${icone('seta', 'icone icone--p')}</a>`).join('')}
     </nav>
+    <div class="menu__fim contentor">
+      <p class="sobretitulo">Fale connosco</p>
+      ${wa ? `<a class="botao botao--acao botao--largo" href="${wa.href}" ${FORA}>${icone('whatsapp')}WhatsApp</a>` : ''}
+      ${outras.length ? `<div class="menu__redes">${outras.map((r) => `<a class="botao botao--linha" href="${r.href}" ${FORA}>${icone(r.id)}${r.nome}</a>`).join('')}</div>` : ''}
+    </div>
   </div>
 </header>`;
 }
@@ -50,7 +58,7 @@ function rodape(d) {
     <a class="rodape-b__logo" href="${url('/')}" aria-label="mim'arte, página inicial">${logoCompleto('logo-completo', '220px')}</a>
     <p class="rodape-b__frase">${esc(loja.frase)}</p>
     <nav class="rodape-b__links" aria-label="Rodapé">${links.map(([t, h]) => `<a href="${url(h)}">${t}</a>`).join('')}</nav>
-    <a class="rodape__insta" href="https://www.instagram.com/${loja.instagram}/" rel="noopener">${icone('instagram')}@${esc(loja.instagram)}</a>
+    <ul class="rodape__redes" role="list">${redesDe(loja).map((r) => `<li><a href="${r.href}" ${FORA}>${icone(r.id)}${r.nome}</a></li>`).join('')}</ul>
     <div class="rodape-b__legal"><p>© ${new Date().getFullYear()} mim'arte</p><nav aria-label="Informação legal"><a href="${url('/termos/')}">Termos e condições</a>
       <a href="${url('/privacidade/')}">Privacidade</a>
       ${livroReclamacoes({ variante: 'texto', classe: 'rodape__livro' })}</nav></div>
@@ -96,6 +104,7 @@ ${indexar ? `<link rel="canonical" href="${absoluto(pg.caminho)}">` : '<meta nam
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:image" content="${imagem}">
 <meta name="theme-color" content="#F6F1EA">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="${url('/assets/marca/favicon.ico')}" sizes="32x32">
 <link rel="icon" href="${url('/assets/marca/icone-192.png')}" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}">
@@ -107,7 +116,7 @@ ${ld}
 </head>
 <body class="${pg.classe || ''}" data-base="${url('')}" data-pagina="${esc(pg.id || '')}">
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
-${cabecalho(pg.caminho)}
+${cabecalho(pg.caminho, d.loja)}
 <main id="conteudo">
 ${pg.corpo}
 </main>
