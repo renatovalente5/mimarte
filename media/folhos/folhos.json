@@ -1,0 +1,66 @@
+{
+  "tapa-ovo-1": {
+    "cor": "musselina-chocolate",
+    "branco": [[900, 300, 1000, 400], [300, 900, 400, 1000]],
+    "bordadoIngles": false,
+    "foco": "50% 100%",
+    "origem": "3cdf82f23c04",
+    "alt": "Tapa ovo de plumetis branco com laço e folho em {cor} e o nome Francisco bordado"
+  },
+  "tapa-ovo-3": {
+    "cor": "musselina-azul-ceu",
+    "branco": [[200, 1000, 300, 1100], [900, 800, 1000, 900]],
+    "bordadoIngles": false,
+    "foco": "50% 99%",
+    "origem": "16dff286131a",
+    "alt": "Tapa ovo branco com laço e folho em {cor} e o nome Vicente bordado"
+  },
+  "tapa-ovo-4": {
+    "cor": "musselina-menta",
+    "branco": [[300, 500, 400, 600]],
+    "bordadoIngles": false,
+    "foco": "50% 64%",
+    "origem": "419b46044b62",
+    "alt": "Tapa ovo branco com laço e folho em {cor} sobre linho"
+  },
+  "tapa-pezinhos-1": {
+    "cor": "musselina-azul-ceu",
+    "branco": [[850, 1180, 950, 1230]],
+    "bordadoIngles": false,
+    "foco": "50% 79%",
+    "origem": "814f20bf3bd6",
+    "alt": "Tapa pezinhos em linho com banda branca e folho em {cor}, colocado num ovinho"
+  },
+  "tapa-pezinhos-2": {
+    "cor": "musselina-rosa-velho",
+    "branco": [[480, 860, 560, 900]],
+    "bordadoIngles": true,
+    "foco": "50% 61%",
+    "origem": "55b92523b558",
+    "alt": "Tapa pezinhos com folho em {cor}, bordado inglês e o nome Leonor bordado, num ovinho"
+  },
+  "porta-documentos-1": {
+    "cor": "musselina-chocolate",
+    "branco": [[800, 300, 900, 400]],
+    "bordadoIngles": true,
+    "foco": "50% 53%",
+    "origem": "185842d8ebe1",
+    "alt": "Porta documentos de plumetis com folho em {cor}, bordado inglês e o nome Afonso bordado"
+  },
+  "porta-documentos-2": {
+    "cor": "musselina-rosa-velho",
+    "branco": [[700, 880, 760, 920]],
+    "bordadoIngles": true,
+    "foco": "50% 66%",
+    "origem": "1dc98b7ad61a",
+    "alt": "Porta documentos em linho com folho em {cor}, bordado inglês e o nome Madalena bordado"
+  },
+  "porta-documentos-3": {
+    "cor": "musselina-azul-ceu",
+    "branco": [[500, 800, 600, 850]],
+    "bordadoIngles": false,
+    "foco": "50% 58%",
+    "origem": "6840bcf92656",
+    "alt": "Porta documentos em linho com folho em {cor} e o nome Vicente bordado"
+  }
+}

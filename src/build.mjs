@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { procurarFrasesProibidas } from '../legal-comum/index.mjs';
 import * as R from './lib/regras.mjs';
-import { RAIZ, BASE, PRODUCAO, PREVIA, lerTexto, absoluto, url, esc, carregarFotos, FOTOS, fotoPequena, amostra } from './util.mjs';
+import { RAIZ, BASE, PRODUCAO, PREVIA, lerTexto, absoluto, url, esc, carregarFotos, FOTOS, fotoPequena, amostra, fotosDoFolho } from './util.mjs';
 import { pagina, VERSAO } from './layout.mjs';
 import * as P from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
@@ -76,13 +76,27 @@ const d = { loja, catalogo: aVenda, produtos: visiveis, lista, inicio, paginas: 
 // ── A saída ──
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(SAIDA + 'assets/img', { recursive: true });
-for (const pasta of ['css', 'js', 'fontes', 'marca']) cpSync(RAIZ + 'assets/' + pasta, SAIDA + 'assets/' + pasta, { recursive: true });
+for (const pasta of ['css', 'js', 'fontes', 'marca', 'texturas']) cpSync(RAIZ + 'assets/' + pasta, SAIDA + 'assets/' + pasta, { recursive: true });
 cpSync(RAIZ + 'src/lib/regras.mjs', SAIDA + 'assets/js/regras.mjs');
 const manifesto = JSON.parse(readFileSync(RAIZ + '.cache/imagens/manifesto.json', 'utf8'));
 for (const [nome, f] of Object.entries(manifesto.fotos)) {
   if (!FOTOS[nome]) continue;
   for (const x of [...f.larguras.flatMap((w) => f.formatos.map((fmt) => `${nome}-${f.resumo}-${w}.${fmt}`)), `${nome}-${f.resumo}-${f.jpg}.jpg`]) cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
 }
+// As fotografias-base noutras cores de folho (scripts/folhos.py): só as das peças com a «cor do folho» ligada, e só as
+// cores à venda. O nome: <foto>--<cor>-<resumo>-<largura>.<formato>
+const folhosDoManifesto = Object.fromEntries(Object.entries(manifesto.folhos || {}).filter(([nome]) => FOTOS[nome]));
+const coresAVenda = new Set(aVenda.detalhes.map((x) => x.id));
+const FOLHOS = {};
+for (const nome of new Set(lista.flatMap((p) => fotosDoFolho(p, folhosDoManifesto) || []))) {
+  const f = folhosDoManifesto[nome];
+  FOLHOS[nome] = { ...f, variantes: Object.fromEntries(Object.entries(f.variantes).filter(([cor]) => coresAVenda.has(cor))) };
+  for (const [cor, h] of Object.entries(FOLHOS[nome].variantes)) for (const w of f.larguras) for (const fmt of f.formatos) {
+    const x = `${nome}--${cor}-${h}-${w}.${fmt}`;
+    cpSync(RAIZ + '.cache/imagens/' + x, SAIDA + 'assets/img/' + x);
+  }
+}
+d.folhos = FOLHOS;
 for (const n of Object.values(manifesto.amostras)) for (const alt of [160, 320]) cpSync(RAIZ + `.cache/imagens/${n}-${alt}.webp`, SAIDA + `assets/img/${n}-${alt}.webp`);
 // As miniaturas do painel (backoffice.mimartebaby.pt), com nomes que não mudam (nenhuma página as usa):
 //   assets/painel/fotos/<nome>.webp      a fotografia pequena (a primeira largura)
@@ -122,6 +136,11 @@ VERSAO.css = createHash('sha256').update(readFileSync(RAIZ + 'assets/css/site.cs
 VERSAO.js = resumo(RAIZ + 'assets/js/site.js', RAIZ + 'src/lib/regras.mjs');
 writeFileSync(SAIDA + 'assets/js/site.js', readFileSync(RAIZ + 'assets/js/site.js', 'utf8').replace("from './regras.mjs'", `from './regras.mjs?v=${VERSAO.js}'`));
 
+// A descrição de cada versão do folho: «{cor}» fica o tecido («musselina azul-céu»)
+const nomeDoTecido = (cor) => {
+  const x = aVenda.detalhes.find((t) => t.id === cor);
+  return (catalogo.tecidos.find((t) => t.id === (x?.tecido || cor))?.nome || x?.nome || cor).toLowerCase();
+};
 // O catálogo que o browser lê (o carrinho recalcula tudo com as regras: o preço nunca vem da página)
 const dadosBrowser = {
   versao: VERSAO.js,
@@ -135,6 +154,12 @@ const dadosBrowser = {
   linhas: aVenda.linhas,
   lacos: aVenda.lacos.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor, img: amostra('laco:' + t.id) })),
   rendas: aVenda.rendas.map((t) => ({ id: t.id, nome: t.nome, img: amostra('renda:' + t.id) })),
+  // as fotografias que mudam com a cor do folho: a cor que lá está, se mostra o bordado inglês, as larguras e os
+  // formatos, o resumo de cada versão e a descrição de cada versão
+  folhos: Object.fromEntries(Object.entries(FOLHOS).map(([nome, f]) => [nome, {
+    cor: f.cor, bi: f.bordadoIngles, larguras: f.larguras, formatos: f.formatos, v: f.variantes,
+    alt: Object.fromEntries(Object.keys(f.variantes).map((cor) => [cor, f.alt ? f.alt.replace('{cor}', nomeDoTecido(cor)) : ''])),
+  }])),
   entrega: loja.entrega, instagram: loja.instagram,
 };
 mkdirSync(SAIDA + 'assets/dados', { recursive: true });

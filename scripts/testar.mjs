@@ -7,11 +7,11 @@
 // regras (as opções, os suplementos, o nome, o batismo, os portes) conferem-se no «preçário 2026», CONGELADO AQUI como
 // estava a 4 dez 2026: um preço novo no painel nunca pára a publicação. No GitHub Actions, cada falha vai também como
 // anotação (::error), como as do gerador: é o que o painel lê para dizer porque é que a publicação parou.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
-import { portesPT } from '../src/util.mjs';
+import { portesPT, fotosDoFolho } from '../src/util.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
@@ -198,6 +198,25 @@ conferir(PREFIXOS_ANTIGOS.length === 2 && CAMINHOS_ANTIGOS.length === 60 && new 
 const tudo = JSON.stringify({ loja, catalogo, produtos, inicio, sobre, como });
 conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
 conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas');
+
+// 11. A cor do folho (o tapa ovo, o tapa pezinhos, o porta documentos): cada fotografia-base de media/folhos/folhos.json
+//     diz a cor que lá está, onde está o branco e de que fotografia é, e tem a máscara do folho. Só mudam com a cor as
+//     peças sem «tecido» e com «detalhes» (fotosDoFolho). Uma fotografia que elas troquem no painel deixa de mudar de
+//     cor (o imagens.py avisa), mas nada pára.
+{
+  const F = ler('media/folhos/folhos.json');
+  for (const [foto, c] of Object.entries(F)) {
+    conferir(typeof c.cor === 'string' && Array.isArray(c.branco) && c.branco.length > 0 && c.branco.every((b) => Array.isArray(b) && b.length === 4 && b.every(Number.isInteger))
+      && /^[0-9a-f]{12}$/.test(c.origem || ''), `folho ${foto}: a cor, o branco e a origem`);
+    conferir(existsSync(RAIZ + `media/folhos/${foto}.png`), `folho ${foto}: tem a máscara`);
+    conferir(!c.alt || c.alt.includes('{cor}'), `folho ${foto}: a descrição diz a {cor}`);
+    conferir(!c.foco || /^\d{1,3}% \d{1,3}%$/.test(c.foco), `folho ${foto}: o foco é «x% y%»`);
+  }
+  const vs = { a: {}, b: {} };
+  conferir(fotosDoFolho({ escolhas: ['detalhes', 'linha'], fotos: ['a', 'c', 'b'] }, vs)?.join() === 'a,b', 'cor do folho: só as fotografias com versões');
+  conferir(fotosDoFolho({ escolhas: ['tecido', 'detalhes', 'linha'], fotos: ['a'] }, vs) === null, 'com o tecido à escolha, as fotografias não mudam');
+  conferir(fotosDoFolho({ escolhas: ['detalhes', 'linha'], fotos: ['c'] }, vs) === null, 'sem versões, nada muda');
+}
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);
 // As anotações (no GitHub Actions): os problemas do conteúdo com a frase das regras (o ecrã antes de «: »), como as do

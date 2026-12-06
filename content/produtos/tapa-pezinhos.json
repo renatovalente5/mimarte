@@ -7,6 +7,20 @@
   "frase": "A mantinha que não cai: veste o ovinho e fica no sítio. No inverno com pelo por dentro, no verão com tecido waffle.",
   "opcoes": [
     {
+      "id": "bordado-ingles",
+      "nome": "Bordado inglês",
+      "valores": [
+        {
+          "nome": "Não",
+          "suplemento": 0
+        },
+        {
+          "nome": "Sim",
+          "suplemento": 0
+        }
+      ]
+    },
+    {
       "id": "forro",
       "nome": "Forro",
       "valores": [
@@ -29,19 +43,17 @@
     "max": 22
   },
   "escolhas": [
-    "tecido",
     "detalhes",
     "linha"
   ],
   "detalhes": [
+    "Plumetis branco em cima e linho em baixo",
     "Para a cadeira do carro (ovinho)",
     "Forro de inverno ou de verão"
   ],
-  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025)",
+  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025); base fixa (plumetis e linho), só a cor do folho, e bordado inglês (Diana, 5 dez 2026)",
   "fotos": [
     "tapa-pezinhos-1",
-    "tapa-pezinhos-2",
-    "tapa-pezinhos-3",
-    "tapa-pezinhos-4"
+    "tapa-pezinhos-2"
   ]
 }

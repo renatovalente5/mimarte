@@ -5,6 +5,22 @@
   "destaque": true,
   "preco": 24,
   "frase": "Para o boletim de saúde, o cartão de cidadão e os papéis do bebé, sempre juntos. Fecha com mola.",
+  "opcoes": [
+    {
+      "id": "bordado-ingles",
+      "nome": "Bordado inglês",
+      "valores": [
+        {
+          "nome": "Não",
+          "suplemento": 0
+        },
+        {
+          "nome": "Sim",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
   "personalizacao": {
     "tipo": "bordado",
     "incluida": true,
@@ -12,19 +28,18 @@
     "max": 22
   },
   "escolhas": [
-    "tecido",
     "detalhes",
     "linha"
   ],
   "detalhes": [
+    "Plumetis branco em cima e linho em baixo",
     "Bordado incluído",
     "Fecho com mola"
   ],
-  "fonte": "preçário 2026 (24 €)",
+  "fonte": "preçário 2026 (24 €); base fixa (plumetis e linho), só a cor do folho, e bordado inglês (Diana, 5 dez 2026)",
   "fotos": [
-    "porta-documentos-1",
-    "porta-documentos-2",
     "porta-documentos-3",
-    "porta-documentos-4"
+    "porta-documentos-1",
+    "porta-documentos-2"
   ]
 }

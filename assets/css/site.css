@@ -268,6 +268,18 @@ main > :last-child { padding-bottom: var(--espaco); }
 .galeria__miniaturas a { width: 64px; aspect-ratio: 4 / 5; border-radius: 2px; overflow: hidden; opacity: .6; outline-offset: 2px; transition: opacity .2s; }
 .galeria__miniaturas a[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--tinta); }
 .galeria__miniaturas img { width: 100%; height: 100%; object-fit: cover; }
+/* a cor do folho (o tapa ovo, o tapa pezinhos, o porta documentos): o selo das fotografias simuladas e, no telemóvel,
+   por cima das cores, a faixa do folho (a fotografia que a galeria mostra, recortada no folho) */
+.galeria__foto { position: relative; }
+.folho-simulada { position: absolute; left: 10px; bottom: 10px; padding: 2px 9px; border-radius: 999px; background: rgb(255 255 255 / .86); color: var(--tinta-2); font-size: .75rem; line-height: 1.5; pointer-events: none; }
+.folho-simulada[hidden] { display: none; }
+.folho-faixa { position: relative; aspect-ratio: 16 / 5; margin-bottom: 14px; border-radius: 4px; overflow: hidden; background: var(--rosa-2); }
+.folho-faixa__foto { position: absolute; inset: 0; }
+.folho-faixa__foto[hidden] { display: none; }
+.folho-faixa__foto picture { display: block; height: 100%; }
+.folho-faixa__foto img { width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%) !important; }
+.folho-faixa .folho-simulada { left: 8px; bottom: 8px; }
+@media (min-width: 860px) { .folho-faixa { display: none; } }
 /* no computador, as miniaturas numa coluna à esquerda da fotografia */
 @media (min-width: 860px) {
   .galeria { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }

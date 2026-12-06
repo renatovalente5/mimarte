@@ -5,6 +5,22 @@
   "destaque": true,
   "preco": 26,
   "frase": "Protege da chuvinha, do sol e do frio, sempre com aberturas para o ar circular. Fecha com um laço e abre a meio.",
+  "opcoes": [
+    {
+      "id": "bordado-ingles",
+      "nome": "Bordado inglês",
+      "valores": [
+        {
+          "nome": "Não",
+          "suplemento": 0
+        },
+        {
+          "nome": "Sim",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
   "personalizacao": {
     "tipo": "bordado",
     "incluida": false,
@@ -13,19 +29,18 @@
     "max": 22
   },
   "escolhas": [
-    "tecido",
     "detalhes",
     "linha"
   ],
   "detalhes": [
+    "Plumetis branco em cima e linho em baixo",
     "100% algodão",
     "Abertura a meio",
     "Para a cadeira do carro (ovinho)"
   ],
-  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025)",
+  "fonte": "preçário 2026 (26 €); nome bordado +3 € (publicação de 25 mar 2025); base fixa (plumetis e linho), só a cor do folho, e bordado inglês (Diana, 5 dez 2026)",
   "fotos": [
     "tapa-ovo-1",
-    "tapa-ovo-2",
     "tapa-ovo-3",
     "tapa-ovo-4"
   ]

@@ -65,6 +65,17 @@ export function foto(nome, { sizes = '100vw', classe = '', prioridade = false, l
     + `</picture>`;
 }
 
+/** A «cor do folho» (o tapa ovo, o tapa pezinhos, o porta documentos): a base é sempre a do modelo mais vendido e
+ *  escolhe-se só a cor do folho, que muda nas fotografias-base (scripts/folhos.py faz uma versão de cada uma em cada
+ *  cor). Liga-se sozinha numa peça com «Folho e laço», sem «Tecido» e com fotografias que têm versões (o manifesto das
+ *  imagens → folhos). → as fotografias da peça que mudam de cor, ou null. */
+export function fotosDoFolho(p, folhos = {}) {
+  const e = p?.escolhas || [];
+  if (!e.includes('detalhes') || e.includes('tecido')) return null;
+  const fs = (p.fotos || []).filter((f) => folhos[f]);
+  return fs.length ? fs : null;
+}
+
 /** A amostra de um tecido, de um laço ou de uma renda (WebP pequena, já recortada). */
 export function amostra(chave, altura = 160) {
   const a = AMOSTRAS[chave];

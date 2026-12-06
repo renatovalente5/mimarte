@@ -156,6 +156,23 @@ function linhaAutomatica(hex) {
   return `rgb(${cor.join(' ')})`;
 }
 
+// na cor do folho, o nome borda-se no plumetis branco: a linha «a combinar com o folho» é a cor do folho, escurecida
+// só até se ler no branco (contraste de 3)
+function linhaNoBranco(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return '';
+  const n = parseInt(m[1], 16);
+  const rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  const fundo = luz([239, 236, 230]);
+  const alvo = [52, 40, 33];
+  let cor = rgb;
+  for (let t = 0; t <= 1.001; t += 0.05) {
+    cor = rgb.map((c, i) => Math.round(c + (alvo[i] - c) * t));
+    if ((fundo + 0.05) / (luz(cor) + 0.05) >= 3) break;
+  }
+  return `rgb(${cor.join(' ')})`;
+}
+
 // o nome cabe na amostra numa linha: a letra encolhe até caber
 function ajustarNome(fig, nome) {
   const fundo = nome.closest('.previa__fundo');
@@ -185,6 +202,10 @@ function atualizarPrevia(raiz, e) {
     fundo.style.setProperty('--tecido-cor', t?.cor || '');
     fig.style.setProperty('--linha-auto', t ? linhaAutomatica(t.cor) : '');
   }
+  if ($('[data-previa-folho]', fig)) {
+    const cor = catalogo?.detalhes.find((x) => x.id === e.detalhes)?.cor || catalogo?.tecidos.find((x) => x.id === e.detalhes)?.cor;
+    fig.style.setProperty('--linha-auto', cor ? linhaNoBranco(cor) : '');
+  }
   ajustarNome(fig, nome);
 }
 
@@ -194,7 +215,7 @@ function valorEscolhido(fs, form) {
   const lista = { tecido: 'tecidos', detalhes: 'detalhes', linha: 'linhas', laco: 'lacos', renda: 'rendas' }[id];
   const item = catalogo?.[lista]?.find((x) => x.id === v);
   const el = $('[data-valor]', fs);
-  if (el) el.textContent = item ? (item.id === 'combinar' ? 'a combinar com o tecido' : item.nome) : (fs.querySelector('input[required]') ? 'escolha um' : '');
+  if (el) el.textContent = item ? (item.id === 'combinar' ? (fs.dataset.combinar || 'a combinar com o tecido') : item.nome) : (fs.querySelector('input[required]') ? 'escolha um' : '');
 }
 
 function marcarErro(form, campo, mensagem) {
@@ -256,6 +277,79 @@ async function ligarFicha() {
   });
   atualizar();
   document.fonts?.ready.then(atualizar);
+  ligarFolhos(form);
+}
+
+// ── a cor do folho (o tapa ovo, o tapa pezinhos, o porta documentos) ──
+// Cada fotografia-base tem uma versão em cada cor de folho (scripts/folhos.py). Ao escolher a cor, a galeria, as
+// miniaturas e a faixa do folho (no telemóvel) passam a essa cor: na cor que lá está, a fotografia verdadeira; nas
+// outras, a versão, com o selo «Cor simulada». Ao chegar, as fotografias verdadeiras, cada uma na sua cor. O bordado
+// inglês leva a galeria a uma fotografia com bordado inglês (e, ao tirá-lo, a uma sem).
+function ligarFolhos(form) {
+  const ficha = form.closest('[data-produto]');
+  const folhos = catalogo.folhos || {};
+  const els = $$('[data-folho]', ficha).filter((el) => folhos[el.dataset.folho] && $('img', el));
+  if (!els.length) return;
+  const ficheiro = (foto, cor, w, fmt) => `${BASE}/assets/img/${foto}--${cor}-${folhos[foto].v[cor]}-${w}.${fmt}`;
+  const conjunto = (foto, cor, fmt) => folhos[foto].larguras.map((w) => `${ficheiro(foto, cor, w, fmt)} ${w}w`).join(', ');
+  for (const el of els) {
+    const img = $('img', el);
+    el.original = { webp: img.getAttribute('srcset'), avif: $('source', el)?.getAttribute('srcset'), src: img.getAttribute('src'), alt: img.getAttribute('alt') || '' };
+  }
+  let atual = null;   // null: cada fotografia na cor que lá está
+  const mudar = (cor) => {
+    if (!cor || cor === atual) return;
+    atual = cor;
+    for (const el of els) {
+      const foto = el.dataset.folho;
+      const f = folhos[foto];
+      const img = $('img', el);
+      const fonte = $('source', el);
+      const simulada = cor !== f.cor && Boolean(f.v[cor]);
+      if (simulada) {
+        if (fonte) fonte.srcset = conjunto(foto, cor, 'avif');
+        img.srcset = conjunto(foto, cor, 'webp');
+        img.src = ficheiro(foto, cor, f.larguras[Math.min(1, f.larguras.length - 1)], 'webp');
+        if (el.original.alt) img.alt = f.alt[cor] || el.original.alt;
+      } else {
+        if (fonte && el.original.avif) fonte.srcset = el.original.avif;
+        img.srcset = el.original.webp;
+        img.src = el.original.src;
+        img.alt = el.original.alt;
+      }
+      const selo = $('[data-simulada]', el);
+      if (selo) selo.hidden = !simulada;
+    }
+  };
+  // a faixa do folho mostra a fotografia que a galeria mostra
+  const galeria = $('[data-galeria-fotos]', ficha);
+  const fotos = galeria ? $$('.galeria__foto', galeria) : [];
+  const faixas = $$('.folho-faixa__foto', ficha);
+  const indice = () => (galeria?.clientWidth ? Math.round(galeria.scrollLeft / galeria.clientWidth) : 0);
+  let espera = 0;
+  const seguir = () => {
+    const foto = fotos[indice()]?.dataset.folho;
+    if (foto && faixas.some((x) => x.dataset.folho === foto)) for (const x of faixas) x.hidden = x.dataset.folho !== foto;
+  };
+  galeria?.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(seguir, 100); }, { passive: true });
+  // de preferência uma fotografia verdadeira da cor marcada
+  const bordado = (com) => {
+    const tem = (el) => Boolean(el?.dataset.folho) && Boolean(folhos[el.dataset.folho]?.bi) === com;
+    if (!galeria || tem(fotos[indice()])) return;
+    const real = fotos.findIndex((el) => tem(el) && folhos[el.dataset.folho].cor === atual);
+    const i = real >= 0 ? real : fotos.findIndex(tem);
+    if (i >= 0) galeria.scrollTo({ left: i * galeria.clientWidth, behavior: 'smooth' });
+  };
+  form.addEventListener('change', (ev) => {
+    if (ev.target.name === 'detalhes') mudar(ev.target.value);
+    if (ev.target.name === 'op-bordado-ingles') bordado(Number(ev.target.value) > 0);
+  });
+  // ao chegar, a cor marcada é a da primeira fotografia (e ficam as verdadeiras); se não for (essa cor esgotou, ou o
+  // browser trouxe outra ao voltar atrás), as fotografias passam já à cor marcada
+  const marcada = $('input[name="detalhes"]:checked', form)?.value;
+  const primeira = folhos[$('.galeria__foto[data-folho]', ficha)?.dataset.folho]?.cor;
+  if (marcada && marcada !== primeira) mudar(marcada);
+  else atual = marcada || null;
 }
 
 // ── o conjunto de batismo ──

@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe, fotosDoFolho } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -149,18 +149,22 @@ function grupoOpcoes(o) {
 </fieldset>`;
 }
 
-function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null, combinar = false }) {
+// «combinarCom»: com o que combina a escolha «a combinar» (o tecido; na cor do folho, a linha combina com o folho).
+// «marcado»: a escolha que já vem marcada. «antes»: o que vai entre a legenda e as amostras.
+function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null, combinar = false, combinarCom = 'o tecido', marcado = null, antes = '' }) {
+  const nomeCombinar = (x) => (combinarCom === 'o tecido' ? x.nome : `A combinar com ${combinarCom}`);
   const item = (x) => x.id === 'combinar'
-    ? `<label class="amostra amostra--combinar" title="${esc(x.nome)}"><input type="radio" name="${id}" value="combinar" checked aria-label="${esc(x.nome)}"><span class="amostra__bola">${icone('coracao', 'icone icone--p')}</span></label>`
-    : `<label class="amostra${chave === 'renda' ? ' amostra--renda' : ''}" title="${esc(x.nome)}"><input type="radio" name="${id}" value="${esc(x.id)}" aria-label="${esc(x.nome)}"${obrigatoria ? ' required' : ''}>`
+    ? `<label class="amostra amostra--combinar" title="${esc(nomeCombinar(x))}"><input type="radio" name="${id}" value="combinar" checked aria-label="${esc(nomeCombinar(x))}"><span class="amostra__bola">${icone('coracao', 'icone icone--p')}</span></label>`
+    : `<label class="amostra${chave === 'renda' ? ' amostra--renda' : ''}" title="${esc(x.nome)}"><input type="radio" name="${id}" value="${esc(x.id)}" aria-label="${esc(x.nome)}"${obrigatoria ? ' required' : ''}${marcado === x.id ? ' checked' : ''}>`
       + (chave ? `<span class="amostra__bola"><img src="${amostra(`${chave}:${x.id}`)}" alt="" loading="lazy" decoding="async"></span>`
         : `<span class="amostra__bola" style="--cor:${x.cor}"></span>`) + `</label>`;
   const corpo = grupos
     ? grupos.map((g) => { const xs = lista.filter((x) => x.grupo === g.id); return xs.length ? `<p class="amostras__grupo">${esc(g.nome)}</p><div class="amostras">${xs.map(item).join('')}</div>` : ''; }).join('')
     : `<div class="amostras">${lista.map(item).join('')}</div>`;
-  return `<fieldset class="escolha escolha--amostras" data-escolha="${id}">
-  <legend>${esc(rotulo)}: <span class="escolha__valor" data-valor>${combinar ? 'a combinar com o tecido' : obrigatoria ? 'escolha um' : ''}</span></legend>
-  ${corpo}
+  const valor = combinar ? `a combinar com ${combinarCom}` : marcado ? (lista.find((x) => x.id === marcado)?.nome || '') : obrigatoria ? 'escolha um' : '';
+  return `<fieldset class="escolha escolha--amostras" data-escolha="${id}"${combinar ? ` data-combinar="a combinar com ${esc(combinarCom)}"` : ''}>
+  <legend>${esc(rotulo)}: <span class="escolha__valor" data-valor>${esc(valor)}</span></legend>
+  ${antes}${corpo}
   <p class="escolha__erro" data-erro hidden></p>
 </fieldset>`;
 }
@@ -168,17 +172,22 @@ function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null
 // A prévia do nome. O bordado numa amostra larga do tecido escolhido (sem tecido, o linho), com o nome grande na
 // letra do bordado e na cor da linha («a combinar» = um tom do próprio tecido). A letra é a delas quando a carregam
 // no painel (content/loja.json → bordado.letra); até lá, a Comforter, e a legenda avisa que pode variar.
-export function previa(d, p, { batismo = false } = {}) {
+// Na cor do folho, o nome borda-se no plumetis branco: a amostra é um recorte de uma fotografia verdadeira
+// (assets/texturas/plumetis.webp) e a linha «a combinar» é um tom do folho que se lê no branco (site.js).
+export function previa(d, p, { batismo = false, folho = false } = {}) {
   const pers = batismo ? { tipo: 'bordado', data: true } : p.personalizacao;
   if (!pers) return '';
   const tipo = pers.tipo;
   const comTecido = !batismo && (p.escolhas || []).includes('tecido');
+  const noPlumetis = !batismo && folho && tipo === 'bordado';
   const variar = d.letraPropria ? '' : ' (a letra pode variar um pouco)';
   const legenda = batismo ? `Assim fica a toalha bordada${variar}.`
     : { bordado: `Assim fica o nome bordado${variar}.`, gravacao: 'Assim fica o nome gravado a laser na madeira.', estampagem: 'Assim fica o nome estampado.', acrilico: 'Assim fica o nome no acrílico dourado.' }[tipo];
   const exemplo = pers.data ? 'Maria Leonor' : tipo === 'gravacao' ? 'Duarte' : 'Matilde';
   const texto = `${pers.data ? '<span class="previa__titulo">O meu batismo</span>' : ''}<span class="previa__nome" data-previa-nome>${exemplo}</span>${pers.data ? '<span class="previa__data" data-previa-data>23.05.2026</span>' : ''}`;
-  const fundo = `<div class="previa__fundo"${tipo === 'bordado' && comTecido ? ' data-previa-tecido' : ''}>${texto}</div>`;
+  const fundo = noPlumetis
+    ? `<div class="previa__fundo" data-previa-folho style="--tecido-img:url(${url('/assets/texturas/plumetis.webp')});--tecido-cor:#EFECE6">${texto}</div>`
+    : `<div class="previa__fundo"${tipo === 'bordado' && comTecido ? ' data-previa-tecido' : ''}>${texto}</div>`;
   return `<figure class="previa previa--${tipo}${pers.data ? ' previa--data' : ''}${batismo ? ' previa--batismo' : ''} previa--vazia" data-previa data-exemplo="${exemplo}" aria-hidden="true">
   ${fundo}
   <figcaption>${legenda}</figcaption>
@@ -192,6 +201,18 @@ export function produto(d, p) {
   const esc_ = p.escolhas || [];
   const opcoes = opcoesDe(p);
   const relacionados = d.lista.filter((x) => x.categoria === p.categoria && x.slug !== p.slug).slice(0, 4);
+  // A cor do folho (util.mjs → fotosDoFolho): a escolha vem primeiro, já marcada com a cor da fotografia de capa, e as
+  // fotografias mudam de cor com ela (site.js). No telemóvel, a galeria fica longe das cores: por cima delas, a faixa
+  // do folho (a fotografia que a galeria mostra, recortada no folho). Cada fotografia simulada diz «Cor simulada».
+  const doFolho = fotosDoFolho(p, d.folhos);
+  const coresDoFolho = d.catalogo.detalhes.filter((x) => x.id !== 'combinar');
+  const corInicial = doFolho ? (coresDoFolho.find((x) => x.id === d.folhos[doFolho[0]].cor) || coresDoFolho[0])?.id : null;
+  const muda = (f) => (doFolho?.includes(f) ? ` data-folho="${esc(f)}"` : '');
+  const selo = '<span class="folho-simulada" data-simulada hidden>Cor simulada</span>';
+  const faixa = doFolho ? `<div class="folho-faixa" aria-hidden="true">${doFolho.map((f, i) => `<span class="folho-faixa__foto"${muda(f)} style="--foco:${esc(d.folhos[f].foco || '50% 50%')}"${i ? ' hidden' : ''}>${foto(f, { sizes: '(max-width: 860px) 100vw, 1px', alt: '', lazy: true })}${selo}</span>`).join('')}</div>` : '';
+  const grupoDetalhes = !esc_.includes('detalhes') ? ''
+    : doFolho ? grupoAmostras(d, 'detalhes', { rotulo: 'Cor do folho', lista: coresDoFolho, chave: 'tecido', marcado: corInicial, antes: faixa })
+    : grupoAmostras(d, 'detalhes', { rotulo: 'Folho e laço', lista: d.catalogo.detalhes, combinar: true, chave: 'tecido' });
   const textoCampo = pers ? `<div class="escolha escolha--texto" data-campo-texto${Array.isArray(pers.seOpcao) ? ' hidden' : ''}>
     <label for="texto">${esc(pers.rotulo)}${pers.obrigatoria || Array.isArray(pers.seOpcao) ? '' : ' <span class="opcional">(opcional)</span>'}</label>
     <input id="texto" name="texto" type="text" maxlength="${pers.max || 22}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${pers.data ? 'Por exemplo, Maria Leonor' : 'Por exemplo, Matilde'}"${pers.obrigatoria ? ' required' : ''}>
@@ -214,9 +235,9 @@ export function produto(d, p) {
     <div class="ficha__grelha">
       <div class="galeria" data-galeria>
         <div class="galeria__fotos" data-galeria-fotos tabindex="0" aria-label="Fotografias de ${esc(p.nome)}">
-          ${p.fotos.map((f, i) => `<div class="galeria__foto" id="foto-${i + 1}">${foto(f, { sizes: '(max-width: 860px) 100vw, 560px', prioridade: i === 0 })}</div>`).join('')}
+          ${p.fotos.map((f, i) => `<div class="galeria__foto" id="foto-${i + 1}"${muda(f)}>${foto(f, { sizes: '(max-width: 860px) 100vw, 560px', prioridade: i === 0 })}${muda(f) ? selo : ''}</div>`).join('')}
         </div>
-        ${p.fotos.length > 1 ? `<div class="galeria__miniaturas" role="list">${p.fotos.map((f, i) => `<a role="listitem" href="#foto-${i + 1}" data-miniatura="${i}"${i === 0 ? ' aria-current="true"' : ''} aria-label="Fotografia ${i + 1}">${foto(f, { sizes: '72px', alt: '' })}</a>`).join('')}</div>` : ''}
+        ${p.fotos.length > 1 ? `<div class="galeria__miniaturas" role="list">${p.fotos.map((f, i) => `<a role="listitem" href="#foto-${i + 1}" data-miniatura="${i}"${muda(f)}${i === 0 ? ' aria-current="true"' : ''} aria-label="Fotografia ${i + 1}">${foto(f, { sizes: '72px', alt: '' })}</a>`).join('')}</div>` : ''}
       </div>
       <div class="ficha__info">
         <h1 class="ficha__nome">${esc(p.nome)}</h1>
@@ -224,14 +245,15 @@ export function produto(d, p) {
         <p class="ficha__frase">${esc(p.frase)}</p>
         ${p.detalhes?.length ? `<ul class="ficha__detalhes" role="list">${p.detalhes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         <form class="configurar" data-configurar novalidate>
+          ${doFolho ? grupoDetalhes : ''}
           ${opcoes.map(grupoOpcoes).join('')}
           ${esc_.includes('tecido') ? grupoAmostras(d, 'tecido', { rotulo: 'Tecido', lista: d.catalogo.tecidos, obrigatoria: true, chave: 'tecido', grupos: d.catalogo.gruposTecidos }) : ''}
-          ${esc_.includes('detalhes') ? grupoAmostras(d, 'detalhes', { rotulo: 'Folho e laço', lista: d.catalogo.detalhes, combinar: true, chave: 'tecido' }) : ''}
+          ${doFolho ? '' : grupoDetalhes}
           ${esc_.includes('laco') ? grupoAmostras(d, 'laco', { rotulo: 'Cor do laço', lista: d.catalogo.lacos, obrigatoria: true, chave: 'laco' }) : ''}
           ${esc_.includes('renda') ? grupoAmostras(d, 'renda', { rotulo: 'Renda', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda' }) : ''}
           ${textoCampo}
-          ${previa(d, p)}
-          ${esc_.includes('linha') ? `<div data-bloco-linha>${grupoAmostras(d, 'linha', { rotulo: 'Cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null })}</div>` : ''}
+          ${previa(d, p, { folho: Boolean(doFolho) })}
+          ${esc_.includes('linha') ? `<div data-bloco-linha>${grupoAmostras(d, 'linha', { rotulo: 'Cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null, combinarCom: doFolho ? 'o folho' : 'o tecido' })}</div>` : ''}
           <details class="escolha escolha--notas">
             <summary>Acrescentar uma nota <span class="opcional">(opcional)</span></summary>
             <label class="sr" for="notas">Nota para a mim'arte</label>
