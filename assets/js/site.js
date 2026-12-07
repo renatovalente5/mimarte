@@ -7,7 +7,10 @@ import { conferirEscolha, linhaDoCarrinho, portesDe, pedeTexto, LIMITES } from '
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const BASE = document.body.dataset.base || '';
-const CHAVE = 'mimarte-carrinho-v1';
+// v2 desde 7 dez 2026: as linhas guardadas antes da cor do folho (5f54a65) não traziam a cor do tapa ovo, do tapa
+// pezinhos nem do porta documentos. Os carrinhos antigos (só de ensaio: ainda não há pagamentos) ficam de fora.
+const CHAVE = 'mimarte-carrinho-v2';
+try { localStorage.removeItem('mimarte-carrinho-v1'); } catch {}
 const euro = (c) => { const v = c / 100; return (Number.isInteger(v) ? v.toLocaleString('pt-PT') : v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' €'; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -284,7 +287,7 @@ async function ligarFicha() {
 // Cada fotografia-base tem uma versão em cada cor de folho (scripts/folhos.py). Ao escolher a cor, a galeria, as
 // miniaturas e a faixa do folho (no telemóvel) passam a essa cor: na cor que lá está, a fotografia verdadeira; nas
 // outras, a versão, com o selo «Cor simulada». Ao chegar, as fotografias verdadeiras, cada uma na sua cor. O bordado
-// inglês leva a galeria a uma fotografia com bordado inglês (e, ao tirá-lo, a uma sem).
+// inglês leva a galeria a uma fotografia com bordado inglês (e, ao tirá-lo, a uma sem), já na cor marcada.
 function ligarFolhos(form) {
   const ficha = form.closest('[data-produto]');
   const folhos = catalogo.folhos || {};
@@ -332,9 +335,11 @@ function ligarFolhos(form) {
     if (foto && faixas.some((x) => x.dataset.folho === foto)) for (const x of faixas) x.hidden = x.dataset.folho !== foto;
   };
   galeria?.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(seguir, 100); }, { passive: true });
-  // de preferência uma fotografia verdadeira da cor marcada
+  // de preferência uma fotografia verdadeira da cor marcada. Se as fotografias ainda estão cada uma na sua cor (ao
+  // chegar), passam primeiro à cor marcada: senão a galeria ia parar a uma fotografia de outra cor.
   const bordado = (com) => {
-    const tem = (el) => Boolean(el?.dataset.folho) && Boolean(folhos[el.dataset.folho]?.bi) === com;
+    if (atual === null) mudar($('input[name="detalhes"]:checked', form)?.value);
+    const tem =(el) => Boolean(el?.dataset.folho) && Boolean(folhos[el.dataset.folho]?.bi) === com;
     if (!galeria || tem(fotos[indice()])) return;
     const real = fotos.findIndex((el) => tem(el) && folhos[el.dataset.folho].cor === atual);
     const i = real >= 0 ? real : fotos.findIndex(tem);
@@ -344,12 +349,13 @@ function ligarFolhos(form) {
     if (ev.target.name === 'detalhes') mudar(ev.target.value);
     if (ev.target.name === 'op-bordado-ingles') bordado(Number(ev.target.value) > 0);
   });
-  // ao chegar, a cor marcada é a da primeira fotografia (e ficam as verdadeiras); se não for (essa cor esgotou, ou o
-  // browser trouxe outra ao voltar atrás), as fotografias passam já à cor marcada
+  // ao chegar, a cor marcada é a da primeira fotografia (e ficam as verdadeiras, com `atual` a null); se não for
+  // (essa cor esgotou, ou o browser trouxe outra ao voltar atrás), as fotografias passam já à cor marcada
   const marcada = $('input[name="detalhes"]:checked', form)?.value;
   const primeira = folhos[$('.galeria__foto[data-folho]', ficha)?.dataset.folho]?.cor;
   if (marcada && marcada !== primeira) mudar(marcada);
-  else atual = marcada || null;
+  // a galeria pode já não estar na 1.ª fotografia (deslizou-se antes de o catálogo chegar, #foto-N, o browser repôs)
+  seguir();
 }
 
 // ── o conjunto de batismo ──

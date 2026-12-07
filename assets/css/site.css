@@ -377,6 +377,10 @@ input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("d
 .quantidade input { width: 34px; border: 0; background: transparent; text-align: center; font-weight: 600; font-size: 16px; -moz-appearance: textfield; appearance: textfield; }
 .quantidade input::-webkit-outer-spin-button, .quantidade input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 [data-total-botao]:not(:empty)::before { content: "·"; margin: 0 8px; opacity: .6; }
+/* no telemóvel o botão cabe numa linha, «Adicionar · 29 €» (o leitor de ecrã continua a ouvir «ao carrinho»);
+   nos muito estreitos o preço fica só no topo da página */
+@media (max-width: 599px) { .botao__resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 359px) { .configurar__fim [data-total-botao] { display: none; } }
 
 /* ── batismo (o conjunto) ── */
 .batismo-topo { display: grid; gap: 20px; align-items: center; }

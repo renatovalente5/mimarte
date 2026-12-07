@@ -265,7 +265,7 @@ export function produto(d, p) {
               <input name="qtd" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="Quantidade">
               <button type="button" class="botao-icone" data-mais aria-label="Mais uma">${icone('mais')}</button>
             </div>
-            <button class="botao botao--acao botao--largo" type="submit" data-juntar>Adicionar ao carrinho<span data-total-botao></span></button>
+            <button class="botao botao--acao botao--largo" type="submit" data-juntar><span>Adicionar<span class="botao__resto"> ao carrinho</span></span><span data-total-botao></span></button>
           </div>
           <p class="configurar__erro" data-erro-geral role="alert" hidden></p>
         </form>
