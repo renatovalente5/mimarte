@@ -2,7 +2,7 @@
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
 import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe, fotosDoFolho } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
-import { precoBase, opcoesDe, ESCOLHAS, centimos } from './lib/regras.mjs';
+import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 
 const precoTexto = (p) => { const b = precoBase(p); return b ? `${b.desde ? 'desde ' : ''}${euro(b.base)}` : ''; };
@@ -27,6 +27,13 @@ function cabecaPagina(titulo, frase, { centro = false } = {}) {
 const migalhas = (itens) => `<nav class="migalhas" aria-label="Está aqui"><ol>${itens.map(([t, h], i) => i === itens.length - 1
   ? `<li aria-current="page">${esc(t)}</li>` : `<li><a href="${url(h)}">${esc(t)}</a></li>`).join('')}</ol></nav>`;
 
+// O QUE FAZ CADA PÁGINA, para a data dela no sitemap (src/datas.mjs): os ficheiros de onde vem o que ela mostra (o
+// texto, as peças dos cartões, as fotografias). O que entra em todas (o código, o legal, os dados da loja) junta-se lá.
+// Uma pasta acaba em «/». Uma página nova sem `fontes` vai para o sitemap sem data.
+const fonteDaPeca = (p) => `${PASTAS.produtos}/${p.slug}.json`;
+const fontesDasFotos = (...ids) => ids.flat(Infinity).filter(Boolean).map((id) => `${PASTAS.fotos}/${id}.jpg`);
+const fontesDoCartao = (p) => [fonteDaPeca(p), ...fontesDasFotos(p.fotos.slice(0, 2))];
+
 // ═════════════════════════════ INÍCIO ═════════════════════════════
 // Os textos, as fotografias, as peças e os tecidos vêm de content/inicio.json (o painel edita-o); o que não existir
 // (uma peça escondida, um tecido que saiu) fica de fora.
@@ -38,8 +45,15 @@ export function inicio(d) {
   return {
     caminho: '/', id: 'inicio', titulo: "mim'arte", classe: 'pg-inicio', imagem: I.capa.foto,
     descricao: "Enxoval de bebé e batismos feitos à mão: fraldas, mantas, tapa ovo, caminha e o conjunto de batismo, com o tecido, as cores e o nome à sua escolha.",
-    ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: "mim'arte", url: absoluto('/'), image: absoluto('/assets/marca/partilha.jpg'),
-      description: d.loja.frase, sameAs: redesDe(d.loja).filter((r) => r.id !== 'whatsapp').map((r) => r.href) }],
+    ld: [
+      // o nome do site no Google, por cima do endereço (sem isto, aparece «mimartebaby.pt»): diz-se só na página inicial
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: "mim'arte", alternateName: 'mimarte', url: absoluto('/'), inLanguage: 'pt-PT' },
+      // a loja e o logótipo: uma loja só online (uma Store é uma loja de rua, e o Google pede-lhe a morada)
+      { '@context': 'https://schema.org', '@type': 'OnlineStore', name: "mim'arte", url: absoluto('/'), logo: absoluto('/assets/marca/icone-512.png'),
+        image: absoluto('/assets/marca/partilha.jpg'), description: d.loja.frase, sameAs: redesDe(d.loja).filter((r) => r.id !== 'whatsapp').map((r) => r.href) },
+    ],
+    fontes: [FICHEIROS.inicio, FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.tecidos}/`,
+      ...fontesDasFotos(I.capa.foto, I.batismo.foto, d.catalogo.categorias.map((c) => c.foto)), ...pedidos.flatMap(fontesDoCartao)],
     corpo: `
 <section class="capa-b">
   <div class="capa-b__texto">
@@ -118,6 +132,9 @@ export function loja(d, catId = null) {
     caminho, id: 'loja', titulo: cat ? cat.nome : 'Loja', classe: 'pg-loja',
     descricao: cat ? `${cat.nome}: ${cat.frase} Feito à mão pela mim'arte, com o nome bordado.` : "Todas as peças da mim'arte: caminha, passeio, mantas, muda e banho, miminhos e batismo, feitas por encomenda.",
     imagem: cat ? cat.foto : null,
+    migalhas: cat ? [['Loja', '/loja/'], [cat.nome, caminho]] : [['Loja', '/loja/']],
+    // os cartões das peças desta lista e, ao lado, todas as categorias com o número de peças: qualquer peça conta
+    fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.produtos}/`, ...fontesDasFotos(cat?.foto, lista.map((p) => p.fotos.slice(0, 2)))],
     corpo: `
 <section class="pagina-topo"><div class="contentor">
   <h1>Loja</h1>
@@ -220,18 +237,26 @@ export function produto(d, p) {
     ${pers.data ? `<label for="data" class="rotulo-data">Data do batismo</label><input id="data" name="data" type="date" required>` : ''}
     <p class="escolha__erro" data-erro hidden></p>
   </div>` : '';
+  const caminho = `/loja/${p.categoria}/${p.slug}/`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.nome, description: p.frase,
     image: p.fotos.map((f) => fotoJpg(f)), brand: { '@type': 'Brand', name: "mim'arte" },
-    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: (b.base / 100).toFixed(2), availability: 'https://schema.org/MadeToOrder', url: absoluto(`/loja/${p.categoria}/${p.slug}/`) },
+    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: (b.base / 100).toFixed(2), availability: 'https://schema.org/MadeToOrder', url: absoluto(caminho) },
   };
+  // o caminho que a ficha mostra é o mesmo que vai para o Google (o layout.mjs junta-lhe o «Início»)
+  const trilho = [['Loja', '/loja/'], [cat.nome, `/loja/${cat.id}/`], [p.nome, caminho]];
   return {
-    caminho: `/loja/${p.categoria}/${p.slug}/`, id: 'produto', titulo: p.nome, classe: 'pg-produto', imagem: p.fotos[0],
-    descricao: `${p.nome}, ${precoTexto(p)}. ${p.frase}`.slice(0, 300), ld: [ld],
+    caminho, id: 'produto', titulo: p.nome, classe: 'pg-produto', imagem: p.fotos[0],
+    descricao: `${p.nome}, ${precoTexto(p)}. ${p.frase}`.slice(0, 300), ld: [ld], migalhas: trilho,
+    // a peça, as fotografias, as amostras das escolhas que tem, as máscaras do folho e os cartões das outras peças
+    fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, fonteDaPeca(p), ...fontesDasFotos(p.fotos), ...relacionados.flatMap(fontesDoCartao),
+      ...(esc_.some((e) => e === 'tecido' || e === 'detalhes') ? [`${PASTAS.tecidos}/`] : []),
+      ...(esc_.some((e) => e === 'laco' || e === 'renda') ? [`${PASTAS.batismo}/`] : []),
+      ...(doFolho ? ['media/folhos/'] : [])],
     corpo: `
 <section class="ficha" data-produto="${esc(p.slug)}">
   <div class="contentor">
-    ${migalhas([['Loja', '/loja/'], [cat.nome, `/loja/${cat.id}/`], [p.nome, '']])}
+    ${migalhas(trilho)}
     <div class="ficha__grelha">
       <div class="galeria" data-galeria>
         <div class="galeria__fotos" data-galeria-fotos tabindex="0" aria-label="Fotografias de ${esc(p.nome)}">
@@ -294,6 +319,8 @@ export function batismo(d) {
   return {
     caminho: '/batismo/', id: 'batismo', titulo: 'Conjunto de batismo', classe: 'pg-batismo', imagem: 'batismo-conjunto',
     descricao: "Crie o conjunto de batismo da mim'arte: vela, toalha de linho e concha com o nome e a data, e o laço na cor que escolher.",
+    fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.batismo}/`, ...fontesDasFotos('batismo-conjunto'),
+      ...itens.flatMap((p) => [fonteDaPeca(p), ...fontesDasFotos(p.fotos[0])])],
     corpo: `
 <section class="pagina-topo pagina-topo--batismo"><div class="contentor batismo-topo">
   <div>
@@ -357,7 +384,7 @@ export function batismo(d) {
 export function tecidos(d) {
   const grupos = d.catalogo.gruposTecidos.map((g) => ({ ...g, itens: d.catalogo.tecidos.filter((t) => t.grupo === g.id) }));
   return {
-    caminho: '/tecidos/', id: 'tecidos', titulo: 'Os tecidos', classe: 'pg-tecidos',
+    caminho: '/tecidos/', id: 'tecidos', titulo: 'Os tecidos', classe: 'pg-tecidos', fontes: [FICHEIROS.catalogo, `${PASTAS.tecidos}/`],
     descricao: `Os ${d.catalogo.tecidos.length} tecidos da mim'arte: musselinas lisas, vichy, riscas e estampados em algodão, para escolher em cada peça.`,
     corpo: `${cabecaPagina('Os tecidos', `Algodão, musselina e linho. Escolhe-se o tecido na página de cada peça; aqui pode vê-los todos de perto.`)}
 <section class="seccao seccao--primeira"><div class="contentor">
@@ -386,6 +413,7 @@ export function sobre(d) {
   const fotos = (S.fotos || []).filter((f) => d.fotos[f]).slice(0, 2);
   return {
     caminho: '/sobre/', id: 'sobre', titulo: 'Sobre nós', classe: 'pg-sobre', imagem: fotos[0] || null,
+    fontes: [FICHEIROS.sobre, FICHEIROS.fotos, ...fontesDasFotos(fotos)],
     descricao: S.descricao || S.frase || '',
     corpo: `
 <section class="pagina-topo"><div class="contentor sobre">
@@ -415,7 +443,7 @@ export function comoEncomendar(d) {
   const C = d.paginas.como;
   const M = marcadoresDe(d.loja);
   return {
-    caminho: '/como-encomendar/', id: 'como', titulo: C.titulo || 'Como encomendar', classe: 'pg-como',
+    caminho: '/como-encomendar/', id: 'como', titulo: C.titulo || 'Como encomendar', classe: 'pg-como', fontes: [FICHEIROS.como],
     descricao: C.descricao || C.frase || '',
     corpo: `${cabecaPagina(emLinha(C.titulo || 'Como encomendar', M), C.frase ? emLinha(C.frase, M) : '')}
 <section class="seccao seccao--primeira"><div class="contentor texto-medio">

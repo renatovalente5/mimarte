@@ -30,9 +30,13 @@ jobs:
     permissions:
       contents: read
     steps:
+      # a história inteira (os commits e as pastas, sem descarregar as fotografias antigas): a data de cada página no
+      # sitemap é a do último commit que mexeu no que a faz (src/datas.mjs); num checkout raso, todas teriam a mesma
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -64,6 +68,11 @@ jobs:
             test -f "$f" || { echo "FALTA $f"; exit 1; }
           done
           grep -q 'name="robots" content="noindex' _site/index.html || { echo "ainda sem dados legais: tem de ser noindex"; exit 1; }
+          grep -q '"@type":"WebSite"' _site/index.html || { echo "a página inicial tem de dar ao Google o nome do site (WebSite)"; exit 1; }
+          for f in _site/loja/index.html _site/loja/*/index.html _site/loja/*/*/index.html _site/sobre/index.html; do
+            [ -f "$f" ] || continue
+            grep -q '"@type":"BreadcrumbList"' "$f" || { echo "$f: sem o caminho da página para o Google (BreadcrumbList)"; exit 1; }
+          done
           grep -q 'data-base=""' _site/index.html || { echo "o site está na raiz do domínio (data-base vazio)"; exit 1; }
           grep -q 'content="https://mimartebaby.pt/' _site/index.html || { echo "a imagem de partilha tem de ser do domínio"; exit 1; }
           grep -q 'url=/loja/' _site/propostas/c/loja/index.html || { echo "o endereço antigo /propostas/c/loja/ tem de levar a /loja/"; exit 1; }

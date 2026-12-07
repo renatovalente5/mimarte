@@ -83,12 +83,24 @@ function gaveta() {
 <div class="aviso-carrinho" data-aviso role="status" aria-live="polite" hidden></div>`;
 }
 
+// O CAMINHO ATÉ À PÁGINA, para o Google (o BreadcrumbList: «Loja › Mantas › …» por baixo do resultado), em todas as
+// páginas que vão ao Google menos a inicial. As da loja dão o seu (pg.migalhas; na ficha é o mesmo que se vê); nas
+// outras é «Início › <título da página>». As que ficam fora do Google (o carrinho, as legais) não o levam.
+export function caminhoParaOGoogle(pg) {
+  if (pg.caminho === '/' || pg.indexar === false) return [];
+  const trilho = [['Início', '/'], ...(pg.migalhas || [[pg.titulo, pg.caminho]])];
+  return [{
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: trilho.map(([nome, caminho], i) => ({ '@type': 'ListItem', position: i + 1, name: nome, item: absoluto(caminho) })),
+  }];
+}
+
 export function pagina(d, pg) {
   const titulo = pg.titulo === 'mim\'arte' ? "mim'arte · enxoval de bebé e batismos" : `${pg.titulo} · mim'arte`;
   const descricao = pg.descricao || d.loja.frase;
   const imagem = pg.imagem ? fotoJpg(pg.imagem) : absoluto('/assets/marca/partilha.jpg');
   const indexar = !PREVIA && pg.indexar !== false;
-  const ld = (pg.ld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('');
+  const ld = [...(pg.ld || []), ...caminhoParaOGoogle(pg)].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('');
   return `<!doctype html>
 <html lang="pt-PT">
 <head>

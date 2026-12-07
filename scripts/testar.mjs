@@ -13,6 +13,8 @@ import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
 import { portesPT, fotosDoFolho } from '../src/util.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
+import { caminhoParaOGoogle } from '../src/layout.mjs';
+import { historia, dataDe } from '../src/datas.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
@@ -216,6 +218,35 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
   conferir(fotosDoFolho({ escolhas: ['detalhes', 'linha'], fotos: ['a', 'c', 'b'] }, vs)?.join() === 'a,b', 'cor do folho: só as fotografias com versões');
   conferir(fotosDoFolho({ escolhas: ['tecido', 'detalhes', 'linha'], fotos: ['a'] }, vs) === null, 'com o tecido à escolha, as fotografias não mudam');
   conferir(fotosDoFolho({ escolhas: ['detalhes', 'linha'], fotos: ['c'] }, vs) === null, 'sem versões, nada muda');
+}
+
+// 12. Para o Google: o caminho até à página (BreadcrumbList) e a data de cada página no sitemap (src/datas.mjs), a do
+//     último commit que mexeu no que a faz. Sem a história inteira, sem datas: mais vale nenhuma do que uma falsa.
+{
+  const nomes = (pg) => caminhoParaOGoogle(pg)[0]?.itemListElement.map((x) => `${x.position}:${x.name}`).join(' › ') ?? '';
+  conferir(caminhoParaOGoogle({ caminho: '/', titulo: "mim'arte" }).length === 0, 'Google: a página inicial não leva o caminho');
+  conferir(caminhoParaOGoogle({ caminho: '/termos/', titulo: 'Termos', indexar: false }).length === 0, 'Google: as páginas fora do Google não o levam');
+  conferir(nomes({ caminho: '/sobre/', titulo: 'Sobre nós' }) === '1:Início › 2:Sobre nós', 'Google: «Início › <título>» nas outras', nomes({ caminho: '/sobre/', titulo: 'Sobre nós' }));
+  const ficha = caminhoParaOGoogle({ caminho: '/loja/mantas/manta/', titulo: 'Manta', migalhas: [['Loja', '/loja/'], ['Mantas', '/loja/mantas/'], ['Manta', '/loja/mantas/manta/']] })[0];
+  conferir(ficha?.itemListElement.map((x) => x.name).join(' › ') === 'Início › Loja › Mantas › Manta' && ficha.itemListElement.every((x) => /^https?:\/\/[^/]+\//.test(x.item))
+    && ficha.itemListElement.at(-1).item.endsWith('/loja/mantas/manta/'), 'Google: na ficha, o caminho que se vê (com o Início), em endereços completos');
+
+  const C = [
+    { data: '2026-12-07T10:00:00+00:00', ficheiros: ['content/produtos/manta.json'] },
+    { data: '2026-12-06T09:00:00+00:00', ficheiros: ['media/fotos/manta-1.jpg', 'content/catalogo.json'] },
+    { data: '2026-12-05T08:00:00+00:00', ficheiros: ['src/layout.mjs'] },
+  ];
+  conferir(dataDe(C, ['content/catalogo.json']) === '2026-12-06T09:00:00+00:00', 'sitemap: a data do último commit que mexeu no ficheiro');
+  conferir(dataDe(C, ['src/', 'content/produtos/fralda.json']) === '2026-12-05T08:00:00+00:00', 'sitemap: uma pasta («/» no fim) conta o que está dentro');
+  conferir(dataDe(C, ['src', 'content/produtos/fralda.json']) === '', 'sitemap: sem a barra, é um ficheiro; nenhum commit mexeu: sem data');
+  conferir(dataDe(C, ['content/produtos/', 'media/fotos/manta-1.jpg']) === '2026-12-07T10:00:00+00:00', 'sitemap: ganha a mais recente');
+  conferir(dataDe([{ data: '2026-12-07T10:00:00+01:00', ficheiros: ['a'] }, { data: '2026-12-07T09:30:00+00:00', ficheiros: ['a'] }], ['a']) === '2026-12-07T09:30:00+00:00',
+    'sitemap: compara as horas com o fuso, seja qual for a ordem dos commits');
+  // uma pasta dentro do repositório (e a cópia do ensaio do painel, que não é um repositório): sem datas
+  conferir(historia(RAIZ + 'src/').commits === null, 'sitemap: uma pasta que não é a raiz de um repositório não dá datas');
+  const h = historia(RAIZ);
+  conferir(h.commits === null || (h.commits.length > 0 && h.commits.every((c) => !Number.isNaN(Date.parse(c.data)) && /T\d{2}:\d{2}:\d{2}/.test(c.data))),
+    'sitemap: os commits do repositório, cada um com a data e a hora', h.porque);
 }
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);

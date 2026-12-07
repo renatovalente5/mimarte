@@ -36,7 +36,8 @@ export function paginasDeTexto(loja) {
   const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar(`a divisão dos portes entre ${pp.normal} € e ${pp.grande} €; os valores são os do Instagram`)}</p>` : '';
 
   const contactos = {
-    caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos',
+    // só os dados da loja (o WhatsApp, as redes), que já entram em todas as páginas (src/datas.mjs)
+    caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos', fontes: [],
     descricao: `Fale com a mim'arte por ${loja.whatsapp ? 'WhatsApp ou ' : ''}mensagem no Instagram: encomendas, peças especiais e batismos.`,
     corpo: `<section class="pagina-topo"><div class="contentor texto-medio">
   <h1>Contactos</h1>

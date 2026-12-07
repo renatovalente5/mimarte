@@ -13,6 +13,7 @@ import { RAIZ, BASE, PRODUCAO, PREVIA, lerTexto, absoluto, url, esc, carregarFot
 import { pagina, VERSAO } from './layout.mjs';
 import * as P from './paginas.mjs';
 import { paginasDeTexto } from './textos.mjs';
+import { historia, dataDe, COMUM } from './datas.mjs';
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SAIDA = RAIZ + (arg('saida') || '_site').replace(/\/?$/, '/');
@@ -213,10 +214,20 @@ for (const prefixo of PREFIXOS_ANTIGOS) {
 
 // ── robots.txt e sitemap (só as páginas de destino; as legais ficam de fora, com noindex) ──
 const indexaveis = paginas.filter((p) => p.indexar !== false && !p.caminho.endsWith('.html'));
+for (const p of indexaveis.filter((x) => !Array.isArray(x.fontes))) console.warn(`  ~ ${p.caminho}: sem «fontes», fica sem data no sitemap`);
 writeFileSync(SAIDA + 'robots.txt', PREVIA ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${absoluto('/sitemap.xml')}\n`);
 if (!PREVIA) {
-  const hoje = new Date().toISOString().slice(0, 10);
-  writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => `<url><loc>${absoluto(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  // a data de cada página: a do último commit que mexeu no que a faz (src/datas.mjs); sem a história, sem datas
+  const { commits, porque, raso } = historia(RAIZ);
+  if (!commits) {
+    console.warn(`  ~ o sitemap sai sem datas: ${porque}`);
+    if (raso) anotar('warning', `Sitemap sem datas: ${porque}. (Só o Renato pode corrigir.)`);
+  }
+  const quando = (p) => (commits && Array.isArray(p.fontes) ? dataDe(commits, [...COMUM, ...p.fontes]) : '');
+  writeFileSync(SAIDA + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => {
+    const data = quando(p);
+    return `<url><loc>${absoluto(p.caminho)}</loc>${data ? `<lastmod>${data}</lastmod>` : ''}</url>`;
+  }).join('\n')}\n</urlset>\n`);
 }
 writeFileSync(SAIDA + '.nojekyll', '');
 console.log(`site: ${paginas.length} páginas (${lista.length} produtos) e ${stubs} reencaminhamentos em ${SAIDA.replace(RAIZ, '')}${BASE ? ` com base ${BASE}` : ''}${PREVIA ? ', pré-visualização (noindex)' : ''}${d.letraPropria ? `, letra do bordado: ${letra}` : ''}`);
