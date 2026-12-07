@@ -43,6 +43,8 @@
 }
 /* No computador em modo escuro, o «light dark» punha a barra de deslocamento escura: fica com as cores da do modo claro. */
 @media (prefers-color-scheme: dark) { :root { scrollbar-color: #c1c1c1 #fafafa; } }
+/* E a lista de um <select> e o calendário de uma data também vinham escuros (o browser desenha-os no esquema do campo): o campo fica no claro. Com «only»: só «light» deixava as apps da Meta no Android escurecer o campo. */
+@media (prefers-color-scheme: dark) { select, input[type="date"] { color-scheme: only light; } }
 
 /* ── base ── */
 *, *::before, *::after { box-sizing: border-box; }
