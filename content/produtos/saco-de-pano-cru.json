@@ -2,7 +2,7 @@
   "nome": "Saco de pano cru",
   "categoria": "miminhos",
   "ordem": 55,
-  "preco": 5,
+  "preco": 6,
   "frase": "Saco de pano cru com o nome estampado, para oferecer ou para os passeios.",
   "personalizacao": {
     "tipo": "estampagem",
@@ -14,7 +14,7 @@
     "36×40 cm",
     "Nome estampado"
   ],
-  "fonte": "preçário 2026 (5 €)",
+  "fonte": "preçário 2026 (5 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "saco-de-pano-cru-1"
   ]

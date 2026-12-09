@@ -2,7 +2,7 @@
   "nome": "Roca",
   "categoria": "miminhos",
   "ordem": 52,
-  "preco": 10,
+  "preco": 11,
   "frase": "Roca de madeira com o nome gravado a laser.",
   "personalizacao": {
     "tipo": "gravacao",
@@ -14,7 +14,7 @@
     "Madeira",
     "Nome gravado a laser"
   ],
-  "fonte": "preçário 2026 (10 €)",
+  "fonte": "preçário 2026 (10 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "roca-1"
   ]

@@ -2,7 +2,7 @@
   "nome": "Envelope da primeira roupinha",
   "categoria": "passeio",
   "ordem": 23,
-  "preco": 22,
+  "preco": 23,
   "frase": "Para levar a primeira roupinha do bebé para a maternidade, com o nome bordado. Forrado a algodão, com enchimento antialérgico.",
   "opcoes": [
     {
@@ -36,7 +36,7 @@
     "Bordado incluído",
     "Forro 100% algodão"
   ],
-  "fonte": "preçário 2026 (22 € sem folho, 25 € com folho e bordado)",
+  "fonte": "preçário 2026 (22 € sem folho, 25 € com folho e bordado); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "envelope-primeira-roupinha-1",
     "envelope-primeira-roupinha-2",

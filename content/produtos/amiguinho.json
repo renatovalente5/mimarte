@@ -2,7 +2,7 @@
   "nome": "Amiguinho",
   "categoria": "miminhos",
   "ordem": 54,
-  "preco": 22,
+  "preco": 23,
   "frase": "Um peluche de muitos miminhos e grandes aventuras, com o lencinho à escolha e o nome bordado.",
   "personalizacao": {
     "tipo": "bordado",
@@ -14,7 +14,7 @@
     "detalhes",
     "linha"
   ],
-  "fonte": "publicação de 29 jul 2026 (22 €)",
+  "fonte": "publicação de 29 jul 2026 (22 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "amiguinho-1",
     "amiguinho-2"

@@ -2,7 +2,7 @@
   "nome": "Babete",
   "categoria": "muda-e-banho",
   "ordem": 41,
-  "preco": 7.5,
+  "preco": 8.5,
   "frase": "Babete de algodão forrado com turco impermeável.",
   "escolhas": [
     "tecido"
@@ -10,7 +10,7 @@
   "detalhes": [
     "Forrado com turco impermeável"
   ],
-  "fonte": "preçário 2026 (7,50 €)",
+  "fonte": "preçário 2026 (7,50 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "babete-1"
   ]

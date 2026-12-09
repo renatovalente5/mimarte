@@ -2,7 +2,7 @@
   "nome": "Necessaire",
   "categoria": "passeio",
   "ordem": 26,
-  "preco": 25,
+  "preco": 26,
   "frase": "Para os cremes, as escovas e os pequenos essenciais do bebé.",
   "personalizacao": {
     "tipo": "bordado",
@@ -16,7 +16,7 @@
     "detalhes",
     "linha"
   ],
-  "fonte": "preçário 2026 (25 €)",
+  "fonte": "preçário 2026 (25 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "necessaire-1"
   ]

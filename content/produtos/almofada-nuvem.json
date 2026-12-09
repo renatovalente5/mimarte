@@ -2,7 +2,7 @@
   "nome": "Almofada nuvem",
   "categoria": "caminha",
   "ordem": 15,
-  "preco": 25,
+  "preco": 26,
   "frase": "Em forma de nuvem, com a oração do Anjo da Guarda bordada.",
   "escolhas": [
     "tecido",
@@ -12,7 +12,7 @@
     "Oração do Anjo da Guarda bordada",
     "Enchimento antialérgico"
   ],
-  "fonte": "preçário 2026 (25 €)",
+  "fonte": "preçário 2026 (25 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "almofada-nuvem-1"
   ]

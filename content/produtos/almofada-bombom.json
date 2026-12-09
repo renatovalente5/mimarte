@@ -2,7 +2,7 @@
   "nome": "Almofada bombom",
   "categoria": "caminha",
   "ordem": 16,
-  "preco": 28,
+  "preco": 29,
   "frase": "Almofada comprida, fechada com dois laços como um bombom, com o nome bordado.",
   "personalizacao": {
     "tipo": "bordado",
@@ -19,7 +19,7 @@
     "Bordado incluído",
     "Enchimento antialérgico"
   ],
-  "fonte": "preçário 2026 (28 €)",
+  "fonte": "preçário 2026 (28 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "almofada-bombom-1"
   ]

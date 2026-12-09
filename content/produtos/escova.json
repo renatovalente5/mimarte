@@ -2,7 +2,7 @@
   "nome": "Escova de cabelo",
   "categoria": "muda-e-banho",
   "ordem": 46,
-  "preco": 10,
+  "preco": 11,
   "frase": "Escovinha de madeira e pelo macio, com o nome gravado a laser.",
   "personalizacao": {
     "tipo": "gravacao",
@@ -13,7 +13,7 @@
   "detalhes": [
     "Nome gravado a laser"
   ],
-  "fonte": "preçário 2026 (10 €)",
+  "fonte": "preçário 2026 (10 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
   "fotos": [
     "escova-1"
   ]
