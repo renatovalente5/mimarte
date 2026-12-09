@@ -11,9 +11,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
-import { portesPT, fotosDoFolho } from '../src/util.mjs';
+import { portesPT, fotosDoFolho, whatsappUrl } from '../src/util.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
-import { caminhoParaOGoogle } from '../src/layout.mjs';
+import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
@@ -247,6 +247,26 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
   const h = historia(RAIZ);
   conferir(h.commits === null || (h.commits.length > 0 && h.commits.every((c) => !Number.isNaN(Date.parse(c.data)) && /T\d{2}:\d{2}:\d{2}/.test(c.data))),
     'sitemap: os commits do repositório, cada um com a data e a hora', h.porque);
+}
+
+// 13. O chat (a Diana, 9 dez 2026: «queria ter chat no site»): o botão do canto abre o WhatsApp delas, já com o texto da
+//     página (na ficha, a peça e o endereço), e o Instagram
+{
+  const LOJA = { whatsapp: '351912981867', instagram: 'mimarte.geral' };
+  conferir(whatsappUrl('351 912 981 867') === 'https://wa.me/351912981867', 'chat: o WhatsApp sem texto');
+  conferir(whatsappUrl('351912981867', 'Olá & até já') === 'https://wa.me/351912981867?text=Ol%C3%A1%20%26%20at%C3%A9%20j%C3%A1', 'chat: o texto vai codificado no endereço');
+  const inicio = chat({ id: 'inicio' }, LOJA);
+  conferir(inicio.includes('href="https://wa.me/351912981867?text=Ol%C3%A1!"') && inicio.includes('href="https://ig.me/m/mimarte.geral"'), 'chat: o WhatsApp (com «Olá!») e o Instagram delas');
+  conferir(inicio.includes('<div class="chat" data-chat hidden>') && inicio.includes('aria-expanded="false" aria-controls="chat"') && inicio.includes('id="chat"'),
+    'chat: escondido até o JavaScript o ligar; o botão diz o que abre');
+  conferir((inicio.match(/target="_blank" rel="noopener noreferrer"/g) || []).length === 2, 'chat: as duas ligações abrem num separador novo');
+  const texto = 'Olá! Tenho uma dúvida sobre a peça «Tapa ovo»: https://mimartebaby.pt/loja/passeio/tapa-ovo/';
+  const ficha = chat({ id: 'produto', conversa: texto }, LOJA);
+  conferir(ficha.includes(`?text=${encodeURIComponent(texto)}"`) && ficha.includes('sobre esta peça'), 'chat: na ficha, o WhatsApp abre já com a peça e o endereço');
+  conferir(chat({ id: 'contactos' }, LOJA) === '', 'chat: nos contactos não aparece (a página já é isso)');
+  conferir(chat({ id: 'inicio' }, {}) === '', 'chat: sem WhatsApp nem Instagram, não há chat');
+  const so = chat({ id: 'inicio' }, { instagram: 'mimarte.geral' });
+  conferir(so.includes('ig.me/m/mimarte.geral') && !so.includes('wa.me'), 'chat: sem WhatsApp, fica o Instagram');
 }
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);

@@ -1,6 +1,6 @@
 // O esqueleto de todas as páginas: <head>, cabeçalho, rodapé e a gaveta do carrinho. O desenho é o «Linho» (a
 // proposta B, escolhida pela Diana a 3 dez 2026): o logótipo inteiro ao centro e o menu dividido pelos dois lados.
-import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, fotoJpg, FORA, redesDe } from './util.mjs';
+import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, fotoJpg, FORA, redesDe, whatsappUrl, instagramDM } from './util.mjs';
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 
 export const VERSAO = { css: '', js: '' };
@@ -64,6 +64,25 @@ function rodape(d) {
       ${livroReclamacoes({ variante: 'texto', classe: 'rodape__livro' })}</nav></div>
   </div>
 </footer>`;
+}
+
+// O CHAT (a Diana, 9 dez 2026: «queria ter chat no site»): o botão redondo no canto de todas as páginas abre um
+// cartão com o WhatsApp e o Instagram delas. A conversa continua no telemóvel onde já respondem, sem terceiros no site
+// (nada carrega de fora, nada fica guardado). O WhatsApp abre com o texto da página já escrito (`pg.conversa`: na ficha,
+// a peça e o endereço). Nos contactos não aparece: a página já é isto. Só se mostra com o JavaScript (site.js), que é
+// quem o abre e fecha.
+export function chat(pg, loja) {
+  if (pg.id === 'contactos' || (!loja.whatsapp && !loja.instagram)) return '';
+  const ola = pg.id === 'produto' ? 'Olá! Tem alguma dúvida sobre esta peça? Escreva-nos.' : 'Olá! Tem alguma dúvida? Escreva-nos.';
+  return `<div class="chat" data-chat hidden>
+  <div class="chat__cartao" id="chat" role="region" aria-label="Fale connosco" data-chat-cartao hidden>
+    <div class="chat__quem"><img src="${url('/assets/marca/icone-192.png')}" alt="" width="44" height="44" loading="lazy"><p><strong>mim'arte</strong><span>Tânia e Diana</span></p></div>
+    <p class="chat__ola">${esc(ola)}</p>
+    ${loja.whatsapp ? `<a class="botao botao--acao botao--largo" href="${esc(whatsappUrl(loja.whatsapp, pg.conversa || 'Olá!'))}" ${FORA}>${icone('whatsapp')}WhatsApp</a>` : ''}
+    ${loja.instagram ? `<a class="botao botao--linha botao--largo" href="${esc(instagramDM(loja.instagram))}" ${FORA}>${icone('instagram')}Instagram</a>` : ''}
+  </div>
+  <button class="chat__botao" type="button" data-chat-botao aria-expanded="false" aria-controls="chat" aria-label="Fale connosco">${icone('mensagem', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}</button>
+</div>`;
 }
 
 function gaveta() {
@@ -133,6 +152,7 @@ ${cabecalho(pg.caminho, d.loja)}
 ${pg.corpo}
 </main>
 ${rodape(d)}
+${chat(pg, d.loja)}
 ${gaveta()}
 </body>
 </html>

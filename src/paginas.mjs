@@ -247,6 +247,8 @@ export function produto(d, p) {
   const trilho = [['Loja', '/loja/'], [cat.nome, `/loja/${cat.id}/`], [p.nome, caminho]];
   return {
     caminho, id: 'produto', titulo: p.nome, classe: 'pg-produto', imagem: p.fotos[0],
+    // o chat: o WhatsApp abre já com a peça e o endereço dela (a Diana vê logo de que peça se fala)
+    conversa: `Olá! Tenho uma dúvida sobre a peça «${p.nome}»: ${absoluto(caminho)}`,
     descricao: `${p.nome}, ${precoTexto(p)}. ${p.frase}`.slice(0, 300), ld: [ld], migalhas: trilho,
     // a peça, as fotografias, as amostras das escolhas que tem, as máscaras do folho e os cartões das outras peças
     fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, fonteDaPeca(p), ...fontesDasFotos(p.fotos), ...relacionados.flatMap(fontesDoCartao),
@@ -318,6 +320,7 @@ export function batismo(d) {
   const marcados = new Set(['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo']);
   return {
     caminho: '/batismo/', id: 'batismo', titulo: 'Conjunto de batismo', classe: 'pg-batismo', imagem: 'batismo-conjunto',
+    conversa: 'Olá! Tenho uma dúvida sobre o batismo.',
     descricao: "Crie o conjunto de batismo da mim'arte: vela, toalha de linho e concha com o nome e a data, e o laço na cor que escolher.",
     fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.batismo}/`, ...fontesDasFotos('batismo-conjunto'),
       ...itens.flatMap((p) => [fonteDaPeca(p), ...fontesDasFotos(p.fotos[0])])],
@@ -468,6 +471,7 @@ export function comoEncomendar(d) {
 export function carrinho(d) {
   return {
     caminho: '/carrinho/', id: 'carrinho', titulo: 'Carrinho', classe: 'pg-carrinho', indexar: false,
+    conversa: 'Olá! Tenho uma dúvida sobre a minha encomenda.',
     corpo: `${cabecaPagina('O seu carrinho', '')}
 <section class="seccao seccao--primeira"><div class="contentor carrinho" data-carrinho-pagina>
   <div class="carrinho__linhas" data-linhas><p class="vazio">A carregar…</p></div>
@@ -487,6 +491,7 @@ export function finalizar(d) {
   const meios = [['mbway', 'MB WAY', 'Recebe o pedido no telemóvel.'], ['multibanco', 'Multibanco', 'Recebe a entidade e a referência.'], ['cartao', 'Cartão', 'Visa, Mastercard, Apple Pay ou Google Pay.']];
   return {
     caminho: '/finalizar/', id: 'finalizar', titulo: 'Finalizar a encomenda', classe: 'pg-finalizar', indexar: false,
+    conversa: 'Olá! Tenho uma dúvida sobre a minha encomenda.',
     corpo: `${cabecaPagina('Finalizar a encomenda', '')}
 <section class="seccao seccao--primeira"><div class="contentor finalizar" data-finalizar>
   <form class="finalizar__form" data-form-finalizar novalidate>

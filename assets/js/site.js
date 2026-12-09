@@ -522,7 +522,7 @@ function ligarTopo() {
   // o menu do telemóvel ocupa o ecrã todo: enquanto está aberto, a página por trás não se mexe nem recebe o foco
   const botao = $('[data-menu-botao]');
   const menu = $('[data-menu]');
-  const porTras = [$('main'), $('.rodape')].filter(Boolean);
+  const porTras = [$('main'), $('.rodape'), $('[data-chat]')].filter(Boolean);
   const mudarMenu = (abrir, { foco = true } = {}) => {
     if (!botao || !menu || menu.hidden === !abrir) return;
     menu.hidden = !abrir;
@@ -553,7 +553,29 @@ function ligarTopo() {
   if (pag) ligarEdicao(pag);
 }
 
+// ── o chat: o botão do canto abre e fecha o cartão com o WhatsApp e o Instagram (layout.mjs → chat) ──
+function ligarChat() {
+  const chat = $('[data-chat]');
+  if (!chat) return;
+  const botao = $('[data-chat-botao]', chat);
+  const cartao = $('[data-chat-cartao]', chat);
+  const mudar = (abrir, { foco = false } = {}) => {
+    if (cartao.hidden === !abrir) return;
+    cartao.hidden = !abrir;
+    botao.setAttribute('aria-expanded', String(abrir));
+    if (foco) (abrir ? $('a', cartao) : botao)?.focus({ preventScroll: true });
+  };
+  botao.addEventListener('click', () => mudar(cartao.hidden, { foco: true }));
+  // fecha ao tocar fora dele, com o Esc, ao seguir uma das ligações e ao voltar atrás para a página guardada (bfcache)
+  document.addEventListener('pointerdown', (ev) => { if (!chat.contains(ev.target)) mudar(false); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !cartao.hidden) mudar(false, { foco: true }); });
+  cartao.addEventListener('click', (ev) => { if (ev.target.closest('a')) mudar(false); });
+  addEventListener('pageshow', (ev) => { if (ev.persisted) mudar(false); });
+  chat.hidden = false;
+}
+
 ligarTopo();
+ligarChat();
 atualizarConta();
 ligarLoja();
 ligarGaleria();

@@ -135,8 +135,9 @@ export const instagramDM = (conta) => `https://ig.me/m/${conta}`;
 export const FORA = 'target="_blank" rel="noopener noreferrer"';
 /** A página do Facebook delas (a «Mim'arte», sem nome curto; o painel não a edita). */
 export const FACEBOOK = 'https://www.facebook.com/profile.php?id=100052728076670';
-/** O WhatsApp da loja: content/loja.json → whatsapp, com o indicativo («351912981867»; o painel não o muda). */
-export const whatsappUrl = (n) => `https://wa.me/${String(n ?? '').replace(/\D/g, '')}`;
+/** O WhatsApp da loja: content/loja.json → whatsapp, com o indicativo («351912981867»; o painel não o muda). Com
+ *  `texto`, a conversa abre com ele já escrito (quem escreve ainda carrega em enviar). */
+export const whatsappUrl = (n, texto = '') => `https://wa.me/${String(n ?? '').replace(/\D/g, '')}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 /** «351912981867» → «912 981 867» */
 export function telefoneBonito(n) {
   const d = String(n ?? '').replace(/\D/g, '').replace(/^351(?=\d{9}$)/, '');
