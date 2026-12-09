@@ -559,16 +559,19 @@ function ligarChat() {
   if (!chat) return;
   const botao = $('[data-chat-botao]', chat);
   const cartao = $('[data-chat-cartao]', chat);
-  const mudar = (abrir, { foco = false } = {}) => {
+  // abrir não mexe no foco (o cartão vem logo a seguir ao botão: o Tab entra nele); fechar com o foco lá dentro
+  // devolve-o ao botão
+  const mudar = (abrir) => {
     if (cartao.hidden === !abrir) return;
+    const dentro = cartao.contains(document.activeElement);
     cartao.hidden = !abrir;
     botao.setAttribute('aria-expanded', String(abrir));
-    if (foco) (abrir ? $('a', cartao) : botao)?.focus({ preventScroll: true });
+    if (!abrir && dentro) botao.focus({ preventScroll: true });
   };
-  botao.addEventListener('click', () => mudar(cartao.hidden, { foco: true }));
+  botao.addEventListener('click', () => mudar(cartao.hidden));
   // fecha ao tocar fora dele, com o Esc, ao seguir uma das ligações e ao voltar atrás para a página guardada (bfcache)
   document.addEventListener('pointerdown', (ev) => { if (!chat.contains(ev.target)) mudar(false); });
-  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !cartao.hidden) mudar(false, { foco: true }); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape') mudar(false); });
   cartao.addEventListener('click', (ev) => { if (ev.target.closest('a')) mudar(false); });
   addEventListener('pageshow', (ev) => { if (ev.persisted) mudar(false); });
   chat.hidden = false;

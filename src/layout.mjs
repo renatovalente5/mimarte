@@ -70,18 +70,19 @@ function rodape(d) {
 // cartão com o WhatsApp e o Instagram delas. A conversa continua no telemóvel onde já respondem, sem terceiros no site
 // (nada carrega de fora, nada fica guardado). O WhatsApp abre com o texto da página já escrito (`pg.conversa`: na ficha,
 // a peça e o endereço). Nos contactos não aparece: a página já é isto. Só se mostra com o JavaScript (site.js), que é
-// quem o abre e fecha.
+// quem o abre e fecha. O botão vem antes do cartão (o Tab e o leitor de ecrã entram no cartão logo a seguir ao botão);
+// o CSS desenha o cartão por cima dele.
 export function chat(pg, loja) {
   if (pg.id === 'contactos' || (!loja.whatsapp && !loja.instagram)) return '';
   const ola = pg.id === 'produto' ? 'Olá! Tem alguma dúvida sobre esta peça? Escreva-nos.' : 'Olá! Tem alguma dúvida? Escreva-nos.';
   return `<div class="chat" data-chat hidden>
+  <button class="chat__botao" type="button" data-chat-botao aria-expanded="false" aria-controls="chat" aria-label="Fale connosco">${icone('mensagem', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}</button>
   <div class="chat__cartao" id="chat" role="region" aria-label="Fale connosco" data-chat-cartao hidden>
     <div class="chat__quem"><img src="${url('/assets/marca/icone-192.png')}" alt="" width="44" height="44" loading="lazy"><p><strong>mim'arte</strong><span>Tânia e Diana</span></p></div>
     <p class="chat__ola">${esc(ola)}</p>
     ${loja.whatsapp ? `<a class="botao botao--acao botao--largo" href="${esc(whatsappUrl(loja.whatsapp, pg.conversa || 'Olá!'))}" ${FORA}>${icone('whatsapp')}WhatsApp</a>` : ''}
     ${loja.instagram ? `<a class="botao botao--linha botao--largo" href="${esc(instagramDM(loja.instagram))}" ${FORA}>${icone('instagram')}Instagram</a>` : ''}
   </div>
-  <button class="chat__botao" type="button" data-chat-botao aria-expanded="false" aria-controls="chat" aria-label="Fale connosco">${icone('mensagem', 'icone icone--abrir')}${icone('fechar', 'icone icone--fechar')}</button>
 </div>`;
 }
 
