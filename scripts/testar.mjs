@@ -7,7 +7,8 @@
 // regras (as opções, os suplementos, o nome, o batismo, os portes) conferem-se no «preçário 2026», CONGELADO AQUI como
 // estava a 4 dez 2026: um preço novo no painel nunca pára a publicação. No GitHub Actions, cada falha vai também como
 // anotação (::error), como as do gerador: é o que o painel lê para dizer porque é que a publicação parou.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
@@ -267,6 +268,23 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
   conferir(chat({ id: 'inicio' }, {}) === '', 'chat: sem WhatsApp nem Instagram, não há chat');
   const so = chat({ id: 'inicio' }, { instagram: 'mimarte.geral' });
   conferir(so.includes('ig.me/m/mimarte.geral') && !so.includes('wa.me'), 'chat: sem WhatsApp, fica o Instagram');
+}
+
+// 12. O catálogo que o site publica leva o que o Worker das encomendas precisa (docs/ENCOMENDAS.md §1): a versão do
+//     contrato e a loja (nome, prazo, meios de pagamento e quem vende, sem a morada). Faz-se um build de ensaio
+//     numa pasta fora do git.
+{
+  const SAIDA_ENSAIO = '.cache/ensaio-catalogo';
+  execFileSync(process.execPath, ['src/build.mjs', `--saida=${SAIDA_ENSAIO}`], { cwd: RAIZ, stdio: 'pipe' });
+  const texto = readFileSync(RAIZ + SAIDA_ENSAIO + '/assets/dados/catalogo.json', 'utf8');
+  const c = JSON.parse(texto);
+  conferir(c.contrato === 1, 'catálogo publicado: contrato 1');
+  conferir(JSON.stringify(c.loja?.pagamentos) === JSON.stringify(['mbway', 'multibanco', 'cartao']), 'catálogo publicado: os meios de pagamento são ids (mbway, multibanco, cartao)');
+  conferir(JSON.stringify(Object.keys(c.loja?.empresa || {})) === JSON.stringify(['nome', 'nif', 'email']), 'catálogo publicado: a empresa leva só nome, NIF e email');
+  conferir(c.loja?.nome === loja.nome && c.loja?.prazo === loja.prazo, 'catálogo publicado: a loja leva o nome e o prazo');
+  conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
+  conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
+  rmSync(RAIZ + SAIDA_ENSAIO, { recursive: true, force: true });
 }
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);

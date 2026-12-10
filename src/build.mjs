@@ -143,8 +143,15 @@ const nomeDoTecido = (cor) => {
   return (catalogo.tecidos.find((t) => t.id === (x?.tecido || cor))?.nome || x?.nome || cor).toLowerCase();
 };
 // O catálogo que o browser lê (o carrinho recalcula tudo com as regras: o preço nunca vem da página)
+const MEIOS = { 'MB WAY': 'mbway', Multibanco: 'multibanco', 'cartão': 'cartao' };
 const dadosBrowser = {
+  contrato: 1,   // o Worker das encomendas só lê esta versão (docs/ENCOMENDAS.md §1)
   versao: VERSAO.js,
+  loja: {
+    nome: loja.nome, prazo: loja.prazo || null,
+    pagamentos: (loja.pagamentos?.meios || []).map((m) => MEIOS[m]).filter(Boolean),
+    empresa: { nome: loja.empresa?.nome ?? null, nif: loja.empresa?.nif ?? null, email: loja.empresa?.email ?? null },   // a morada nunca vai
+  },
   produtos: Object.fromEntries(lista.map((p) => [p.slug, {
     nome: p.nome, preco: p.preco, categoria: p.categoria, volumoso: !!p.volumoso, opcoes: p.opcoes || [],
     personalizacao: p.personalizacao || null, escolhas: p.escolhas || [],
