@@ -249,7 +249,7 @@ test('o pagamento que chega a uma encomenda anulada: só a loja, para devolver',
   assert.equal(mensagens(env, 'paga', paraMomento('pagaDepoisDeAnulada'), { origem: 'painel' }).loja, null);
 });
 
-test('«Falta pagar»: a entidade, a referência com espaços, o valor e a validade, em texto e em HTML; sem email à loja', () => {
+test('«Falta pagar»: a entidade, a referência com espaços, o valor e a validade, em texto e em HTML; sem email à loja; sem referência, nada se manda', async () => {
   const { cliente, loja } = mensagens(env, 'porPagar', paraMomento('porPagar'), EXTRAS);
   assert.equal(loja, null);
   assert.match(cliente.assunto, /^Falta pagar: referência Multibanco da encomenda MA-20261210-7K2Q9M$/);
@@ -264,7 +264,15 @@ test('«Falta pagar»: a entidade, a referência com espaços, o valor e a valid
   // sem a referência (a Stripe ainda não a deu), o email não promete uma caixa vazia
   const semMb = paraMomento('porPagar');
   delete semMb.stripe.multibanco;
-  assert.doesNotMatch(mensagens(env, 'porPagar', semMb, EXTRAS).cliente.texto, /PAGAR POR MULTIBANCO/);
+  assert.equal(mensagens(env, 'porPagar', semMb, EXTRAS).cliente, null);
+  const incompleta = paraMomento('porPagar');
+  incompleta.stripe.multibanco = { entidade: '21312' };
+  const e = envFalso();
+  for (const enc of [semMb, incompleta]) {
+    const r = await avisar(e, 'porPagar', enc, EXTRAS);
+    assert.deepEqual({ ...r, em: 'x' }, { em: 'x', cliente: 'sem referência', loja: 'não se aplica' });
+  }
+  assert.equal(e.EMAIL.enviados.length, 0, 'não se manda um email sem referência');
 });
 
 test('o meio de pagamento vem de stripe.metodo e, sem ele, de metodo; as notas da loja dizem qual', () => {

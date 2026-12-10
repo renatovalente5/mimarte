@@ -250,7 +250,8 @@ const AVISOS = {
   pagaDepoisDeAnulada,
   // A referência Multibanco: o pagamento ainda não entrou. Sem email à loja: ela sabe quando pagar.
   porPagar: (env, enc) => ({
-    cliente: emailCliente(env, enc, {
+    // Sem entidade e referência não há nada a pagar: não se manda um email vazio (avisar() diz 'sem referência').
+    cliente: !camposMultibanco((enc.stripe || {}).multibanco, enc.total_cents) ? null : emailCliente(env, enc, {
       assunto: `Falta pagar: referência Multibanco da encomenda ${enc.encomenda}`,
       titulo: 'Falta pagar',
       frase: 'Para concluir a encomenda, pague a referência Multibanco abaixo. Assim que o pagamento entrar, enviamos-lhe um email.',
@@ -328,7 +329,7 @@ export async function enviar(env, { para, assunto, texto, html, responderA }) {
 }
 
 /* Manda os emails de um momento e diz o que aconteceu a cada um: 'enviado' | 'falhou' | 'sem chave' | 'sem remetente'
-   | 'sem email' (o cliente) | 'sem destinatário' (a loja) | 'não se aplica' | a razão do travão (`extras.semCliente`).
+   | 'sem email' (o cliente) | 'sem referência' (o «Falta pagar» sem entidade ou referência) | 'sem destinatário' (a loja) | 'não se aplica' | a razão do travão (`extras.semCliente`).
    `extras.so` ({ cliente, loja }): num reenvio, só para os que falharam da outra vez. */
 export async function avisar(env, aviso, enc, extras = {}) {
   const email = (enc.cliente || {}).email;
@@ -336,7 +337,8 @@ export async function avisar(env, aviso, enc, extras = {}) {
   const m = mensagens(env, aviso, enc, extras);
   const so = extras.so || null;
   const [cliente, paraLoja] = await Promise.all([
-    (so && !so.cliente) || !m.cliente ? 'não se aplica'
+    (so && !so.cliente) ? 'não se aplica'
+      : !m.cliente ? (aviso === 'porPagar' ? 'sem referência' : 'não se aplica')
       : !email ? 'sem email'
         : extras.semCliente ? String(extras.semCliente)
           : enviar(env, { para: email, ...m.cliente, responderA: loja || undefined }),
