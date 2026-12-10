@@ -5,3 +5,5 @@ node_modules/
 .DS_Store
 *.tmp
 _propostas/
+_site-ensaio/
+.wrangler/

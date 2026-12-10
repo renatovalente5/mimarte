@@ -6,7 +6,9 @@ O contrato (as rotas, a forma da encomenda, os estados, os emails, as vars) est�
 A base é o Worker da Chama & Calma (`~/Websites/chama-e-calma/worker/encomendas/`), sem códigos de desconto, sem
 entrega em mão nem recolha: só pagamento online e envio pelos CTT.
 
-**Ainda não publicado.** Esta pasta tem, por agora, a base:
+**Publicado** (10 dez 2026), pelo `wrangler.toml` desta pasta (lá está como): o `mimarte-encomendas-ensaio`, com a
+Stripe de teste, provado de ponta a ponta; e o `mimarte-encomendas` a sério, ainda SEM as chaves da Stripe (o
+`/checkout` dá 503 e o site publicado ainda não tem o `--api`). Os ficheiros:
 
 - `encomenda.js`: os ids (`MA-AAAAMMDD-XXXXXX`) e a chave (20 caracteres), os estados e as transições do painel, a forma
   da encomenda (`criarEncomenda`), ler e gravar com a versão, e as vistas (a pública e a dos metadados do painel).
