@@ -155,7 +155,7 @@ O painel trata a Diana por «tu».
 - Os dados legais no site (nome, NIF, email; a morada no fim) e o build em produção com `--api`.
 - Na conta a sério: a marca, os emails da Stripe em pt-PT sem recibos nem instruções do Multibanco, só MB WAY,
   Multibanco e cartão ligados, a chave restrita e o webhook. Prova sem cobrar, como na Chama & Calma.
-- Confirmar com elas o email onde querem receber as encomendas (o do backoffice é um SAPO que quase não usam).
+- Confirmar com elas o email onde querem receber as encomendas.
 
 ## Decisões minhas (o Renato pode mudar)
 
