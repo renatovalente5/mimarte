@@ -65,6 +65,8 @@ Faz-se em `src/build.mjs` (`dadosBrowser`). O Worker lê só o `contrato: 1`; co
 }
 ```
 
+O site tira o `id` de cada linha do carrinho antes de enviar o `/checkout`.
+
 As regras de cada linha:
 - Entre 1 e 30 linhas.
 - Cada linha confere-se com `linhaDoCarrinho(produto, linha, catalogo)` das regras do site:

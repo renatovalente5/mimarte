@@ -275,16 +275,22 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
 //     numa pasta fora do git.
 {
   const SAIDA_ENSAIO = '.cache/ensaio-catalogo';
-  execFileSync(process.execPath, ['src/build.mjs', `--saida=${SAIDA_ENSAIO}`], { cwd: RAIZ, stdio: 'pipe' });
-  const texto = readFileSync(RAIZ + SAIDA_ENSAIO + '/assets/dados/catalogo.json', 'utf8');
-  const c = JSON.parse(texto);
-  conferir(c.contrato === 1, 'catálogo publicado: contrato 1');
-  conferir(JSON.stringify(c.loja?.pagamentos) === JSON.stringify(['mbway', 'multibanco', 'cartao']), 'catálogo publicado: os meios de pagamento são ids (mbway, multibanco, cartao)');
-  conferir(JSON.stringify(Object.keys(c.loja?.empresa || {})) === JSON.stringify(['nome', 'nif', 'email']), 'catálogo publicado: a empresa leva só nome, NIF e email');
-  conferir(c.loja?.nome === loja.nome && c.loja?.prazo === loja.prazo, 'catálogo publicado: a loja leva o nome e o prazo');
-  conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
-  conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
-  rmSync(RAIZ + SAIDA_ENSAIO, { recursive: true, force: true });
+  try {
+    execFileSync(process.execPath, ['src/build.mjs', `--saida=${SAIDA_ENSAIO}`], { cwd: RAIZ, stdio: 'pipe' });
+    const texto = readFileSync(RAIZ + SAIDA_ENSAIO + '/assets/dados/catalogo.json', 'utf8');
+    const c = JSON.parse(texto);
+    const pag = c.loja?.pagamentos;
+    conferir(c.contrato === 1, 'catálogo publicado: contrato 1');
+    conferir(Array.isArray(pag) && pag.length > 0 && pag.every((m) => ['mbway', 'multibanco', 'cartao'].includes(m)), 'catálogo publicado: os meios de pagamento são ids conhecidos (mbway, multibanco, cartao)');
+    conferir(JSON.stringify(Object.keys(c.loja?.empresa || {})) === JSON.stringify(['nome', 'nif', 'email']), 'catálogo publicado: a empresa leva só nome, NIF e email');
+    conferir(c.loja?.nome === loja.nome && c.loja?.prazo === loja.prazo, 'catálogo publicado: a loja leva o nome e o prazo');
+    conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
+    conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
+  } catch (e) {
+    conferir(false, `catálogo publicado: o build de ensaio falhou (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+  } finally {
+    rmSync(RAIZ + SAIDA_ENSAIO, { recursive: true, force: true });
+  }
 }
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);

@@ -149,7 +149,7 @@ const dadosBrowser = {
   versao: VERSAO.js,
   loja: {
     nome: loja.nome, prazo: loja.prazo || null,
-    pagamentos: (loja.pagamentos?.meios || []).map((m) => MEIOS[m]).filter(Boolean),
+    pagamentos: (loja.pagamentos?.meios || []).map((m) => { if (!MEIOS[m]) console.warn(`  ! o meio de pagamento «${m}» não tem id: fica fora do catálogo`); return MEIOS[m]; }).filter(Boolean),
     empresa: { nome: loja.empresa?.nome ?? null, nif: loja.empresa?.nif ?? null, email: loja.empresa?.email ?? null },   // a morada nunca vai
   },
   produtos: Object.fromEntries(lista.map((p) => [p.slug, {
