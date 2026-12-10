@@ -9,6 +9,9 @@ export const BASE = (arg('base') ?? process.env.BASE ?? '').replace(/\/$/, '');
 export const SITE_URL = (arg('site') ?? process.env.SITE_URL ?? 'http://127.0.0.1:8991').replace(/\/$/, '');
 export const PRODUCAO = process.argv.includes('--producao') || process.env.PRODUCAO === '1';
 export const PREVIA = !PRODUCAO;
+// --api=https://…  o Worker das encomendas (docs/ENCOMENDAS.md): com ele, «Finalizar» paga e «obrigado» mostra a encomenda;
+// sem ele (a pré-visualização) nada se paga. Escreve-se no <html data-api>.
+export const API = (arg('api') ?? '').replace(/\/+$/, '');
 
 export const lerTexto = (f) => readFileSync(RAIZ + f, 'utf8');
 export const ler = (f) => JSON.parse(lerTexto(f));

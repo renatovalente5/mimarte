@@ -1,6 +1,6 @@
 // O esqueleto de todas as páginas: <head>, cabeçalho, rodapé e a gaveta do carrinho. O desenho é o «Linho» (a
 // proposta B, escolhida pela Diana a 3 dez 2026): o logótipo inteiro ao centro e o menu dividido pelos dois lados.
-import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, fotoJpg, FORA, redesDe, whatsappUrl, instagramDM } from './util.mjs';
+import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, API, fotoJpg, FORA, redesDe, whatsappUrl, instagramDM } from './util.mjs';
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 
 export const VERSAO = { css: '', js: '' };
@@ -122,7 +122,7 @@ export function pagina(d, pg) {
   const indexar = !PREVIA && pg.indexar !== false;
   const ld = [...(pg.ld || []), ...caminhoParaOGoogle(pg)].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('');
   return `<!doctype html>
-<html lang="pt-PT">
+<html lang="pt-PT"${API ? ` data-api="${esc(API)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

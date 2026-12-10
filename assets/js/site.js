@@ -1,6 +1,7 @@
 // mim'arte — o que mexe nas páginas: o menu, o carrinho (gaveta e página), a escolha de cada peça com o preço
-// ao vivo e a prévia do bordado, o conjunto de batismo, os separadores da loja, a galeria e o finalizar
-// (pré-visualização).
+// ao vivo e a prévia do bordado, o conjunto de batismo, os separadores da loja, a galeria, o finalizar e o obrigado.
+// Com o Worker das encomendas (<html data-api>, docs/ENCOMENDAS.md) o finalizar paga e o obrigado mostra a encomenda;
+// sem ele (a pré-visualização) nada se paga.
 // O preço vem SEMPRE das regras (regras.mjs, a mesma cópia do gerador), nunca do que está escrito na página.
 import { conferirEscolha, linhaDoCarrinho, portesDe, pedeTexto, LIMITES } from './regras.mjs';
 
@@ -10,9 +11,17 @@ const BASE = document.body.dataset.base || '';
 // v2 desde 7 dez 2026: as linhas guardadas antes da cor do folho (5f54a65) não traziam a cor do tapa ovo, do tapa
 // pezinhos nem do porta documentos. Os carrinhos antigos (só de ensaio: ainda não há pagamentos) ficam de fora.
 const CHAVE = 'mimarte-carrinho-v2';
+const API = (document.documentElement.dataset.api || '').replace(/\/+$/, '');
 try { localStorage.removeItem('mimarte-carrinho-v1'); } catch {}
 const euro = (c) => { const v = c / 100; return (Number.isInteger(v) ? v.toLocaleString('pt-PT') : v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' €'; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// A data do batismo não pode ser anterior a hoje: o `min` põe-se aqui, ao abrir a página, com o dia de hoje em Lisboa (no
+// HTML ficaria o dia do build, e o site envelhece). O Worker recusa na mesma uma data que já passou.
+function limitarDatas() {
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  for (const i of $$('input[type="date"]')) i.min = hoje;
+}
 
 // ── o catálogo (preços, opções e listas) ──
 let catalogo = null;
@@ -422,26 +431,60 @@ async function ligarConjunto() {
   document.fonts?.ready.then(atualizar);
 }
 
-// ── finalizar (pré-visualização: o pagamento ainda não está ligado) ──
+// ── finalizar ──
+// As contas da página: as linhas do carrinho que ainda se vendem, os portes e o total (null = portes a combinar).
+function contasDoFinalizar() {
+  const { linhas, subtotal } = calcular(lerCarrinho());
+  const portes = portesDe({ entrega: catalogo.entrega }, $('[data-zona]').value, linhas.map(({ l }) => l), catalogo.produtos);
+  return { linhas, subtotal, portes, total: portes === null ? null : subtotal + portes };
+}
 function desenharFinalizar() {
   const raiz = $('[data-finalizar]');
-  const { linhas, subtotal } = calcular(lerCarrinho());
+  const { linhas, subtotal, portes, total } = contasDoFinalizar();
   const lista = $('[data-resumo-finalizar]');
   if (!linhas.length) {
     raiz.innerHTML = `<div class="vazio"><p>O carrinho está vazio.</p><a class="botao botao--acao" href="${BASE}/loja/">Ver a loja</a></div>`;
     return;
   }
   lista.innerHTML = linhas.map(({ l, p, r }) => `<li><span>${l.qtd} × ${esc(p.nome)}<small>${esc(r.resumo.filter((x) => !x.startsWith('Nota')).join(' · '))}</small></span><span>${euro(r.total)}</span></li>`).join('');
-  const zona = $('[data-zona]').value;
-  const portes = portesDe({ entrega: catalogo.entrega }, zona, linhas.map(({ l }) => l), catalogo.produtos);
   $('[data-f-subtotal]').textContent = euro(subtotal);
   $('[data-f-portes]').textContent = portes === null ? 'a combinar' : euro(portes);
-  $('[data-f-total]').textContent = portes === null ? '—' : euro(subtotal + portes);
-  $('[data-f-total-botao]').textContent = portes === null ? '' : ` · ${euro(subtotal + portes)}`;
+  $('[data-f-total]').textContent = total === null ? '—' : euro(total);
+  $('[data-f-total-botao]').textContent = total === null ? '' : ` · ${euro(total)}`;
   $('[data-aviso-europa]').hidden = portes !== null;
   $('[data-morada]').hidden = portes === null;
   const pagar = $('[data-pagar]');
   pagar.disabled = portes === null;
+}
+
+// A encomenda que se foi pagar e o que se escreveu ficam só neste separador (sessionStorage): se a pessoa voltar da
+// página da Stripe sem pagar, a encomenda fica sem efeito e os campos voltam. O carrinho nunca sai do localStorage.
+const PAGAMENTO = 'mimarte-pagamento', DADOS = 'mimarte-dados-finalizar';
+const separador = {
+  ler(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } },
+  gravar(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  largar(k) { try { sessionStorage.removeItem(k); } catch {} },
+};
+const PAGAS = ['paga', 'enviada'];
+const GUARDADOS = ['nome', 'email', 'telemovel', 'zona', 'morada', 'cp', 'localidade', 'nif'];
+// o campo do Worker (docs/ENCOMENDAS.md §2) → o campo da página
+const CAMPOS = { nome: '#f-nome', email: '#f-email', telefone: '#f-tel', nif: '#f-nif', morada: '#f-morada', codigoPostal: '#f-cp', localidade: '#f-local', zona: '#f-zona' };
+const mexeu = (extra) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, ...extra });
+
+// O pedido do /checkout: as linhas do carrinho sem o `id` (só serve ao carrinho), na ordem do resumo (o `linha` que o
+// Worker devolve é esta posição), e o total que a página mostrou.
+function pedidoDe(form, { linhas, total }) {
+  const v = (n) => (form.elements[n]?.value || '').trim();
+  const cliente = { nome: v('nome'), email: v('email'), telefone: v('telemovel') };
+  if (v('nif')) cliente.nif = v('nif');
+  Object.assign(cliente, { morada: v('morada'), codigoPostal: v('cp'), localidade: v('localidade') });
+  return {
+    linhas: linhas.map(({ l }) => { const { id, ...resto } = l; return resto; }),
+    zona: v('zona'),
+    pagamento: form.elements.pagamento.value,
+    cliente,
+    total_cents: total,
+  };
 }
 
 function ligarFinalizar() {
@@ -451,27 +494,200 @@ function ligarFinalizar() {
   $('[data-zona]').addEventListener('change', desenharFinalizar);
   const cp = $('#f-cp');
   cp.addEventListener('input', () => { const d = cp.value.replace(/\D/g, '').slice(0, 7); cp.value = d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4)}` : d; });
-  $('[data-pagar]').addEventListener('click', () => {
-    const geral = $('[data-erro-geral]', raiz);
-    geral.hidden = true;
-    for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
+  const pagar = $('[data-pagar]');
+  const geral = $('[data-erro-geral]', raiz);
+  const dizerErro = (texto, { ligacao = false } = {}) => {
+    geral.textContent = texto;
+    if (ligacao) { const a = document.createElement('a'); a.href = `${BASE}/carrinho/`; a.textContent = 'Ver o carrinho'; geral.append(' ', a); }
+    geral.hidden = !texto;
+  };
+  const limpar = () => { dizerErro(''); for (const el of $$('[aria-invalid]', raiz)) el.removeAttribute('aria-invalid'); };
+  const marcar = (el) => { el.setAttribute('aria-invalid', 'true'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
+  // a conferência de cada campo, antes de pedir ao Worker
+  const conferir = () => {
     const morada = !$('[data-morada]').hidden;
     const obrig = ['#f-nome', '#f-email', '#f-tel', ...(morada ? ['#f-morada', '#f-cp', '#f-local'] : [])].map((s) => $(s));
     const errado = obrig.find((i) => !i.value.trim() || !i.checkValidity());
     const nif = $('#f-nif');
-    if (errado || (nif.value && !nif.checkValidity())) {
-      const i = errado || nif;
-      i.setAttribute('aria-invalid', 'true'); i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      geral.textContent = i === nif ? 'O NIF tem 9 algarismos.' : i.id === 'f-cp' ? 'Escreva o código postal assim: 0000-000.' : `Preencha: ${$(`label[for="${i.id}"]`).textContent.toLowerCase()}.`;
-      geral.hidden = false;
+    if (!errado && !(nif.value && !nif.checkValidity())) return true;
+    const i = errado || nif;
+    marcar(i);
+    dizerErro(i === nif ? 'O NIF tem 9 algarismos.' : i.id === 'f-cp' ? 'Escreva o código postal assim: 0000-000.' : `Preencha: ${$(`label[for="${i.id}"]`).textContent.toLowerCase()}.`);
+    return false;
+  };
+
+  if (!API) {
+    // a pré-visualização: o pagamento ainda não está ligado
+    pagar.addEventListener('click', () => {
+      limpar();
+      if (!conferir()) return;
+      const meio = $('input[name="pagamento"]:checked', form)?.parentElement.querySelector('strong')?.textContent || 'MB WAY';
+      $('[data-previa-meio]').textContent = meio;
+      $('[data-janela-previa]').showModal();
+    });
+    $('[data-fechar-janela]').addEventListener('click', () => $('[data-janela-previa]').close());
+    $('[data-previa-obrigado]').addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch {} });
+    return;
+  }
+
+  // com o Worker: «Encomendar e pagar» abre a página segura da Stripe
+  const rotulo = pagar.firstChild;
+  const textoBotao = rotulo.textContent;
+  const ocupar = (sim) => { pagar.disabled = sim; pagar.setAttribute('aria-busy', String(sim)); rotulo.textContent = sim ? 'A abrir o pagamento…' : textoBotao; if (sim) $('[data-f-total-botao]').textContent = ''; };
+  const pronto = () => { ocupar(false); desenharFinalizar(); };
+
+  pagar.addEventListener('click', async () => {
+    if (pagar.disabled) return;
+    limpar();
+    if (!conferir()) return;
+    const contas = contasDoFinalizar();
+    if (!contas.linhas.length || contas.total === null) return;
+    const pedido = pedidoDe(form, contas);
+    ocupar(true);
+    let estado = 0, j = {};
+    try {
+      const r = await fetch(`${API}/checkout`, mexeu({ body: JSON.stringify(pedido) }));
+      estado = r.status;
+      j = await r.json().catch(() => ({}));
+    } catch {
+      pronto();
+      dizerErro('Não consegui abrir o pagamento (sem ligação à internet?). Tente outra vez daqui a pouco.');
       return;
     }
-    const meio = $('input[name="pagamento"]:checked', form)?.parentElement.querySelector('strong')?.textContent || 'MB WAY';
-    $('[data-previa-meio]').textContent = meio;
-    $('[data-janela-previa]').showModal();
+    if (estado === 200 && typeof j.url === 'string' && /^https?:\/\//.test(j.url)) {
+      separador.gravar(PAGAMENTO, { e: j.encomenda, c: j.chave });
+      const dados = {};
+      for (const k of GUARDADOS) if (form.elements[k]) dados[k] = form.elements[k].value;
+      dados.pagamento = pedido.pagamento;
+      separador.gravar(DADOS, dados);
+      location.assign(j.url);
+      return;
+    }
+    // Recusado: o carrinho fica como está (nunca se apaga aqui). A frase vem do Worker, tal e qual.
+    if (estado === 409) {
+      // um preço mudou entretanto: o catálogo volta a ler-se e o resumo redesenha-se com o total de agora
+      const antigo = catalogo;
+      catalogo = null;
+      try { await carregarCatalogo(); } catch { catalogo = antigo; }
+      pronto();
+      dizerErro(j.erro || 'Os preços mudaram entretanto. Confirme o total e carregue outra vez em «Encomendar e pagar».');
+      return;
+    }
+    pronto();
+    if (estado === 400 && Number.isInteger(j.linha)) {
+      // uma peça do carrinho (mudou de preço, saiu do site, ou uma escolha deixou de estar à venda, ou o batismo já passou)
+      dizerErro(j.erro || 'Uma das peças do carrinho mudou entretanto.', { ligacao: true });
+      const li = $$('li', $('[data-resumo-finalizar]'))[j.linha];
+      if (li) { li.setAttribute('aria-invalid', 'true'); li.classList.add('resumo-caixa__linha-erro'); li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    } else if (estado === 400 && CAMPOS[j.campo] && $(CAMPOS[j.campo])) {
+      dizerErro(j.erro || 'Confirme este campo.');
+      marcar($(CAMPOS[j.campo]));
+    } else if (estado === 429) {
+      dizerErro(j.erro || 'Foram muitos pedidos seguidos. Espere um minuto e tente outra vez.');
+    } else {
+      dizerErro(j.erro || 'Não consegui abrir o pagamento. Tente outra vez daqui a pouco.');
+    }
   });
-  $('[data-fechar-janela]').addEventListener('click', () => $('[data-janela-previa]').close());
-  $('[data-previa-obrigado]').addEventListener('click', () => { try { localStorage.removeItem(CHAVE); } catch {} });
+
+  /* De volta da Stripe sem pagar: o «Voltar» da página dela traz o número e a chave (?cancelado=&c=); o «voltar» do
+     browser não traz nada, mas a encomenda ficou guardada neste separador. Nos dois casos a página da Stripe fecha-se e a
+     encomenda fica sem efeito (POST /encomenda/desistir, sem emails). Se afinal ficou feita (pagou nesse instante, ou o
+     Multibanco já deu a referência), a pessoa vai para o obrigado. */
+  const deVolta = () => {
+    const q = new URLSearchParams(location.search);
+    const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
+    const pendente = pelaMorada || separador.ler(PAGAMENTO);
+    if (q.has('cancelado') || q.has('c')) history.replaceState(null, '', location.pathname);   // a chave não fica na barra
+    separador.largar(PAGAMENTO);
+    if (!pendente && !q.has('cancelado')) return;
+    const aviso = $('[data-aviso-pagamento]');
+    const naoConcluido = () => { aviso.textContent = 'O pagamento não se concluiu. O seu carrinho continua aqui.'; aviso.hidden = false; };
+    if (pendente && pendente.e && pendente.c) {
+      fetch(`${API}/encomenda/desistir`, mexeu({ body: JSON.stringify({ e: pendente.e, c: pendente.c }), keepalive: true }))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => {
+          if (r && (r.feita === true || PAGAS.includes(r.estado))) {
+            location.replace(`${BASE}/obrigado/?e=${encodeURIComponent(pendente.e)}&c=${encodeURIComponent(pendente.c)}${typeof r.s === 'string' ? `&s=${encodeURIComponent(r.s)}` : ''}`);
+          } else naoConcluido();
+        })
+        .catch(naoConcluido);
+    } else naoConcluido();
+    const dados = separador.ler(DADOS);
+    separador.largar(DADOS);
+    if (!dados || typeof dados !== 'object') return;
+    for (const k of GUARDADOS) if (typeof dados[k] === 'string' && form.elements[k]) form.elements[k].value = dados[k];
+    const meio = typeof dados.pagamento === 'string' && $$('input[name="pagamento"]', form).find((x) => x.value === dados.pagamento);
+    if (meio) meio.checked = true;
+  };
+  deVolta();
+  // ao voltar atrás para esta página (bfcache), ela volta como estava: com o botão em «A abrir o pagamento…»
+  addEventListener('pageshow', (ev) => { if (!ev.persisted) return; pronto(); deVolta(); });
+}
+
+// ── o obrigado: como está a encomenda (o Worker só devolve o que a pessoa já sabe: sem email, telefone nem morada) ──
+function ligarObrigado() {
+  const O = $('[data-obrigado]');
+  if (!O || !API) return;
+  const corpo = $('[data-obrigado-corpo]', O), titulo = $('[data-obrigado-titulo]', O), passos = $('[data-obrigado-passos]', O);
+  const q = new URLSearchParams(location.search);
+  const id = q.get('e'), chave = q.get('c'), sessao = q.get('s');
+  const enc = encodeURIComponent;
+  const pedido = id && chave ? `e=${enc(id)}&c=${enc(chave)}${sessao ? `&s=${enc(sessao)}` : ''}` : sessao ? `s=${enc(sessao)}` : '';
+  // a encomenda está feita: o carrinho e o que o separador guardou para o «voltar» já não servem
+  const feita = () => { gravarCarrinho([]); separador.largar(PAGAMENTO); separador.largar(DADOS); };
+  const espreita = '<p class="obrigado__nota">Se não vir o email na caixa de entrada, espreite no Spam ou no Lixo.</p>';
+  const voltar = `<p><a class="botao botao--acao" href="${BASE}/finalizar/">Voltar à encomenda</a></p>`;
+  const FECHADAS = {
+    anulada: ['Esta encomenda foi anulada. Se tiver alguma dúvida, fale connosco.', ''],
+    expirou: ['O pagamento não se concluiu e a encomenda ficou sem efeito. Não se cobrou nada.', voltar],
+    falhou: ['O pagamento falhou e não se cobrou nada. Pode tentar outra vez.', voltar],
+    reembolsada: ['O pagamento desta encomenda foi devolvido.', ''],
+  };
+  const sem = (t, html) => { titulo.textContent = t; corpo.innerHTML = html; if (passos) passos.hidden = true; };
+  const simples = (n) => `<p>Recebemos a sua encomenda${n ? ` <strong class="obrigado__numero">${esc(n)}</strong>` : ''}. Enviámos-lhe um email com o resumo.</p>${espreita}`;
+
+  const desenhar = (e) => {
+    if (FECHADAS[e.estado]) { sem('A sua encomenda', `<p>A encomenda <strong class="obrigado__numero">${esc(e.encomenda)}</strong>: ${FECHADAS[e.estado][0]}</p>${FECHADAS[e.estado][1]}`); return; }
+    feita();
+    const paga = PAGAS.includes(e.estado);
+    const mb = e.estado === 'pendente' && e.multibanco;
+    titulo.textContent = mb ? 'Falta pagar' : 'Obrigada pela sua encomenda!';
+    if (passos) passos.hidden = !paga;
+    const numero = `<strong class="obrigado__numero">${esc(e.encomenda)}</strong>`;
+    const nome = e.cliente && e.cliente.nome ? `${esc(e.cliente.nome)}, recebemos` : 'Recebemos';
+    const proximo = paga ? 'O pagamento entrou e enviámos-lhe um email com o resumo.'
+      : mb ? 'Falta pagar: use a referência Multibanco abaixo, num multibanco ou na app do seu banco. Quando o pagamento entrar, recebe a confirmação por email.'
+        : 'Assim que o pagamento entrar, recebe a confirmação por email.';
+    const validade = mb && mb.validade ? new Date(mb.validade * 1000).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon', day: 'numeric', month: 'long' }) : '';
+    // a referência como nos multibancos e no email: 123 456 789
+    const referencia = mb ? String(mb.referencia).replace(/\s/g, '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3') : '';
+    const caixaMB = mb ? `<dl class="obrigado__multibanco"><div><dt>Entidade</dt><dd>${esc(mb.entidade)}</dd></div><div><dt>Referência</dt><dd>${esc(referencia)}</dd></div><div><dt>Valor</dt><dd>${euro(e.total_cents)}</dd></div>${validade ? `<div><dt>Pagar até</dt><dd>${esc(validade)}</dd></div>` : ''}</dl>` : '';
+    const linhas = (e.linhas || []).map((l) => `<li><span><strong>${esc(l.nome)}</strong>${(l.resumo || []).filter((x) => !x.startsWith('Nota')).map((x) => `<small>${esc(x)}</small>`).join('')}<small>${l.qtd} ${l.qtd === 1 ? 'unidade' : 'unidades'}</small></span><b>${euro(l.total_cents)}</b></li>`).join('');
+    corpo.innerHTML = `<p>${nome} a sua encomenda ${numero}.</p><p>${proximo}</p>${caixaMB}${espreita}`
+      + `<div class="obrigado__resumo"><ul class="obrigado__linhas" role="list">${linhas}</ul>`
+      + `<dl class="obrigado__totais"><div><dt>Subtotal</dt><dd>${euro(e.subtotal_cents)}</dd></div><div><dt>Portes</dt><dd>${e.portes_cents ? euro(e.portes_cents) : 'Grátis'}</dd></div><div class="obrigado__total"><dt>Total</dt><dd>${euro(e.total_cents)}</dd></div></dl></div>`;
+  };
+  let ultimo = '';
+  const ver = (tentativa) => {
+    fetch(`${API}/encomenda?${pedido}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((e) => {
+      const marca = e.estado + (e.multibanco ? ':mb' : '');
+      if (marca !== ultimo) { ultimo = marca; desenhar(e); }
+      // o webhook da Stripe chega em segundos: enquanto não chega, pergunta-se outra vez, umas poucas vezes
+      if (e.estado === 'pendente' && !e.multibanco && tentativa < 8) setTimeout(() => ver(tentativa + 1), 2500 + tentativa * 1000);
+    }).catch((st) => {
+      if (ultimo) return;   // já se mostrou a encomenda: fica como está
+      // não existe (um endereço inventado, ou de outra encomenda): não diz que recebeu nada, e o carrinho fica
+      if (st === 404) { sem('A sua encomenda', '<p>Não encontrámos esta encomenda. Se acabou de encomendar, tem o resumo no seu email.</p>'); return; }
+      // sem rede: vinda da Stripe, só se chega aqui depois de pagar
+      if (sessao) feita();
+      sem('Obrigada pela sua encomenda!', simples(id));
+    });
+  };
+  // aberta à mão (sem encomenda no endereço), não diz que recebeu nada
+  if (!pedido) sem('A sua encomenda', '<p>Aqui aparece a sua encomenda logo depois de a fazer. Se já encomendou, tem o resumo no seu email.</p>');
+  else ver(0);
+  titulo.focus({ preventScroll: true });
 }
 
 // ── os separadores da loja: mudam no sítio, sem voltar ao topo ──
@@ -584,6 +800,8 @@ ligarLoja();
 ligarGaleria();
 ligarFicha();
 ligarConjunto();
+limitarDatas();
 ligarFinalizar();
+ligarObrigado();
 if ($('[data-carrinho-pagina]') || $('[data-finalizar]')) desenharCarrinhos();
 addEventListener('storage', (ev) => { if (ev.key === CHAVE) { atualizarConta(); if ($('[data-gaveta]')?.open || $('[data-carrinho-pagina]')) desenharCarrinhos(); } });

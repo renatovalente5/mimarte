@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe, fotosDoFolho } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe, fotosDoFolho, API } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -493,7 +493,7 @@ export function finalizar(d) {
     caminho: '/finalizar/', id: 'finalizar', titulo: 'Finalizar a encomenda', classe: 'pg-finalizar', indexar: false,
     conversa: 'Olá! Tenho uma dúvida sobre a minha encomenda.',
     corpo: `${cabecaPagina('Finalizar a encomenda', '')}
-<section class="seccao seccao--primeira"><div class="contentor finalizar" data-finalizar>
+<section class="seccao seccao--primeira">${API ? '<div class="contentor"><p class="aviso-pagamento" data-aviso-pagamento role="status" hidden></p></div>' : ''}<div class="contentor finalizar" data-finalizar>
   <form class="finalizar__form" data-form-finalizar novalidate>
     <fieldset class="bloco">
       <legend>Os seus dados</legend>
@@ -539,33 +539,43 @@ export function finalizar(d) {
     </div>
   </aside>
 </div></section>
-<dialog class="janela" data-janela-previa aria-labelledby="previa-titulo">
+${API ? '' : `<dialog class="janela" data-janela-previa aria-labelledby="previa-titulo">
   <h2 id="previa-titulo">Esta é uma pré-visualização</h2>
   <p>Na loja a sério, aqui abria o pagamento por <strong data-previa-meio>MB WAY</strong> e a encomenda ficava feita. Por agora nada é pago nem enviado.</p>
   <div class="janela__botoes">
     <a class="botao botao--acao" href="${url('/obrigado/')}" data-previa-obrigado>Ver a página de encomenda feita</a>
     <button class="botao botao--linha" type="button" data-fechar-janela>Voltar</button>
   </div>
-</dialog>`,
+</dialog>`}`,
   };
 }
 
 export function obrigado(d) {
-  return {
-    caminho: '/obrigado/', id: 'obrigado', titulo: 'Obrigada pela encomenda', classe: 'pg-obrigado', indexar: false,
-    corpo: `<section class="pagina-topo pagina-topo--centro"><div class="contentor texto-medio">
-  <span class="obrigado__icone">${icone('coracao')}</span>
-  <h1>Obrigada pela sua encomenda!</h1>
-  <p class="pagina-topo__frase">Enviámos a confirmação para o seu email. A partir daqui, é connosco:</p>
-  <ol class="passos passos--curtos" role="list">
+  const passos = `<ol class="passos passos--curtos" role="list"${API ? ' data-obrigado-passos hidden' : ''}>
     <li class="passos__item"><span class="passos__n">1</span><div><h2>Confeção</h2><p>Começamos a sua peça pela ordem de chegada.</p></div></li>
     <li class="passos__item"><span class="passos__n">2</span><div><h2>Fotografias</h2><p>Quando estiver pronta, mandamos-lhe fotografias para aprovar.</p></div></li>
     <li class="passos__item"><span class="passos__n">3</span><div><h2>Envio</h2><p>Depois da sua aprovação, segue pelos ${esc(d.loja.entrega.transportadora)}.</p></div></li>
-  </ol>
+  </ol>`;
+  // Com o Worker (--api), o site.js pergunta como está a encomenda (?e=&c=&s=) e escreve aqui o resumo, a referência
+  // Multibanco que falta pagar, ou que o pagamento não se concluiu. Sem ele, é a pré-visualização de sempre.
+  const corpo = API
+    ? `<section class="pagina-topo pagina-topo--centro"><div class="contentor texto-medio" data-obrigado>
+  <span class="obrigado__icone">${icone('coracao')}</span>
+  <h1 tabindex="-1" data-obrigado-titulo>Obrigada pela sua encomenda!</h1>
+  <div class="obrigado__corpo" data-obrigado-corpo aria-live="polite"><p class="pagina-topo__frase">Um momento: estamos a ver a sua encomenda…</p></div>
+  ${passos}
+  <noscript><p>A confirmação da encomenda chega-lhe por email.</p></noscript>
+  <a class="botao botao--linha" href="${url('/loja/')}">Voltar à loja</a>
+</div></section>`
+    : `<section class="pagina-topo pagina-topo--centro"><div class="contentor texto-medio">
+  <span class="obrigado__icone">${icone('coracao')}</span>
+  <h1>Obrigada pela sua encomenda!</h1>
+  <p class="pagina-topo__frase">Enviámos a confirmação para o seu email. A partir daqui, é connosco:</p>
+  ${passos}
   <p class="nota-previa">Pré-visualização: esta é a página que aparece depois de pagar.</p>
   <a class="botao botao--linha" href="${url('/loja/')}">Voltar à loja</a>
-</div></section>`,
-  };
+</div></section>`;
+  return { caminho: '/obrigado/', id: 'obrigado', titulo: 'Obrigada pela encomenda', classe: 'pg-obrigado', indexar: false, corpo };
 }
 
 export function naoEncontrada(d) {

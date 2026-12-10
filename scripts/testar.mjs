@@ -16,6 +16,7 @@ import { portesPT, fotosDoFolho, whatsappUrl } from '../src/util.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
+import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
@@ -290,6 +291,38 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
     conferir(false, `catálogo publicado: o build de ensaio falhou (${String(e.stderr || e.message).trim().split('\n')[0]})`);
   } finally {
     rmSync(RAIZ + SAIDA_ENSAIO, { recursive: true, force: true });
+  }
+}
+
+// 13. O build sem `--api` é o de hoje (a janela de pré-visualização em «Finalizar», a «nota-previa» em «obrigado», sem
+//     `data-api`); com `--api=` o <html> leva `data-api`, a janela e a nota saem, e a página «obrigado» traz o bloco da
+//     encomenda. O botão leva sempre o texto de legal-comum (BOTAO_ENCOMENDA). O `min` das datas do batismo não vem
+//     fixo no HTML (envelhecia): o site.js põe-no ao abrir a página, com o dia de hoje em Lisboa.
+{
+  const API_ENSAIO = 'http://127.0.0.1:8992';
+  const construir = (saida, extra = []) => execFileSync(process.execPath, ['src/build.mjs', `--saida=${saida}`, ...extra], { cwd: RAIZ, stdio: 'pipe' });
+  const pagina = (saida, caminho) => readFileSync(RAIZ + saida + caminho, 'utf8');
+  const SEM = '.cache/ensaio-sem-api', COM = '.cache/ensaio-com-api';
+  try {
+    construir(SEM);
+    construir(COM, [`--api=${API_ENSAIO}`]);
+    const [fSem, oSem, fCom, oCom] = [pagina(SEM, '/finalizar/index.html'), pagina(SEM, '/obrigado/index.html'), pagina(COM, '/finalizar/index.html'), pagina(COM, '/obrigado/index.html')];
+    const comApi = new RegExp(`<html[^>]* data-api="${API_ENSAIO}"`);
+    conferir(!/data-api/.test(fSem + oSem), 'sem --api: nenhuma página leva data-api');
+    conferir(fSem.includes('data-janela-previa') && fSem.includes('data-previa-obrigado'), 'sem --api: o «Finalizar» tem a janela de pré-visualização');
+    conferir(oSem.includes('nota-previa') && !oSem.includes('data-obrigado'), 'sem --api: o «obrigado» tem a nota de pré-visualização e nada mais');
+    conferir(comApi.test(fCom) && comApi.test(oCom), 'com --api: o <html> leva data-api');
+    conferir(!fCom.includes('data-janela-previa') && !fCom.includes('Esta é uma pré-visualização'), 'com --api: o «Finalizar» já não tem a janela');
+    conferir(!oCom.includes('nota-previa') && oCom.includes('data-obrigado') && oCom.includes('data-obrigado-corpo'), 'com --api: o «obrigado» tem o bloco da encomenda e já não a nota');
+    conferir(fCom.includes(`>${BOTAO_ENCOMENDA}<`) && fSem.includes(`>${BOTAO_ENCOMENDA}<`), 'o botão do «Finalizar» diz o texto de legal-comum (BOTAO_ENCOMENDA)');
+    const site = readFileSync(RAIZ + 'assets/js/site.js', 'utf8');
+    conferir(/Europe\/Lisbon/.test(site) && /\.min\s*=/.test(site), 'site.js: o `min` das datas do batismo põe-se em tempo de execução (Europe/Lisbon)');
+    conferir(/type="date"/.test(pagina(COM, '/batismo/index.html')) && !/type="date"[^>]*\smin=/.test(pagina(COM, '/batismo/index.html')), 'o campo da data do batismo existe e o `min` não vem fixo no HTML');
+  } catch (e) {
+    conferir(false, `--api: o build de ensaio falhou (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+  } finally {
+    rmSync(RAIZ + SEM, { recursive: true, force: true });
+    rmSync(RAIZ + COM, { recursive: true, force: true });
   }
 }
 

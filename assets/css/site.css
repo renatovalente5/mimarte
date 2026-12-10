@@ -572,6 +572,29 @@ html:has(dialog[open]) { overflow: hidden; }
 .cartao-contacto__icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: var(--rosa); color: var(--tinta); }
 .obrigado__icone { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--rosa); color: var(--acento); margin-bottom: 18px; }
 .obrigado__icone .icone { width: 30px; height: 30px; }
+/* o bloco da encomenda (com o Worker): o texto, a referência Multibanco e o resumo */
+.obrigado__corpo { display: grid; gap: 14px; line-height: 1.55; text-align: left; max-width: 520px; margin: 0 auto; }
+.obrigado__nota { font-size: .9rem; color: var(--tinta-2); }
+.obrigado__numero { white-space: nowrap; }
+.obrigado__multibanco { display: grid; gap: 10px; margin: 4px 0; padding: 20px 22px; border-radius: 4px; background: var(--rosa-2); box-shadow: inset 0 0 0 1px var(--linha); }
+.obrigado__multibanco > div, .obrigado__totais > div { display: flex; justify-content: space-between; gap: 16px; }
+.obrigado__multibanco dt, .obrigado__totais dt { color: var(--tinta-2); }
+.obrigado__multibanco dd { margin: 0; font-weight: 700; font-size: 1.1rem; font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.obrigado__resumo { display: grid; gap: 14px; margin-top: 6px; padding: 20px 22px; border-radius: 4px; background: var(--superficie); border: 1px solid var(--linha); }
+.obrigado__linhas { display: grid; gap: 12px; }
+.obrigado__linhas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; font-size: .98rem; }
+.obrigado__linhas small { display: block; color: var(--tinta-2); font-size: .85rem; }
+.obrigado__linhas b { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.obrigado__totais { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--linha); }
+.obrigado__totais dd { margin: 0; font-variant-numeric: tabular-nums; }
+.obrigado__total { padding-top: 8px; font-size: 1.1rem; }
+.obrigado__total dt { color: var(--tinta); }
+.obrigado__total dd { font-weight: 700; }
+.pg-obrigado .passos--curtos { margin-top: 26px; }
+/* o aviso de «O pagamento não se concluiu» e a peça do resumo que o Worker recusou */
+.aviso-pagamento { margin-bottom: 22px; padding: 14px 16px; border-radius: 4px; background: var(--rosa-2); box-shadow: inset 0 0 0 1px var(--linha); }
+.resumo-caixa__linha-erro { margin: -6px -8px; padding: 6px 8px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #A2262E; }
+.configurar__erro a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── rodapé: tudo ao centro, sobre o linho mais escuro ── */
 /* em baixo, o lugar do botão do chat (16 + 56 + 20 px): no fim da página, a linha legal fica por cima dele */
@@ -590,3 +613,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .rodape__livro strong { font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* «obrigado» com o Worker: o título recebe o foco ao abrir (para o leitor de ecrã) sem a moldura, e o texto respira */
+[data-obrigado-titulo] { outline: none; margin-bottom: 18px; }
+.pg-obrigado .obrigado__corpo + .passos, .pg-obrigado .obrigado__corpo ~ .botao { margin-top: 26px; }

@@ -1,4 +1,5 @@
-// Gera o site em _site/:  node src/build.mjs [--base=] [--site=https://mimartebaby.pt] [--saida=_site] [--producao]
+// Gera o site em _site/:  node src/build.mjs [--base=] [--site=https://mimartebaby.pt] [--saida=_site] [--producao] [--api=https://…]
+// (--api: o Worker das encomendas; sem ele, «Finalizar» fica na pré-visualização: nada se paga)
 // Antes: python3 scripts/imagens.py (as fotografias e as amostras em versões web, com cache).
 // O conteúdo está em content/ (o painel edita-o) e as regras em src/lib/regras.mjs: um problema que «bloqueia»
 // pára o build; um que «neutraliza» esconde só aquele produto; um que «avisa» só se escreve. No GitHub Actions, cada
