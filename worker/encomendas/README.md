@@ -20,6 +20,12 @@ Stripe de teste, provado de ponta a ponta; e o `mimarte-encomendas` a sério, ai
 
 Sem dependências npm.
 
+## Segredos do painel
+
+O Worker a sério e o de ensaio têm cada um o seu `PAINEL_SEGREDO`, postos pelo stdin. Os ficheiros em `_cliente/segredos/`
+(só os nomes aqui): `PAINEL_SEGREDO` (o a sério, que o painel publicado usa) e `PAINEL_SEGREDO_ENSAIO` (só o Worker de
+ensaio, o `scripts/painel-ensaio.mjs` do painel e as ferramentas de ensaio da Stripe).
+
 ## Testar
 
 ```sh

@@ -66,7 +66,7 @@ STRIPE_API_VERSION = "2026-08-26.dahlia"
 #   tr -d '\n' < ../../_cliente/segredos/<FICHEIRO> | wrangler secret put <NOME> --config ./wrangler.toml --env="" (ou --env ensaio)
 #   STRIPE_SECRET_KEY      a chave restrita da conta da loja (rk_live_…; no ensaio, STRIPE_SECRET_KEY_ENSAIO)
 #   STRIPE_WEBHOOK_SECRET  o whsec_… do endpoint /stripe/webhook (no ensaio, STRIPE_WEBHOOK_SECRET_ENSAIO)
-#   PAINEL_SEGREDO         o mesmo do painel (o mesmo nos dois Workers)
+#   PAINEL_SEGREDO         o do painel (ficheiro PAINEL_SEGREDO). O ensaio tem o seu, diferente (PAINEL_SEGREDO_ENSAIO)
 #   STORE_EMAIL            a caixa da loja: recebe «Encomenda paga» e os avisos raros, e é o «Responder para» dos emails
 #                          ao cliente. É um segredo para o endereço não ficar neste repositório público. Sem ele, o
 #                          Worker a sério usa o loja.empresa.email do catálogo publicado.

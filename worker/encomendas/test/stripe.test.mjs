@@ -226,8 +226,12 @@ test('duas entregas AO MESMO TEMPO (o ensaio de 10 dez: o requires_action e a se
   soltar();
   const [a, b] = await Promise.all([primeira, segunda]);
   assert.equal(a.status, 200, a.texto);
-  assert.equal(b.status, 200, b.texto);
+  // a que encontra a reserva viva de outra responde com erro (a Stripe reentrega); a encomenda já ficou «pendente» com a referência
+  assert.equal(b.status, 503, 'reserva viva de outra entrega: não 2xx, para a Stripe reentregar');
   assert.deepEqual(assuntos(emails()), [`${CLIENTE} | Falta pagar: referência Multibanco da encomenda ${encomenda}`], 'um email só');
+  // a reentrega, já com o aviso feito: salta-o e acaba (200), sem repetir o email
+  assert.equal((await webhook(worker, env, eventoDaSessao('completed', encomenda, sessao, { pi: 'pi_mb', metodo: 'multibanco', id: 'evt_cs' }))).status, 200);
+  assert.equal(emails().length, 1, 'a reentrega não repete o email');
   const enc = await ler();
   assert.equal(enc.avisos.porPagar.cliente, 'enviado');
   assert.equal(enc.avisando, undefined, 'a reserva sai quando o resultado se grava');
@@ -239,6 +243,21 @@ test('duas entregas AO MESMO TEMPO (o ensaio de 10 dez: o requires_action e a se
   assert.equal((await webhook(worker, env, eventoMultibanco(x.encomenda, { pi: 'pi_mb2', id: 'evt_velha' }))).status, 200);
   assert.equal(emails().filter((m) => m.subject.includes(x.encomenda)).length, 1, 'a reserva velha não trava o email');
   assert.equal((await lerDoObjecto(env, x.encomenda)).avisando, undefined);
+});
+
+test('se o envio rebenta (uma exceção, não um email recusado), a reserva sai e a reentrega manda o email', async () => {
+  const { env, encomenda, sessao, ler, emails } = await pendente(pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(sessao, { paga: false, pi: 'pi_mb' });
+  let rebentar = true;
+  const loja = env.STORE_EMAIL;
+  Object.defineProperty(env, 'STORE_EMAIL', { configurable: true, get() { if (rebentar) throw new Error('rebentou'); return loja; } });
+  const a = await webhook(worker, env, eventoMultibanco(encomenda, { pi: 'pi_mb', id: 'evt_rebenta' }));
+  assert.ok(a.status >= 500, `a Stripe tem de reentregar (${a.status})`);
+  assert.equal((await ler()).avisando, undefined, 'a reserva não fica presa 2 minutos');
+  rebentar = false;
+  const b = await webhook(worker, env, eventoMultibanco(encomenda, { pi: 'pi_mb', id: 'evt_rebenta' }));
+  assert.equal(b.status, 200, b.texto);
+  assert.equal(emails().filter((m) => m.subject.includes(encomenda)).length, 1, 'a reentrega mandou o email');
 });
 
 test('devolverAviso: o contador dos «Falta pagar» devolve um (e nunca fica abaixo de zero)', async () => {

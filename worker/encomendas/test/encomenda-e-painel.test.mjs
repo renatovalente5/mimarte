@@ -325,7 +325,7 @@ test('as mudanças que avisam o cliente: paga (só o cliente), enviada (com a no
   r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel', nota: 'A pedido da cliente.' });
   const anulada = env.EMAIL.enviados.at(-1);
   assert.equal(anulada.subject, `A sua encomenda ${x.encomenda} foi anulada`);
-  assert.match(anulada.text, /Como já estava paga, devolvemos-lhe o valor e enviamos-lhe um email quando estiver feito\./);
+  assert.doesNotMatch(anulada.text, /devolvemos-lhe o valor/, 'paga à mão (sem a Stripe): não se promete reembolso');
   assert.match(anulada.text, /A pedido da cliente\./);
   assert.equal(env.EMAIL.enviados.length, 3);
 

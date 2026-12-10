@@ -274,8 +274,9 @@ const AVISOS = {
     cliente: emailCliente(env, enc, {
       assunto: `A sua encomenda ${enc.encomenda} foi anulada`,
       titulo: 'Encomenda anulada',
-      // uma que já estava paga: a pessoa fica a saber do dinheiro, mesmo sem nota
-      frase: `A sua encomenda foi anulada.${foiPaga(enc) ? ' Como já estava paga, devolvemos-lhe o valor e enviamos-lhe um email quando estiver feito.' : ''}`,
+      // uma que já estava paga pela Stripe: a pessoa fica a saber do dinheiro, mesmo sem nota. Uma marcada «paga» à mão
+      // (sem pagamento da Stripe) não tem reembolso nem email de reembolso: não se promete
+      frase: `A sua encomenda foi anulada.${foiPaga(enc) && (enc.stripe || {}).pago_em ? ' Como já estava paga, devolvemos-lhe o valor e enviamos-lhe um email quando estiver feito.' : ''}`,
       nota,
     }),
     loja: null,

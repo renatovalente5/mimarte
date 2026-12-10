@@ -1,8 +1,8 @@
 /* Os utilitários HTTP comuns às rotas (os da Franja Kids): a resposta JSON (sempre sem cache) e a
    leitura de um corpo JSON com teto de tamanho (nos bytes lidos, não só no Content-Length). */
 
-/* 64 KiB: cada linha do cesto pode levar um texto (até 60 caracteres no loja.json) e observações
-   (até 300; uma letra acentuada são 2 bytes), e um cesto de 50 linhas assim passa dos 30 KiB.
+/* 64 KiB: cada linha do carrinho pode levar um texto (até 60 caracteres no loja.json) e observações
+   (até 300; uma letra acentuada são 2 bytes), e um carrinho de 50 linhas assim passa dos 30 KiB.
    Acima de 64 KiB já não é uma encomenda. */
 export const MAX_CORPO_BYTES = 64 * 1024;
 

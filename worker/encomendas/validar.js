@@ -8,7 +8,7 @@
  * Tudo em CÊNTIMOS INTEIROS.
  *
  * As frases das recusas vão tal e qual para o site, em português de Portugal, com o `campo` que o formulário conhece
- * (zona, pagamento, nome, email, telefone, nif, morada, codigoPostal, localidade) ou, numa linha do cesto, o campo da
+ * (zona, pagamento, nome, email, telefone, nif, morada, codigoPostal, localidade) ou, numa linha do carrinho, o campo da
  * escolha (tecido, texto, data…) e a posição da linha (`linha`, a contar do 0). */
 
 import { linhaDoCarrinho, portesDe, opcoesDe, pedeTexto, compravel } from '../../src/lib/regras.mjs';
@@ -91,7 +91,7 @@ export const telefoneValido = (t) => {
 /* ---------------------------------------------------------------- as recusas */
 
 /* Um pedido recusado: a frase vai tal e qual para o site; `campo` diz o campo do formulário (ou da escolha) a
-   marcar, e `linha` a linha do cesto. */
+   marcar, e `linha` a linha do carrinho. */
 export class ErroDoPedido extends Error {
   constructor(mensagem, campo = null, linha = null) {
     super(mensagem);
@@ -106,7 +106,7 @@ export class ErroDoPedido extends Error {
   }
 }
 
-/* ---------------------------------------------------------------- as linhas do cesto */
+/* ---------------------------------------------------------------- as linhas do carrinho */
 
 const ESCOLHAS_DA_LINHA = ['tecido', 'detalhes', 'linha', 'laco', 'renda'];
 const RE_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -133,7 +133,7 @@ function escolhaDe(p, l) {
   return e;
 }
 
-/* Uma linha do cesto, conferida e recalculada com as regras do site. Lança ErroDoPedido com a posição da linha. */
+/* Uma linha do carrinho, conferida e recalculada com as regras do site. Lança ErroDoPedido com a posição da linha. */
 function validarLinha(catalogo, l, i, hoje) {
   const recusa = (mensagem, campo = null) => new ErroDoPedido(mensagem, campo, i);
   if (!eObjecto(l)) throw recusa('Pedido inválido.');
@@ -191,8 +191,8 @@ const SOB_CONSULTA = 'Para este país os portes são sob consulta: envie-nos uma
    já passou. → { linhas, zona, portes_cents, subtotal_cents, total_cents, unidades, pagamento, metodo, cliente }. */
 export function validarPedido(corpo, catalogo, { hoje = hojeLisboa() } = {}) {
   if (!eObjecto(corpo)) throw new ErroDoPedido('Pedido inválido.');
-  if (!Array.isArray(corpo.linhas) || !corpo.linhas.length) throw new ErroDoPedido('O cesto está vazio.', 'linhas');
-  if (corpo.linhas.length > MAX_LINHAS) throw new ErroDoPedido(`O cesto tem mais de ${MAX_LINHAS} peças: divida a encomenda em duas.`, 'linhas');
+  if (!Array.isArray(corpo.linhas) || !corpo.linhas.length) throw new ErroDoPedido('O carrinho está vazio.', 'linhas');
+  if (corpo.linhas.length > MAX_LINHAS) throw new ErroDoPedido(`O carrinho tem mais de ${MAX_LINHAS} peças: divida a encomenda em duas.`, 'linhas');
   const linhas = corpo.linhas.map((l, i) => validarLinha(catalogo, l, i, hoje));
 
   const zonas = Array.isArray(catalogo.entrega?.zonas) ? catalogo.entrega.zonas : [];

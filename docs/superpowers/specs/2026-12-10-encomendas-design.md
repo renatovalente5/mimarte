@@ -9,7 +9,7 @@ mostra as peças, as escolhas e o carrinho, mas o «Finalizar» só abre uma pr�
 chega a elas. Querem que o cliente pague no site e que elas recebam cada encomenda paga, com tudo o que é
 preciso para a fazer: o tecido, o folho, o laço, a renda, o nome, a data do batismo e a nota.
 
-A conta Stripe é da Diana (conta a sério `acct_1Ul3y9…`, ativa a 10 dez 2026, com pagamentos e MB WAY; o Renato é
+A conta Stripe é da Diana (a conta a sério, ativa a 10 dez 2026, com pagamentos e MB WAY; o Renato é
 «Developer»). Para os ensaios há a «Área restrita de Mimarte».
 
 ## Objetivos
@@ -161,7 +161,7 @@ O painel trata a Diana por «tu».
 
 - Pagamento do total na encomenda; só Portugal paga no site.
 - Sem «pronta» nem «entregue»: o último estado normal é «enviada».
-- O email da loja é o do backoffice até elas dizerem outro.
+- O destinatário dos emails à loja é um segredo do Worker (`STORE_EMAIL`), mudável quando elas disserem outro.
 - O remetente é `encomendas@mimartebaby.pt` (o domínio já está na Cloudflare).
 
 ## O que fica para quem constrói

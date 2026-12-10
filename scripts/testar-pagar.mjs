@@ -224,6 +224,16 @@ try {
     await ctx.close();
   }
 
+  // ── 5b. «obrigado» aberto de um email («Ver a encomenda», sem «s»): mostra a encomenda e NÃO esvazia o carrinho novo ──
+  {
+    const { ctx, page } = await novaPagina();
+    worker.encomenda = () => [200, vista()];
+    await page.goto(`${SITE}/obrigado/?e=${IDS.id}&c=${IDS.chave}`);
+    await ate(async () => (await page.textContent('[data-obrigado-corpo]')).includes(produto.nome), 'o «obrigado» vindo do email mostra a peça');
+    conferir((await carrinhoGuardado(page)).length === 1, 'o link do email não esvazia o carrinho');
+    await ctx.close();
+  }
+
   // ── 6. «obrigado» com Multibanco por pagar: a entidade, a referência e o valor (Review Focus 2) ──
   {
     const { ctx, page } = await novaPagina();

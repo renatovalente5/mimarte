@@ -14,9 +14,10 @@
  * os reembolsos do painel. Sem códigos de desconto, sem descontos, sem entrega em mão nem recolha: aqui só se vende com
  * pagamento, e tudo segue pelos CTT. Sem dependências npm: fetch puro.
  *
- * VARS (wrangler.toml, §7 do contrato): SITE_URL, ALLOWED_ORIGINS, CATALOGO_URL, LOGO_URL, STORE_EMAIL, FROM_EMAIL,
- * STRIPE_API_VERSION, ENSAIO. SEGREDOS (wrangler secret put, pelo stdin; nunca no repositório): STRIPE_SECRET_KEY,
- * STRIPE_WEBHOOK_SECRET, PAINEL_SEGREDO. LIGAÇÕES: ORDERS (KV), ENCOMENDA e CONTADOR (objetos duráveis), TRAVAO_CHECKOUT
+ * VARS (wrangler.toml, §7 do contrato): SITE_URL, ALLOWED_ORIGINS, CATALOGO_URL (opcional), LOGO_URL,
+ * FROM_EMAIL, STRIPE_API_VERSION, ENSAIO. SEGREDOS (wrangler secret put, pelo stdin; nunca no repositório): STRIPE_SECRET_KEY,
+ * STRIPE_WEBHOOK_SECRET, PAINEL_SEGREDO, STORE_EMAIL (o endereço da loja nunca vai para o repositório público) e, no ensaio,
+ * também CATALOGO_URL. LIGAÇÕES: ORDERS (KV), ENCOMENDA e CONTADOR (objetos duráveis), TRAVAO_CHECKOUT
  * (rate limit) e EMAIL.
  */
 
@@ -45,11 +46,11 @@ const NAO_SAIU = Object.freeze(['sem referência', 'sem chave', 'sem remetente']
 export const FRASES = Object.freeze({
   demasiados: 'Foram muitos pedidos seguidos. Espere um minuto e tente outra vez.',
   semStripe: 'O pagamento no site ainda não está ligado.',
-  semCatalogo: 'Não consegui confirmar os preços agora. Tente daqui a um minuto.',
+  semCatalogo: 'Não conseguimos confirmar os preços agora. Tente daqui a um minuto.',
   precosMudaram: `Os preços mudaram entretanto. Confirme o total e carregue outra vez em «${BOTAO_ENCOMENDA}».`,
-  semPagamento: 'Não consegui abrir o pagamento. Tente outra vez daqui a pouco.',
-  semRegisto: 'Não consegui registar a encomenda agora. Tente daqui a pouco.',
-  imprevisto: 'Não consegui tratar o pedido agora. Tente outra vez daqui a pouco.',
+  semPagamento: 'Não conseguimos abrir o pagamento. Tente outra vez daqui a pouco.',
+  semRegisto: 'Não conseguimos registar a encomenda agora. Tente daqui a pouco.',
+  imprevisto: 'Não conseguimos tratar o pedido agora. Tente outra vez daqui a pouco.',
 });
 
 /* ---------------------------------------------------------------- CORS
@@ -317,43 +318,58 @@ async function webhook(request, env) {
   };
   let enviou = false;
   let porMandar = false;
+  let emCurso = false;
   for (const aviso of r.avisos) {
     const reservaEm = agoraISO();
     const reserva = await alterarEncomenda(env, id, (x) => {
       const feito = x.avisos && x.avisos[aviso];
       if (feito && !falhou(feito)) return { parar: true, saltar: true };
       const outra = x.avisando && x.avisando[aviso];
-      if (outra && Date.now() - Date.parse(outra) < RESERVA_MS) return { parar: true, saltar: true };
+      if (outra && Date.now() - Date.parse(outra) < RESERVA_MS) return { parar: true, saltar: true, emCurso: true };
       x.avisando = { ...(x.avisando || {}), [aviso]: reservaEm };
       return {};
     }, { em: reservaEm });
+    if (reserva.emCurso) emCurso = true;
     if (!reserva.enc || reserva.saltar) continue;
-    const actual = reserva.enc;
-    const anterior = actual.avisos && actual.avisos[aviso];
-    const extras = { origem: 'stripe' };
-    if (anterior) extras.so = { cliente: anterior.cliente === 'falhou', loja: anterior.loja === 'falhou' };
-    const paraCliente = !extras.so || extras.so.cliente;
-    const email = actual.cliente && actual.cliente.email;
-    let contou = false;
-    if (TRAVADOS.includes(aviso) && paraCliente) {
-      if (await podeAvisarCliente(env, email)) contou = true;
-      else extras.semCliente = 'travado: emails de mais para este endereço hoje';
+    // a reserva é nossa: se algo rebentar daqui até ao resultado gravado, larga-se, para a reentrega não ficar 2 minutos à espera
+    let largada = false;
+    try {
+      const actual = reserva.enc;
+      const anterior = actual.avisos && actual.avisos[aviso];
+      const extras = { origem: 'stripe' };
+      if (anterior) extras.so = { cliente: anterior.cliente === 'falhou', loja: anterior.loja === 'falhou' };
+      const paraCliente = !extras.so || extras.so.cliente;
+      const email = actual.cliente && actual.cliente.email;
+      let contou = false;
+      if (TRAVADOS.includes(aviso) && paraCliente) {
+        if (await podeAvisarCliente(env, email)) contou = true;
+        else extras.semCliente = 'travado: emails de mais para este endereço hoje';
+      }
+      const resultado = await avisar(env, aviso, actual, extras);
+      if (contou && (NAO_SAIU.includes(resultado.cliente) || resultado.cliente === 'falhou')) await devolverAviso(env, email);
+      if (TRAVADOS.includes(aviso) && NAO_SAIU.includes(resultado.cliente)) {
+        porMandar = true;
+        await alterarEncomenda(env, id, (x) => { largarReserva(x, aviso); return {}; });
+        largada = true;
+        continue;
+      }
+      const juntos = juntarAvisos(anterior, resultado);
+      await alterarEncomenda(env, id, (x) => { x.avisos = { ...(x.avisos || {}), [aviso]: juntos }; largarReserva(x, aviso); return {}; });
+      largada = true;
+      if (falhou(juntos)) {
+        console.error('EMAIL NÃO ENVIADO', aviso, id, JSON.stringify(juntos), '— 500 para a Stripe reentregar');
+        return new Response('emails por enviar', { status: 500 });
+      }
+      enviou = true;
+    } finally {
+      if (!largada) await alterarEncomenda(env, id, (x) => { largarReserva(x, aviso); return {}; }).catch(() => {});
     }
-    const resultado = await avisar(env, aviso, actual, extras);
-    if (contou && (NAO_SAIU.includes(resultado.cliente) || resultado.cliente === 'falhou')) await devolverAviso(env, email);
-    if (TRAVADOS.includes(aviso) && NAO_SAIU.includes(resultado.cliente)) {
-      porMandar = true;
-      await alterarEncomenda(env, id, (x) => { largarReserva(x, aviso); return {}; });
-      continue;
-    }
-    const juntos = juntarAvisos(anterior, resultado);
-    await alterarEncomenda(env, id, (x) => { x.avisos = { ...(x.avisos || {}), [aviso]: juntos }; largarReserva(x, aviso); return {}; });
-    if (falhou(juntos)) {
-      console.error('EMAIL NÃO ENVIADO', aviso, id, JSON.stringify(juntos), '— 500 para a Stripe reentregar');
-      return new Response('emails por enviar', { status: 500 });
-    }
-    enviou = true;
   }
+  /* Outra entrega tem o aviso reservado (e pode morrer antes de o gravar): 503 para a Stripe reentregar. Não bloqueia nada:
+     o estado da encomenda já ficou gravado acima; a reentrega vê o aviso feito e acaba com 200, ou, passados RESERVA_MS
+     (2 minutos), a reserva velha deixa de valer e é ela que manda. A Stripe reentrega com intervalos crescentes durante
+     dias, por isso o ciclo acaba sempre numa destas duas saídas. */
+  if (emCurso) return new Response('aviso a ser enviado por outra entrega', { status: 503 });
   // A marca do evento só quando houve efeitos que não se querem repetir (cada escrita conta) e nada ficou por mandar.
   if ((r.mudou || enviou) && !porMandar) await env.ORDERS.put(marca, '1', { expirationTtl: TTL_EVENTO });
   return new Response('ok');

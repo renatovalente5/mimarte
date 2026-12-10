@@ -206,7 +206,7 @@ test('sem a STRIPE_SECRET_KEY: 503 «O pagamento no site ainda não está ligado
 test('o catálogo por ler (404 ou outro contrato): 503 com a frase; a Stripe recusa a sessão: 502 e nada gravado; o objeto em baixo: 503 e a página fecha-se', async () => {
   let x = await checkout(pedidoDoSite(), { catalogo: null });
   assert.equal(x.r.status, 503);
-  assert.deepEqual(x.r.json, { erro: 'Não consegui confirmar os preços agora. Tente daqui a um minuto.' });
+  assert.deepEqual(x.r.json, { erro: 'Não conseguimos confirmar os preços agora. Tente daqui a um minuto.' });
   x = await checkout(pedidoDoSite(), { catalogo: catalogoDeEnsaio({ contrato: 2 }) });
   assert.equal(x.r.status, 503);
   assert.equal(x.stripe.pedidos.length, 0);
@@ -216,7 +216,7 @@ test('o catálogo por ler (404 ou outro contrato): 503 com a frase; a Stripe rec
   const env = envWorker();
   const r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoDoSite() });
   assert.equal(r.status, 502);
-  assert.deepEqual(r.json, { erro: 'Não consegui abrir o pagamento. Tente outra vez daqui a pouco.' });
+  assert.deepEqual(r.json, { erro: 'Não conseguimos abrir o pagamento. Tente outra vez daqui a pouco.' });
   assert.equal(env.ORDERS.escritas, 0, 'nada gravado');
   rede.repor();
 
@@ -225,7 +225,7 @@ test('o catálogo por ler (404 ou outro contrato): 503 com a frase; a Stripe rec
   env2.ENCOMENDA.antes = (id, corpo) => { if (corpo.op === 'gravar') throw new Error('o objeto não respondeu'); };
   const r2 = await pedir(worker, env2, 'POST', '/checkout', { corpo: pedidoDoSite() });
   assert.equal(r2.status, 503);
-  assert.deepEqual(r2.json, { erro: 'Não consegui registar a encomenda agora. Tente daqui a pouco.' });
+  assert.deepEqual(r2.json, { erro: 'Não conseguimos registar a encomenda agora. Tente daqui a pouco.' });
   const [sessao] = [...rede.stripe.sessoes.values()];
   assert.equal(sessao.status, 'expired', 'a página da Stripe fecha-se: ninguém paga uma encomenda que não ficou registada');
 });
@@ -304,7 +304,7 @@ test('um erro não previsto: 500 com a frase (e o CORS), sem rebentar', async ()
   env.ENCOMENDA.antes = () => { throw new Error('rebentou'); };
   const r = await pedir(worker, env, 'POST', '/checkout', { corpo: pedidoDoSite(), cabecalhos: { Origin: ORIGEM } });
   assert.equal(r.status, 500);
-  assert.deepEqual(r.json, { erro: 'Não consegui tratar o pedido agora. Tente outra vez daqui a pouco.' });
+  assert.deepEqual(r.json, { erro: 'Não conseguimos tratar o pedido agora. Tente outra vez daqui a pouco.' });
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), ORIGEM);
 });
 

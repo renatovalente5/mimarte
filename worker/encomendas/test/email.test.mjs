@@ -237,6 +237,16 @@ test('o email à loja é para produzir: cada peça com o seu nome e a sua data (
   for (const momento of ['porPagar', 'enviada', 'anulada']) assert.equal(mensagens(env, momento, paraMomento(momento), EXTRAS).loja, null, momento);
 });
 
+test('«Encomenda anulada»: só promete a devolução se a Stripe recebeu o pagamento (uma «paga» à mão não tem reembolso)', () => {
+  const porStripe = mensagens(env, 'anulada', paraMomento('anulada'), EXTRAS).cliente;
+  assert.match(porStripe.texto, /devolvemos-lhe o valor/);
+  const aMao = paraMomento('anulada');
+  delete aMao.stripe.pago_em;
+  const m = mensagens(env, 'anulada', aMao, EXTRAS).cliente;
+  assert.ok(!/devolvemos|reembols/i.test(m.texto + m.html), 'sem pagamento da Stripe, nada de devolução');
+  assert.match(m.texto, /foi anulada/);
+});
+
 test('o pagamento que chega a uma encomenda anulada: só a loja, para devolver', () => {
   const m = mensagens(env, 'pagaDepoisDeAnulada', paraMomento('pagaDepoisDeAnulada'), EXTRAS);
   assert.equal(m.cliente, null);

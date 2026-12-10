@@ -112,10 +112,10 @@ da linha do carrinho. Sem `STRIPE_SECRET_KEY`: 503 `{ erro: 'O pagamento no site
 **A sessão da Stripe** (`POST /v1/checkout/sessions`):
 - `mode: payment`, `locale: pt`, `payment_method_types: [o meio escolhido]`, `customer_email`;
 - `client_reference_id` e `metadata.encomenda` = o id;
-- `expires_at` = agora + 30 min;
+- `expires_at` = agora + 31 min (os 30 da sessão e 1 de margem);
 - uma linha por linha do carrinho: o nome do produto, a quantidade e o preço da unidade. As escolhas vão na
   `description` («Musselina azul · «Matilde»»);
-- os portes numa linha à parte («Portes: CTT»), quando são mais de 0.
+- os portes numa linha à parte («Portes (CTT)»), quando são mais de 0.
 
 O webhook só aceita sessões que foram abertas por este Worker: vê o índice `session:` e o `metadata`.
 
@@ -174,7 +174,7 @@ Os ids são `MA-AAAAMMDD-XXXXXX` e a chave tem 20 caracteres. Ambos usam o alfab
 ```
 
 Cada linha guarda o `slug`, o `nome`, a `qtd`, a `escolha` tal como veio do carrinho, o `resumo` que as regras
-escreveram («Tecido: …», «Nome: …», «Data: …», «Nota: …»), o `unitario_cents` e o `total_cents`. Assim a encomenda
+escreveram («Tecido: …», «Nome: …», «Data: …»; as observações do cliente não entram no `resumo`, ficam só em `escolha.notas`), o `unitario_cents` e o `total_cents`. Assim a encomenda
 continua a ler-se mesmo que as listas do catálogo mudem depois.
 
 Os estados:
@@ -247,15 +247,16 @@ O painel só pode pedir estas transições (o Worker recusa as outras com 409):
 
 **Vars:**
 - `SITE_URL`: o do site; no de ensaio, o endereço local do site de ensaio.
-- `CATALOGO_URL`: no de ensaio, o catálogo publicado do site a sério.
 - `ALLOWED_ORIGINS`.
 - `LOGO_URL`.
-- `STORE_EMAIL`: o email do backoffice (não se escreve neste repositório).
 - `FROM_EMAIL`: `encomendas@` mais o domínio do site.
 - `STRIPE_API_VERSION`: a da Chama & Calma.
 
-**Segredos:** `STRIPE_SECRET_KEY` (uma chave restrita), `STRIPE_WEBHOOK_SECRET` e `PAINEL_SEGREDO`. Nunca ficam no
-repositório: passam pelo stdin a partir de um ficheiro em `_cliente/segredos/`.
+**Segredos:** `STRIPE_SECRET_KEY` (uma chave restrita), `STRIPE_WEBHOOK_SECRET`, `PAINEL_SEGREDO` e `STORE_EMAIL` (o
+email do backoffice: nunca vai para o `wrangler.toml`, porque o repositório é público). No Worker de ensaio há ainda
+`CATALOGO_URL`, também um segredo (o endereço de um catálogo de ensaio que a Cloudflare consiga ler). Nunca ficam no
+repositório: passam pelo stdin a partir de ficheiros em `_cliente/segredos/`. O Worker de ensaio tem o seu próprio
+`PAINEL_SEGREDO`, diferente do do Worker a sério (`PAINEL_SEGREDO_ENSAIO` para o painel e as ferramentas de ensaio).
 
 **Eventos do webhook:** os 6 da Chama & Calma, que são `checkout.session.completed`,
 `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`,

@@ -552,7 +552,7 @@ function ligarFinalizar() {
       j = await r.json().catch(() => ({}));
     } catch {
       pronto();
-      dizerErro('Não consegui abrir o pagamento (sem ligação à internet?). Tente outra vez daqui a pouco.');
+      dizerErro('Não conseguimos abrir o pagamento (sem ligação à internet?). Tente outra vez daqui a pouco.');
       return;
     }
     if (estado === 200 && typeof j.url === 'string' && /^https?:\/\//.test(j.url)) {
@@ -586,7 +586,7 @@ function ligarFinalizar() {
     } else if (estado === 429) {
       dizerErro(j.erro || 'Foram muitos pedidos seguidos. Espere um minuto e tente outra vez.');
     } else {
-      dizerErro(j.erro || 'Não consegui abrir o pagamento. Tente outra vez daqui a pouco.');
+      dizerErro(j.erro || 'Não conseguimos abrir o pagamento. Tente outra vez daqui a pouco.');
     }
   });
 
@@ -633,9 +633,13 @@ function ligarObrigado() {
   const q = new URLSearchParams(location.search);
   const id = q.get('e'), chave = q.get('c'), sessao = q.get('s');
   const enc = encodeURIComponent;
+  // só se esvazia o carrinho vindo do pagamento (o «s» da Stripe, ou a marca deste separador); o link «Ver a encomenda»
+  // dos emails não traz «s» e não pode apagar um carrinho novo
+  const marca = separador.ler(PAGAMENTO);
+  const dePagamento = Boolean(sessao) || Boolean(id && marca && marca.e === id);
   const pedido = id && chave ? `e=${enc(id)}&c=${enc(chave)}${sessao ? `&s=${enc(sessao)}` : ''}` : sessao ? `s=${enc(sessao)}` : '';
   // a encomenda está feita: o carrinho e o que o separador guardou para o «voltar» já não servem
-  const feita = () => { gravarCarrinho([]); separador.largar(PAGAMENTO); separador.largar(DADOS); };
+  const feita = () => { if (!dePagamento) return; gravarCarrinho([]); separador.largar(PAGAMENTO); separador.largar(DADOS); };
   const espreita = '<p class="obrigado__nota">Se não vir o email na caixa de entrada, espreite no Spam ou no Lixo.</p>';
   const voltar = `<p><a class="botao botao--acao" href="${BASE}/finalizar/">Voltar à encomenda</a></p>`;
   const FECHADAS = {
