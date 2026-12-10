@@ -110,11 +110,13 @@ function vendidoPor(enc) {
 
 /* A referência Multibanco para mostrar: «123 456 789». */
 const referenciaDe = (r) => { const d = String(r ?? '').replace(/\s/g, ''); return /^\d{9}$/.test(d) ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : String(r ?? ''); };
+/* Até quando a referência vale: `expira_em` (texto ISO) ou `validade` (segundos desde 1970, como a Stripe a dá e o §3 a mostra). */
+const validadeDe = (mb) => { const q = mb.expira_em ?? mb.validade; return q ? dataCurta(q) : ''; };
 const camposMultibanco = (mb, totalCents) => (mb && mb.entidade && mb.referencia ? [
   ['Entidade', String(mb.entidade), true],
   ['Referência', referenciaDe(mb.referencia), true],
   ['Valor', eur(totalCents)],
-  ...(mb.expira_em && dataCurta(mb.expira_em) ? [['Válida até', dataCurta(mb.expira_em)]] : []),
+  ...(validadeDe(mb) ? [['Válida até', validadeDe(mb)]] : []),
 ] : null);
 
 const ligacaoDaEncomenda = (env, enc) => (enc.chave ? `${siteUrl(env)}/obrigado/?e=${encodeURIComponent(enc.encomenda)}&c=${encodeURIComponent(enc.chave)}` : null);
@@ -375,5 +377,17 @@ export async function podeAvisarCliente(env, email) {
   } catch (e) {
     console.error('o contador dos emails falhou (o email segue):', e.message);
     return true;
+  }
+}
+
+/* Devolve ao travão o aviso que se contou e afinal não saiu (sem ligação ao email, sem remetente, a Cloudflare a
+   recusar): só o que se manda conta para os MAX_EMAILS_POR_PAGAR do dia. Nunca rebenta. */
+export async function devolverAviso(env, email) {
+  const canonico = String(email || '').trim().toLowerCase();
+  if (!canonico || !env.CONTADOR) return;
+  try {
+    await pedirAoObjecto(env, 'CONTADOR', `email:${await resumoDe(canonico)}`, { menos: true });
+  } catch (e) {
+    console.error('o contador dos emails não devolveu o aviso:', e.message);
   }
 }

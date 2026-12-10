@@ -56,7 +56,8 @@ export class Encomenda {
   }
 }
 
-/* Quantos se contaram hoje (o dia UTC) com este nome, e conta mais um se ainda não chegou ao `max`. → { ok, n } */
+/* Quantos se contaram hoje (o dia UTC) com este nome, e conta mais um se ainda não chegou ao `max` (ou devolve um, com
+   `menos`). → { ok, n } */
 export class Contador {
   constructor(ctx) {
     this.ctx = ctx;
@@ -71,6 +72,12 @@ export class Contador {
     await this.ctx.blockConcurrencyWhile(async () => {
       const c = (await this.ctx.storage.get('c')) ?? { dia, n: 0 };
       const n = c.dia === dia ? c.n : 0;
+      // `menos`: devolve um (o aviso contado não chegou a sair); nunca abaixo de zero
+      if (corpo.menos) {
+        await this.ctx.storage.put('c', { dia, n: Math.max(0, n - 1) });
+        resposta = { ok: true, n: Math.max(0, n - 1) };
+        return;
+      }
       if (n >= max) { resposta = { ok: false, n }; return; }
       await this.ctx.storage.put('c', { dia, n: n + 1 });
       await this.ctx.storage.setAlarm(Date.now() + 2 * 86400 * 1000);

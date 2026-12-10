@@ -182,3 +182,12 @@ test('hojeLisboa, os validadores e o mapa dos meios', () => {
   assert.equal(telefoneValido('12345678'), false);
   assert.deepEqual({ ...METODO_STRIPE }, { mbway: 'mb_way', multibanco: 'multibanco', cartao: 'card' });
 });
+
+test('limpar com `linhas` (as notas do painel) guarda as mudanças de linha, com uma linha em branco no máximo; sem ele, tudo numa linha', async () => {
+  const { limpar } = await import('../validar.js');
+  assert.equal(limpar('Ligar antes\r\nde entregar.', 1000, { linhas: true }), 'Ligar antes\nde entregar.');
+  assert.equal(limpar('a  \n\n\n\n b\t\u0007c', 1000, { linhas: true }), 'a\n\nb c');
+  assert.equal(limpar('a\nb\r\nc'), 'a b c');
+  assert.equal(limpar(' \n ', 10, { linhas: true }), '');
+  assert.equal(limpar('abcdef', 3, { linhas: true }), 'abc');
+});

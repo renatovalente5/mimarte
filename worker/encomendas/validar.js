@@ -51,15 +51,17 @@ const ZWJ = String.fromCodePoint(0x200d);
 const soJuntores = (s) => [...s].every((c) => c === ZWNJ || c === ZWJ || /\s/.test(c));
 
 /* Limpa um texto do cliente: os caracteres de controlo passam a espaço e os de formatação (espaços de largura zero,
-   marcas de direção, BOM) saem, ficando só os juntores dos emojis; junta os espaços; um texto só de juntores fica
-   vazio. Só texto (ou um número): o resto fica vazio. Sem `max` não corta (as regras do site medem e recusam). */
-export function limpar(v, max = Infinity) {
+   marcas de direção, BOM) saem, ficando só os juntores dos emojis; junta os espaços (com `linhas`, guarda as mudanças
+   de linha, com uma linha em branco seguida no máximo: as notas do painel); um texto só de juntores fica vazio. Só texto
+   (ou um número): o resto fica vazio. Sem `max` não corta (as regras do site medem e recusam). */
+export function limpar(v, max = Infinity, { linhas = false } = {}) {
   if (typeof v !== 'string' && typeof v !== 'number') v = '';
   let s = String(v)
-    .replace(/\p{Cc}/gu, ' ')
-    .replace(/\p{Cf}/gu, (c) => (c === ZWNJ || c === ZWJ ? c : ''))
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/\r\n?/g, '\n')
+    .replace(/\p{Cc}/gu, (c) => (linhas && c === '\n' ? c : ' '))
+    .replace(/\p{Cf}/gu, (c) => (c === ZWNJ || c === ZWJ ? c : ''));
+  s = linhas ? s.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
+  s = s.trim();
   if (soJuntores(s)) return '';
   return cortar(s, max).trim();
 }

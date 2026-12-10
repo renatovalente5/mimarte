@@ -1,0 +1,419 @@
+/* O que o site lê (GET /encomenda: só o que a pessoa já sabe), o «desistir» e as rotas do painel (docs/ENCOMENDAS.md, §5):
+   a autenticação, a saúde, a lista (os filtros, a procura sem acentos, a ordem, as páginas), a ficha, CADA transição
+   permitida e proibida, a mudança que chega tarde (409), a nota e o reembolso. */
+import { test, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../index.js';
+import { ESTADOS, alterarEncomenda, mudarEstado, metadadosDe } from '../encomenda.js';
+import {
+  envWorker, redeFalsa, pedir, webhook, bearer, registar, pedidoDoSite, clienteValido, linhaDoSite, velaDoSite, lerDoObjecto, eventoDaSessao,
+  eventoReembolso, catalogoDeEnsaio, LOJA_EMAIL,
+} from './ajuda.mjs';
+
+let rede;
+afterEach(() => { if (rede) rede.repor(); rede = null; });
+
+const painel = (env, metodo, caminho, corpo) => pedir(worker, env, metodo, `/painel${caminho}`, { corpo, cabecalhos: bearer() });
+const CLIENTE = 'ana@exemplo.pt';
+
+/* ---------------------------------------------------------------- GET /encomenda */
+
+test('GET /encomenda: só o que a pessoa já sabe — sem email, telefone, morada, NIF, notas, chave nem a Stripe', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env, pedidoDoSite({ linhas: [linhaDoSite({ notas: 'Ligar antes de entregar' })], cliente: clienteValido({ nif: '245678905' }) }));
+  const r = await pedir(worker, env, 'GET', `/encomenda?e=${x.encomenda}&c=${x.chave}`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json, {
+    encomenda: x.encomenda, estado: 'pendente', zona: 'pt', pagamento: 'mbway',
+    linhas: [{ slug: 'almofada-nuvem', nome: 'Almofada nuvem', qtd: 1, total_cents: 2600, resumo: ['Tecido: Musselina branca'] }],
+    subtotal_cents: 2600, portes_cents: 600, total_cents: 3200,
+    cliente: { nome: 'Ana' },
+  });
+  for (const segredo of [CLIENTE, '912345678', '245678905', 'Rua das Flores', '2735-000', 'Cacém', 'Sousa', 'Ligar antes', x.chave, x.sessao, 'historico', 'empresa', 'Ateliê', 'loja@exemplo.pt']) {
+    assert.ok(!r.texto.includes(segredo), `não leva ${segredo}`);
+  }
+});
+
+test('GET /encomenda: sem a chave certa, 404; um número mal escrito, 404; sem número nem sessão, 400; uma sessão que não é nossa, 404', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  const naoHa = { erro: 'Encomenda não encontrada.' };
+  for (const q of [`e=${x.encomenda}&c=${'A'.repeat(20)}`, `e=${x.encomenda}`, `e=${x.encomenda}&c=${x.chave.slice(1)}`, `e=MA-20261207-ZZZZZZ&c=${x.chave}`, `e=../order&c=${x.chave}`, 's=cs_test_000000999999', 's=nao-e-sessao']) {
+    const r = await pedir(worker, env, 'GET', `/encomenda?${q}`);
+    assert.equal(r.status, 404, q);
+    assert.deepEqual(r.json, naoHa);
+  }
+  const semNada = await pedir(worker, env, 'GET', '/encomenda');
+  assert.equal(semNada.status, 400);
+  assert.deepEqual(semNada.json, { erro: 'Falta o número da encomenda.' });
+  assert.equal((await pedir(worker, env, 'POST', '/encomenda', { corpo: {} })).status, 405);
+});
+
+/* ---------------------------------------------------------------- POST /encomenda/desistir */
+
+test('desistir: fecha a página da Stripe e a pendente fica «expirou», sem emails; sem a chave certa, 404', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  assert.equal((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: 'A'.repeat(20) } })).status, 404);
+  assert.equal((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda } })).status, 404);
+  assert.equal((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: [x.encomenda], c: x.chave } })).status, 404);
+  const r = await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } });
+  assert.deepEqual(r.json, { estado: 'expirou' });
+  assert.equal(rede.stripe.sessoes.get(x.sessao).status, 'expired');
+  const enc = await lerDoObjecto(env, x.encomenda);
+  assert.deepEqual(enc.historico.at(-1), { em: enc.historico.at(-1).em, estado: 'expirou', por: 'cliente', nota: 'Voltou da página de pagamento sem pagar.' });
+  assert.equal(env.EMAIL.enviados.length, 0);
+  // outra vez: já está expirou
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'expirou' });
+  // o «expired» da Stripe que chega depois não muda nada
+  assert.equal((await webhook(worker, env, eventoDaSessao('expired', x.encomenda, x.sessao))).status, 200);
+  assert.equal((await lerDoObjecto(env, x.encomenda)).historico.length, 2);
+});
+
+test('desistir de uma que afinal está feita: completa e paga → «paga» e feita; completa à espera do Multibanco → feita, com a sessão; paga no webhook → feita', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  // pagou nesse instante: a Stripe recusa fechar e a sessão diz «paid»
+  let x = await registar(worker, env);
+  rede.stripe.completar(x.sessao, { paga: true });
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'paga', feita: true, s: x.sessao });
+  assert.equal((await lerDoObjecto(env, x.encomenda)).estado, 'pendente', 'não mexe em nada: o webhook é que a marca');
+  // o Multibanco com a referência por pagar
+  x = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(x.sessao, { paga: false });
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'pendente', feita: true, s: x.sessao });
+  // já paga pelo webhook
+  x = await registar(worker, env);
+  await webhook(worker, env, eventoDaSessao('completed', x.encomenda, x.sessao, { paga: true }));
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'paga', feita: true, s: x.sessao });
+  // enviada: também está feita
+  await alterarEncomenda(env, x.encomenda, (enc) => { mudarEstado(enc, 'enviada', { por: 'teste' }); return {}; });
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'enviada', feita: true, s: x.sessao });
+  // a Stripe não responde: fica como estava
+  x = await registar(worker, env);
+  rede.stripe.falhas.expirar = () => Response.json({ error: { message: 'em baixo' } }, { status: 500 });
+  rede.stripe.falhas.ler = () => Response.json({ error: { message: 'em baixo' } }, { status: 500 });
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'pendente' });
+  // a sessão já tinha expirado: segue para «expirou»
+  rede.stripe.falhas.ler = null;
+  rede.stripe.sessoes.get(x.sessao).status = 'expired';
+  assert.deepEqual((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: x.encomenda, c: x.chave } })).json, { estado: 'expirou' });
+});
+
+/* ---------------------------------------------------------------- o painel: a porta e a saúde */
+
+test('o painel: 503 sem PAINEL_SEGREDO no Worker; 401 sem o segredo certo; sem CORS', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  assert.equal((await pedir(worker, envWorker({ PAINEL_SEGREDO: '' }), 'GET', '/painel/saude', { cabecalhos: bearer() })).status, 503);
+  for (const cabecalhos of [{}, bearer('errado'), { Authorization: 'Basic eDp5' }, bearer('segredo-do-painel-de-test')]) {
+    const r = await pedir(worker, env, 'GET', '/painel/encomendas', { cabecalhos });
+    assert.equal(r.status, 401);
+    assert.deepEqual(r.json, { erro: 'Não autorizado.' });
+  }
+  const r = await painel(env, 'GET', '/saude');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal((await painel(env, 'POST', '/saude', {})).status, 405);
+  assert.equal((await painel(env, 'GET', '/codigos')).status, 404, 'sem códigos de desconto');
+  assert.equal((await painel(env, 'GET', '/avisos')).status, 404);
+});
+
+test('a saúde: { ok, stripe, webhook, email, loja, catalogo } — booleanos, nunca os valores; sem chave da Stripe, stripe: false', async () => {
+  rede = redeFalsa();
+  assert.deepEqual((await painel(envWorker(), 'GET', '/saude')).json, { ok: true, stripe: true, webhook: true, email: true, loja: true, catalogo: 'ok' });
+  const semNada = envWorker({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', EMAIL: undefined, STORE_EMAIL: '' });
+  // sem STORE_EMAIL, vale o email da empresa do catálogo
+  assert.deepEqual((await painel(semNada, 'GET', '/saude')).json, { ok: true, stripe: false, webhook: false, email: false, loja: true, catalogo: 'ok' });
+  rede.repor();
+  const base = catalogoDeEnsaio();
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio({ loja: { ...base.loja, empresa: { nome: null, nif: null, email: null } } }) });
+  assert.equal((await painel(semNada, 'GET', '/saude')).json.loja, false);
+  assert.equal((await painel(envWorker({ FROM_EMAIL: '' }), 'GET', '/saude')).json.email, false, 'sem remetente não há emails');
+  rede.repor();
+  rede = redeFalsa({ catalogo: null });
+  const s = (await painel(envWorker(), 'GET', '/saude')).json;
+  assert.match(s.catalogo, /HTTP 404/);
+  assert.equal(s.ok, true);
+  assert.ok(!JSON.stringify(s).includes('sk_test_x') && !JSON.stringify(s).includes('segredo'));
+  rede.repor();
+  rede = redeFalsa({ catalogo: catalogoDeEnsaio({ contrato: 2 }) });
+  assert.match((await painel(envWorker(), 'GET', '/saude')).json.catalogo, /contrato 2/);
+});
+
+/* ---------------------------------------------------------------- a lista e a ficha */
+
+test('a lista: o resumo de cada encomenda (dos metadados), as mais recentes primeiro, os filtros e a procura sem acentos', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const a = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ nome: 'Ana Maria Sousa', email: 'ana@exemplo.pt', telefone: '912 345 678' }) }));
+  await new Promise((ok) => setTimeout(ok, 5));
+  const b = await registar(worker, env, pedidoDoSite({ pagamento: 'cartao', cliente: clienteValido({ nome: 'José Conceição', email: 'jose@exemplo.pt', telefone: '+351 935 555 444' }) }));
+  await new Promise((ok) => setTimeout(ok, 5));
+  const c = await registar(worker, env, pedidoDoSite({ linhas: [linhaDoSite(), velaDoSite({ qtd: 2 })], cliente: clienteValido({ nome: 'Rui Pato', email: 'rui@exemplo.pt', telefone: '966 111 222' }) }));
+  await webhook(worker, env, eventoDaSessao('completed', b.encomenda, b.sessao, { paga: true }));
+
+  const r = await painel(env, 'GET', '/encomendas');
+  assert.equal(r.status, 200);
+  assert.deepEqual(Object.keys(r.json).sort(), ['encomendas', 'pagina', 'paginas', 'total']);
+  assert.deepEqual([r.json.pagina, r.json.paginas, r.json.total], [1, 1, 3]);
+  assert.deepEqual(r.json.encomendas.map((e) => e.encomenda), [c.encomenda, b.encomenda, a.encomenda], 'as mais recentes primeiro');
+  const resumo = r.json.encomendas.find((e) => e.encomenda === b.encomenda);
+  assert.deepEqual(Object.keys(resumo).sort(), ['actualizada_em', 'cliente', 'criada_em', 'encomenda', 'estado', 'linhas', 'linhas_a_mais', 'pagamento', 'total_cents', 'zona']);
+  assert.deepEqual({ ...resumo, criada_em: 'x', actualizada_em: 'x' }, {
+    encomenda: b.encomenda, estado: 'paga', zona: 'pt', pagamento: 'cartao', total_cents: 3200,
+    cliente: { nome: 'José Conceição', telefone: '+351 935 555 444' }, criada_em: 'x', actualizada_em: 'x',
+    linhas: [{ nome: 'Almofada nuvem', qtd: 1 }], linhas_a_mais: 0,
+  });
+  assert.deepEqual(r.json.encomendas[0].linhas, [{ nome: 'Almofada nuvem', qtd: 1 }, { nome: 'Vela de batismo', qtd: 2 }]);
+  const ids = async (q) => (await painel(env, 'GET', `/encomendas?${q}`)).json.encomendas.map((e) => e.encomenda);
+  assert.deepEqual(await ids('estado=paga'), [b.encomenda]);
+  assert.deepEqual(await ids('estado=pendente'), [c.encomenda, a.encomenda]);
+  assert.deepEqual(await ids('q=jose'), [b.encomenda], 'sem acentos');
+  assert.deepEqual(await ids('q=CONCEICAO'), [b.encomenda], 'sem maiúsculas');
+  assert.deepEqual(await ids('q=rui%40exemplo'), [c.encomenda], 'pelo email');
+  assert.deepEqual(await ids('q=935555'), [b.encomenda], 'pelo telefone (só os algarismos)');
+  assert.deepEqual(await ids('q=%2B3'), [], 'menos de 3 algarismos não procura no telefone');
+  assert.deepEqual(await ids(`q=${a.encomenda.slice(-6).toLowerCase()}`), [a.encomenda], 'pelo número');
+  const hoje = a.encomenda.slice(3, 11).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+  assert.equal((await ids(`desde=${hoje}&ate=${hoje}`)).length, 3);
+  assert.deepEqual(await ids('desde=2099-01-01'), []);
+  assert.deepEqual(await ids('ate=2000-01-01'), []);
+  assert.equal((await ids('desde=lixo')).length, 3, 'uma data mal escrita não filtra');
+});
+
+test('a lista: 200 por página, e uma encomenda com muitas linhas diz quantas ficaram de fora (os metadados têm 1 024 bytes)', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  for (let i = 0; i < 201; i++) {
+    const id = `MA-20261207-${'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[i % 32]}${'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(i / 32)]}AAAA`;
+    const m = { estado: 'paga', zona: 'pt', pagamento: 'mbway', total_cents: 100, criada_em: new Date(Date.UTC(2026, 11, 7, 10, 0, i)).toISOString(), actualizada_em: 'x', nome: `Pessoa ${i}`, telefone: '912345678', email: `p${i}@exemplo.pt`, linhas: [['Manta', 1]] };
+    await env.ORDERS.put(`order:${id}`, '{}', { metadata: m });
+  }
+  const p1 = (await painel(env, 'GET', '/encomendas')).json;
+  assert.deepEqual([p1.pagina, p1.paginas, p1.total, p1.encomendas.length], [1, 2, 201, 200]);
+  assert.equal(p1.encomendas[0].cliente.nome, 'Pessoa 200', 'a mais recente primeiro');
+  const p2 = (await painel(env, 'GET', '/encomendas?pagina=2')).json;
+  assert.deepEqual([p2.pagina, p2.encomendas.length, p2.encomendas[0].cliente.nome], [2, 1, 'Pessoa 0']);
+  // muitas linhas com nomes compridos: os metadados cortam-se e dizem quantas faltam
+  const enc = { estado: 'paga', cliente: { nome: 'Ana', telefone: '9', email: 'a@b.pt' }, linhas: Array.from({ length: 40 }, (_, i) => ({ nome: `Manta de bebé personalizada número ${i} com um nome bastante comprido`, qtd: 1 })) };
+  const m = metadadosDe(enc);
+  assert.ok(new TextEncoder().encode(JSON.stringify(m)).length <= 1000);
+  assert.equal(m.linhas.length + m.mais, 40);
+  assert.ok(m.mais > 0);
+});
+
+test('a ficha: a encomenda inteira (a do objeto, a de agora); um número desconhecido ou mal escrito, 404', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  const r = await painel(env, 'GET', `/encomendas/${x.encomenda}`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json, await lerDoObjecto(env, x.encomenda));
+  assert.equal(r.json.cliente.email, CLIENTE, 'o painel vê tudo');
+  assert.equal((await painel(env, 'GET', '/encomendas/MA-20261207-ZZZZZZ')).status, 404);
+  assert.equal((await painel(env, 'GET', '/encomendas/order:x')).status, 404);
+  assert.equal((await painel(env, 'POST', `/encomendas/${x.encomenda}`, {})).status, 405);
+  assert.equal((await painel(env, 'GET', `/encomendas/${x.encomenda}/estado`)).status, 405);
+  assert.equal((await painel(env, 'GET', `/encomendas/${x.encomenda}/outra`)).status, 404);
+});
+
+/* ---------------------------------------------------------------- as transições */
+
+/* A tabela do contrato (§4), escrita aqui outra vez (não importada): o que o painel pode pedir. */
+const PODE = {
+  pendente: ['paga', 'anulada'],
+  paga: ['enviada', 'anulada'],
+  enviada: ['anulada'],
+  falhou: ['paga', 'anulada'],
+  expirou: ['paga', 'anulada'],
+  anulada: [],
+  reembolsada: [],
+};
+
+test('cada transição do painel: as permitidas mudam (200), as outras recusam-se (409) com a razão; sem «pronta» nem «entregue»', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  let feitas = 0;
+  for (const de of ESTADOS) {
+    for (const para of ESTADOS) {
+      await alterarEncomenda(env, x.encomenda, (enc) => { mudarEstado(enc, de, { por: 'teste' }); return {}; });
+      const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: para, por: 'loja@painel', avisar: false });
+      const pode = PODE[de].includes(para);
+      assert.equal(r.status, pode ? 200 : 409, `${de} → ${para}: ${r.texto}`);
+      if (pode) {
+        assert.equal(r.json.estado, para);
+        assert.deepEqual(r.json.historico.at(-1), { em: r.json.historico.at(-1).em, estado: para, por: 'loja@painel' });
+        feitas += 1;
+      } else {
+        assert.equal(typeof r.json.erro, 'string');
+        assert.equal((await lerDoObjecto(env, x.encomenda)).estado, de, 'a recusa não muda nada');
+      }
+    }
+  }
+  assert.equal(feitas, 2 + 2 + 1 + 2 + 2, 'as contas das permitidas');
+  assert.equal(env.EMAIL.enviados.length, 0, 'avisar: false não manda nada');
+  for (const fora of ['pronta', 'entregue']) {
+    const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: fora, por: 'loja@painel' });
+    assert.equal(r.status, 409);
+    assert.equal(r.json.erro, 'Esse estado não existe.');
+  }
+});
+
+test('as razões das recusas dizem o que fazer', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  const estado = (de, para) => alterarEncomenda(env, x.encomenda, (enc) => { mudarEstado(enc, de, { por: 'teste' }); return {}; })
+    .then(() => painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: para, por: 'loja@painel', avisar: false }))
+    .then((r) => r.json.erro);
+  assert.equal(await estado('paga', 'paga'), 'A encomenda já está «paga».');
+  assert.equal(await estado('pendente', 'enviada'), 'De «pendente» só se passa a «paga», «anulada».');
+  assert.equal(await estado('enviada', 'paga'), 'De «enviada» só se passa a «anulada».');
+  assert.equal(await estado('anulada', 'paga'), 'Uma encomenda «anulada» não muda mais de estado.');
+  assert.equal(await estado('reembolsada', 'anulada'), 'Uma encomenda «reembolsada» não muda mais de estado.');
+  assert.equal(await estado('paga', 'levantada'), 'Esse estado não existe.');
+  const semEstado = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { por: 'loja@painel' });
+  assert.equal(semEstado.status, 409);
+});
+
+test('a mudança que chega tarde: se a encomenda mudou entre a leitura e a escrita, 409 «A encomenda mudou entretanto: está «…».»', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  let uma = true;
+  env.ENCOMENDA.antes = async (id, corpo) => {
+    if (!uma || corpo.op !== 'gravar' || corpo.enc.estado !== 'anulada') return;
+    uma = false;
+    // o pagamento chega mesmo antes de a anulação se gravar
+    await alterarEncomenda(env, x.encomenda, (enc) => { mudarEstado(enc, 'paga', { por: 'stripe' }); return {}; });
+  };
+  const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel' });
+  assert.equal(r.status, 409);
+  assert.deepEqual(r.json, { erro: 'A encomenda mudou entretanto: está «paga».' });
+  assert.equal((await lerDoObjecto(env, x.encomenda)).estado, 'paga');
+  assert.equal(env.EMAIL.enviados.length, 0);
+  assert.equal((await painel(env, 'POST', '/encomendas/MA-20261207-ZZZZZZ/estado', { estado: 'paga', por: 'x' })).status, 404);
+});
+
+test('as mudanças que avisam o cliente: paga (só o cliente), enviada (com a nota do registo) e anulada; um email que falha não desfaz a mudança', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const assuntos = () => env.EMAIL.enviados.map((m) => `${m.to} | ${m.subject}`);
+  const x = await registar(worker, env);
+  // pendente → paga pelo painel (pago por outro meio): só o cliente; a página da Stripe fecha-se
+  let r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'paga', por: 'loja@painel', nota: 'Pagou por transferência.' });
+  assert.equal(r.status, 200, r.texto);
+  assert.equal(rede.stripe.sessoes.get(x.sessao).status, 'expired');
+  assert.deepEqual(assuntos(), [`${CLIENTE} | Encomenda paga — ${x.encomenda}`]);
+  assert.deepEqual({ ...r.json.avisos.paga, em: 'x' }, { em: 'x', cliente: 'enviado', loja: 'não se aplica' });
+  assert.equal(r.json.historico.at(-1).nota, 'Pagou por transferência.');
+
+  r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'enviada', por: 'loja@painel', nota: 'Registo CTT: RR123456789PT' });
+  assert.equal(r.status, 200);
+  const enviada = env.EMAIL.enviados.at(-1);
+  assert.equal(enviada.subject, `A sua encomenda ${x.encomenda} seguiu pelos CTT`);
+  assert.match(enviada.text, /Enviámos a sua encomenda pelos CTT para Rua das Flores 1, 2735-000 Cacém\./);
+  assert.match(enviada.text, /Registo CTT: RR123456789PT/);
+  assert.equal(enviada.to, CLIENTE);
+  assert.equal(r.json.avisos.enviada.cliente, 'enviado');
+
+  r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel', nota: 'A pedido da cliente.' });
+  const anulada = env.EMAIL.enviados.at(-1);
+  assert.equal(anulada.subject, `A sua encomenda ${x.encomenda} foi anulada`);
+  assert.match(anulada.text, /Como já estava paga, devolvemos-lhe o valor e enviamos-lhe um email quando estiver feito\./);
+  assert.match(anulada.text, /A pedido da cliente\./);
+  assert.equal(env.EMAIL.enviados.length, 3);
+
+  // um email que falha não desfaz a mudança: fica nos avisos
+  const z = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ email: 'zeca@exemplo.pt' }) }));
+  env.EMAIL.falhar = () => true;
+  r = await painel(env, 'POST', `/encomendas/${z.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel' });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.estado, 'anulada');
+  assert.equal(r.json.avisos.anulada.cliente, 'falhou');
+});
+
+test('anular uma pendente à espera do Multibanco: a página já não fecha, por isso cancela-se o pagamento (a referência deixa de valer)', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(x.sessao, { paga: false, pi: 'pi_mb' });
+  await webhook(worker, env, eventoDaSessao('completed', x.encomenda, x.sessao, { pi: 'pi_mb', metodo: 'multibanco' }));
+  const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel', avisar: false });
+  assert.equal(r.status, 200);
+  assert.deepEqual(rede.stripe.canceladas, ['pi_mb']);
+});
+
+/* ---------------------------------------------------------------- a nota e o reembolso */
+
+test('a nota: junta-se às notas do painel, com quem e quando; vazia, 400', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  const vazia = await painel(env, 'POST', `/encomendas/${x.encomenda}/nota`, { texto: '   ', por: 'loja@painel' });
+  assert.equal(vazia.status, 400);
+  assert.deepEqual(vazia.json, { erro: 'Escreve a nota.', campo: 'texto' });
+  const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/nota`, { texto: 'Ligar antes\r\nde entregar.', por: 'loja@painel' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.notas_painel.map((n) => [n.texto, n.por]), [['Ligar antes\nde entregar.', 'loja@painel']]);
+  assert.equal(r.json.estado, 'pendente');
+  assert.equal((await painel(env, 'POST', '/encomendas/MA-20261207-ZZZZZZ/nota', { texto: 'x' })).status, 404);
+});
+
+test('o reembolso: só de uma paga pela Stripe (stripe.pago_em); pede-o com a chave de idempotência; o estado muda no webhook; duas vezes não', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  const naoPaga = await painel(env, 'POST', `/encomendas/${x.encomenda}/reembolso`, { por: 'loja@painel' });
+  assert.equal(naoPaga.status, 409);
+  assert.deepEqual(naoPaga.json, { erro: 'Esta encomenda não foi paga pela Stripe: não há nada a reembolsar.' });
+  await webhook(worker, env, eventoDaSessao('completed', x.encomenda, x.sessao, { paga: true, pi: 'pi_pago' }));
+  const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/reembolso`, { por: 'loja@painel' });
+  assert.equal(r.status, 200, r.texto);
+  assert.equal(rede.stripe.reembolsos.length, 1);
+  assert.equal(rede.stripe.reembolsos[0].params.get('payment_intent'), 'pi_pago');
+  assert.equal(rede.stripe.reembolsos[0].idem, `reembolso-${x.encomenda}-0`);
+  assert.equal(r.json.estado, 'paga', 'o estado muda no webhook');
+  assert.deepEqual({ ...r.json.stripe.reembolso, pedido_em: 'x' }, { id: rede.stripe.reembolsos[0].id, estado: 'succeeded', valor_cents: 3200, pedido_em: 'x', por: 'loja@painel' });
+  assert.equal(r.json.historico.at(-1).nota, 'Reembolso de 32,00 € pedido à Stripe.');
+  await webhook(worker, env, eventoReembolso(x.encomenda, { pi: 'pi_pago', devolvido: 3200, total: 3200 }));
+  assert.equal((await lerDoObjecto(env, x.encomenda)).estado, 'reembolsada');
+  const outra = await painel(env, 'POST', `/encomendas/${x.encomenda}/reembolso`, { por: 'loja@painel' });
+  assert.equal(outra.status, 409);
+  assert.deepEqual(outra.json, { erro: 'Esta encomenda já foi reembolsada.' });
+  // a chave sem a permissão dos reembolsos
+  const y = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ email: 'rui@exemplo.pt' }) }));
+  await webhook(worker, env, eventoDaSessao('completed', y.encomenda, y.sessao, { paga: true, pi: 'pi_y' }));
+  rede.stripe.falhas.reembolso = () => Response.json({ error: { message: 'The provided key does not have the required permissions' } }, { status: 403 });
+  const semPermissao = await painel(env, 'POST', `/encomendas/${y.encomenda}/reembolso`, { por: 'loja@painel' });
+  assert.equal(semPermissao.status, 409);
+  assert.match(semPermissao.json.erro, /não tem a permissão dos reembolsos/);
+  // um pagamento que chegou a uma encomenda anulada também se devolve
+  rede.stripe.falhas.reembolso = null;
+  const z = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ email: 'zeca@exemplo.pt' }) }));
+  rede.stripe.falhas.expirar = () => Response.json({ error: { message: 'pago' } }, { status: 400 });
+  await painel(env, 'POST', `/encomendas/${z.encomenda}/estado`, { estado: 'anulada', por: 'loja@painel', avisar: false });
+  await webhook(worker, env, eventoDaSessao('completed', z.encomenda, z.sessao, { paga: true, pi: 'pi_z' }));
+  assert.equal((await painel(env, 'POST', `/encomendas/${z.encomenda}/reembolso`, { por: 'loja@painel' })).status, 200);
+  assert.ok(env.EMAIL.enviados.some((m) => m.to === LOJA_EMAIL && /Pagamento numa encomenda anulada/.test(m.subject)));
+});
+
+test('o reembolso: uma encomenda marcada «paga» à mão (com o PaymentIntent de um Multibanco por pagar) não se reembolsa pela Stripe', async () => {
+  rede = redeFalsa();
+  const env = envWorker();
+  const x = await registar(worker, env);
+  await webhook(worker, env, eventoDaSessao('completed', x.encomenda, x.sessao, { pi: 'pi_mb', metodo: 'multibanco' }));
+  const marcada = await painel(env, 'POST', `/encomendas/${x.encomenda}/estado`, { estado: 'paga', por: 'loja@painel', avisar: false });
+  assert.equal(marcada.status, 200, marcada.texto);
+  assert.equal(marcada.json.estado, 'paga');
+  assert.equal(marcada.json.stripe.payment_intent, 'pi_mb');
+  const r = await painel(env, 'POST', `/encomendas/${x.encomenda}/reembolso`, { por: 'loja@painel' });
+  assert.equal(r.status, 409);
+  assert.deepEqual(r.json, { erro: 'Esta encomenda não foi paga pela Stripe: não há nada a reembolsar.' });
+  assert.equal(rede.stripe.reembolsos.length, 0, 'a Stripe nem é chamada');
+});
