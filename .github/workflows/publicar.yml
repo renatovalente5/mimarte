@@ -4,10 +4,12 @@
 #
 # Cada envio para a main constrói o site: o desenho «Linho» (a proposta B, escolhida pela Diana a 3 dez 2026) na raiz;
 # os endereços das propostas que ela recebeu (/propostas/b/… e /propostas/c/…) levam à mesma página na raiz. AINDA SEM
-# IR PARA O GOOGLE (noindex) e sem pagamentos: faltam a identificação de quem vende (firma, NIF, morada, email), o
-# prazo e os portes, e a conta Stripe. Até lá, o finalizar confere tudo e acaba numa janela de pré-visualização e o que
-# a marca ainda não disse aparece «[por confirmar: …]». Quando houver: --producao aqui (a falta desses dados pára a
-# publicação).
+# IR PARA O GOOGLE (noindex): falta a identificação de quem vende (firma, NIF, morada, email). Quando houver:
+# --producao aqui (a falta desses dados pára a publicação).
+#
+# Os PAGAMENTOS (desde 10 dez 2026, com a conta a sério da Stripe da Diana): o build leva o Worker das encomendas
+# (docs/ENCOMENDAS.md), e o «Conferir o que sai» pára a publicação se ele faltar. Sem ele, o «Encomendar e pagar» só
+# abria a pré-visualização.
 #
 # O PAINEL (backoffice.mimartebaby.pt) grava no main e acompanha as corridas deste workflow: o job «publicar» acabado
 # bem quer dizer «publicado»; as razões de uma publicação parada são as anotações ::error do gerador.
@@ -59,7 +61,7 @@ jobs:
       - name: Testar
         run: node scripts/testar.mjs
       - name: Construir o site
-        run: sh scripts/construir.sh "" https://mimartebaby.pt
+        run: sh scripts/construir.sh "" https://mimartebaby.pt https://mimarte-encomendas.renato-lima-valente-dcb.workers.dev
       - name: Conferir o que sai
         run: |
           set -euo pipefail
@@ -73,6 +75,7 @@ jobs:
             [ -f "$f" ] || continue
             grep -q '"@type":"BreadcrumbList"' "$f" || { echo "$f: sem o caminho da página para o Google (BreadcrumbList)"; exit 1; }
           done
+          grep -qF 'data-api="https://mimarte-encomendas.renato-lima-valente-dcb.workers.dev"' _site/index.html || { echo "falta o Worker das encomendas (--api): o botão de pagar não ia funcionar"; exit 1; }
           grep -q 'data-base=""' _site/index.html || { echo "o site está na raiz do domínio (data-base vazio)"; exit 1; }
           grep -q 'content="https://mimartebaby.pt/' _site/index.html || { echo "a imagem de partilha tem de ser do domínio"; exit 1; }
           grep -q 'url=/loja/' _site/propostas/c/loja/index.html || { echo "o endereço antigo /propostas/c/loja/ tem de levar a /loja/"; exit 1; }
