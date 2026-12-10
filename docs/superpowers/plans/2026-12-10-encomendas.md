@@ -37,7 +37,7 @@ tarefa: o plano só diz o que muda.
 
 ---
 
-### Tarefa 1: O catálogo publicado leva o que o Worker precisa, e o contrato
+### Task 1: O catálogo publicado leva o que o Worker precisa, e o contrato
 
 **Files:**
 - Modify: `src/build.mjs` (o objeto `dadosBrowser`, ~linha 146)
@@ -53,7 +53,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 4:** escrever `docs/ENCOMENDAS.md` a partir do da Chama & Calma e do §§1–6 do desenho: o pedido do `/checkout` (as linhas do carrinho como o `site.js` as guarda: `{ slug, qtd, opcoes, tecido, detalhes, linha, laco, renda, texto, data, notas }`), as respostas, `GET /encomenda`, `desistir`, a forma da encomenda (cada linha guarda `slug`, `nome`, `qtd`, a escolha tal como veio, `resumo` das regras, `unitario_cents`, `total_cents`), os estados sem `pronta`/`entregue`, as rotas do painel, os emails, as vars e segredos. Sem códigos nem descontos.
 - [ ] **Step 5:** `node scripts/testar.mjs` → tudo verde. Commit.
 
-### Tarefa 2: A base do Worker (encomenda, estados, catálogo, objetos)
+### Task 2: A base do Worker (encomenda, estados, catálogo, objetos)
 
 **Files:**
 - Create (copiados de `chama-e-calma/worker/encomendas/` e adaptados): `worker/encomendas/{package.json,http.js,objecto.js,encomenda.js,catalogo.js,README.md}`
@@ -69,7 +69,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** copiar e adaptar (tirar `codigo.js`, os descontos, `pronta`/`entregue`, `ENTREGAS_SEM_CTT`; o `CODIGOS` sai do `objecto.js`). `criarEncomenda` guarda `zona`, `portes_cents`, `subtotal_cents`, `total_cents`, `unidades` e as linhas da Tarefa 3.
 - [ ] **Step 4:** testes verdes. Commit.
 
-### Tarefa 3: A validação com as regras do site
+### Task 3: A validação com as regras do site
 
 **Files:**
 - Create: `worker/encomendas/validar.js`
@@ -96,7 +96,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** escrever `validarPedido`: limpar o texto como na Chama & Calma (`limpar`), passar cada linha por `linhaDoCarrinho` (o erro das regras vira `ErroDoPedido` com `campo` e `linha`), conferir a data contra `hoje`, somar, portes com `portesDe(catalogo, zona, linhas, catalogo.produtos)` (`null` → o erro da Europa). O total do site compara-se no `index.js` (Tarefa 4), não aqui.
 - [ ] **Step 4:** verdes. Commit.
 
-### Tarefa 4: A Stripe, o `/checkout`, a página «obrigado» e o webhook
+### Task 4: A Stripe, o `/checkout`, a página «obrigado» e o webhook
 
 **Files:**
 - Create: `worker/encomendas/{stripe.js,index.js}`
@@ -111,7 +111,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** copiar `stripe.js` e `index.js` sem os cupões e sem `codigo.js`; `ALLOWED_ORIGINS` e `SITE_URL` da config; o 503 sem chave.
 - [ ] **Step 4:** `node --test test/*.test.mjs` verde. Commit.
 
-### Tarefa 5: Os emails e as rotas do painel
+### Task 5: Os emails e as rotas do painel
 
 **Files:**
 - Create: `worker/encomendas/{email.js,email-html.js,painel.js}`, `assets/marca/logo-email.png` (PNG do logótipo do site, 2× para ~180 px de largura)
@@ -125,7 +125,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** copiar e adaptar (as frases por «você», nunca «Combino consigo»; «Enviámos a sua encomenda pelos CTT»).
 - [ ] **Step 4:** verdes. Commit.
 
-### Tarefa 6: O site fala com o Worker
+### Task 6: O site fala com o Worker
 
 **Files:**
 - Modify: `src/build.mjs` (`--api=` → `<html data-api>`; o `src/layout.mjs` escreve-o), `src/paginas.mjs` (`finalizar`: a janela de pré-visualização só sem `--api`; `obrigado`: o bloco da encomenda e do Multibanco, a «nota-previa» só sem `--api`; `min` nos dois campos de data), `assets/js/site.js` (`ligarFinalizar`, uma função nova `ligarObrigado`), `assets/css/site.css`
@@ -139,7 +139,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** implementar como na Chama & Calma (`site.js` dela: o `fetch` ao `/checkout`, o `desistir`, o «obrigado»), com as linhas do carrinho da mim'arte e os campos do formulário que já existem (`nome`, `email`, `telemovel`, `zona`, `morada`, `cp`, `localidade`, `nif`, `pagamento`).
 - [ ] **Step 4:** `node scripts/testar.mjs && node scripts/testar-pagar.mjs` verdes; capturas do «Finalizar» e do «obrigado» no telemóvel e no computador conferidas. Commit.
 
-### Tarefa 7: O ecrã «Encomendas» do backoffice
+### Task 7: O ecrã «Encomendas» do backoffice
 
 **Files (em `~/Websites/mimarte-painel`, ramo `encomendas`):** os do commit `d3bf25c` da Chama & Calma: `src/admin/rotas-encomendas.js`, `estatico/js/ecras/{encomendas,encomenda}.js`, `estatico/js/app.js` (menu), `estatico/css/painel.css`, `src/saude.js`, `fixtures/encomendas/*.json`, `scripts/test-encomendas.mjs` (e entrar no `testar-tudo.mjs`), `wrangler.toml` (`ENCOMENDAS_URL`), `README.md`, `docs/PLANO.md`.
 
@@ -151,7 +151,7 @@ tarefa: o plano só diz o que muda.
 - [ ] **Step 3:** portar do `d3bf25c` (frases por «tu»; sem `pronta`/`entregue`; sem códigos).
 - [ ] **Step 4:** `npm test` do painel verde (a bateria inteira, sozinha). Commit no ramo. NÃO publicar.
 
-### Tarefa 8: O ensaio de ponta a ponta na «Área restrita de Mimarte»
+### Task 8: O ensaio de ponta a ponta na «Área restrita de Mimarte»
 
 **Files:**
 - Modify: `worker/encomendas/wrangler.toml` (a sério + `[env.ensaio]`, como o da Chama & Calma: KV e objetos próprios, `SITE_URL = "http://127.0.0.1:8993"`, `CATALOGO_URL` para o catálogo do site de ensaio servido no mesmo sítio, `ALLOWED_ORIGINS`, `ENSAIO = "1"`, `FROM_EMAIL = "encomendas@mimartebaby.pt"`)
