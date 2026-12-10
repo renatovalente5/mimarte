@@ -1,0 +1,9 @@
+{
+  "name": "mimarte-encomendas",
+  "private": true,
+  "type": "module",
+  "description": "O Worker das encomendas da mim'arte (Cloudflare). Sem dependências: fetch puro; as contas vêm de src/lib/regras.mjs.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

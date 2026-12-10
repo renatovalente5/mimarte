@@ -1,0 +1,206 @@
+{
+  "contrato": 1,
+  "versao": "c3c3636dd7",
+  "loja": {
+    "nome": "mim'arte",
+    "prazo": "cerca de 3 semanas (4 a 5 nas encomendas maiores)",
+    "pagamentos": [
+      "mbway",
+      "multibanco",
+      "cartao"
+    ],
+    "empresa": {
+      "nome": "Ateliê de Ensaio, Lda.",
+      "nif": "500000000",
+      "email": "loja@exemplo.pt"
+    }
+  },
+  "produtos": {
+    "almofada-nuvem": {
+      "nome": "Almofada nuvem",
+      "preco": 26,
+      "categoria": "caminha",
+      "volumoso": false,
+      "opcoes": [],
+      "personalizacao": null,
+      "escolhas": [
+        "tecido",
+        "linha"
+      ],
+      "foto": "/assets/img/almofada-nuvem-1-97da0dcfe4-360.webp",
+      "url": "/loja/caminha/almofada-nuvem/"
+    },
+    "protetor-de-grades": {
+      "nome": "Protetor de grades",
+      "preco": 48,
+      "categoria": "caminha",
+      "volumoso": true,
+      "opcoes": [
+        {
+          "id": "folho",
+          "nome": "Acabamento",
+          "valores": [
+            {
+              "nome": "Sem folho",
+              "suplemento": 0
+            },
+            {
+              "nome": "Com folho",
+              "suplemento": 4
+            }
+          ]
+        }
+      ],
+      "personalizacao": null,
+      "escolhas": [
+        "tecido",
+        "detalhes"
+      ],
+      "foto": "/assets/img/protetor-de-grades-1-964ba315df-360.webp",
+      "url": "/loja/caminha/protetor-de-grades/"
+    },
+    "colcha-dupla-face": {
+      "nome": "Colcha dupla face",
+      "preco": 58,
+      "categoria": "caminha",
+      "volumoso": true,
+      "opcoes": [
+        {
+          "id": "tamanho",
+          "nome": "Tamanho",
+          "valores": [
+            {
+              "nome": "Berço, 60×120 cm",
+              "suplemento": 0
+            },
+            {
+              "nome": "Mini berço, 50×80 cm",
+              "suplemento": -17
+            }
+          ]
+        }
+      ],
+      "personalizacao": {
+        "tipo": "bordado",
+        "incluida": false,
+        "suplemento": 3,
+        "rotulo": "Nome a bordar",
+        "max": 22
+      },
+      "escolhas": [
+        "tecido",
+        "detalhes",
+        "linha"
+      ],
+      "foto": "/assets/img/colcha-dupla-face-1-0da67ad198-360.webp",
+      "url": "/loja/caminha/colcha-dupla-face/"
+    },
+    "vela-de-batismo": {
+      "nome": "Vela de batismo",
+      "preco": 28,
+      "categoria": "batismo",
+      "volumoso": false,
+      "opcoes": [],
+      "personalizacao": {
+        "tipo": "acrilico",
+        "incluida": true,
+        "rotulo": "Nome",
+        "max": 22,
+        "obrigatoria": true,
+        "data": true
+      },
+      "escolhas": [
+        "laco"
+      ],
+      "foto": "/assets/img/vela-de-batismo-1-bd72a8ac4b-360.webp",
+      "url": "/loja/batismo/vela-de-batismo/"
+    }
+  },
+  "tecidos": [
+    {
+      "id": "musselina-branca",
+      "nome": "Musselina branca",
+      "cor": "#BDC2BE",
+      "img": "/assets/img/tecido-musselina-branca-8fdd609745-160.webp",
+      "img2": "/assets/img/tecido-musselina-branca-8fdd609745-320.webp"
+    },
+    {
+      "id": "musselina-cru",
+      "nome": "Musselina cru",
+      "cor": "#C6C3B4",
+      "img": "/assets/img/tecido-musselina-cru-523aaa0b83-160.webp",
+      "img2": "/assets/img/tecido-musselina-cru-523aaa0b83-320.webp"
+    }
+  ],
+  "detalhes": [
+    {
+      "id": "combinar",
+      "nome": "A combinar com o tecido",
+      "cor": null,
+      "img": null
+    },
+    {
+      "id": "musselina-branca",
+      "nome": "Branca",
+      "cor": "#BDC2BE",
+      "img": "/assets/img/tecido-musselina-branca-8fdd609745-160.webp"
+    }
+  ],
+  "linhas": [
+    {
+      "id": "combinar",
+      "nome": "A combinar com o tecido",
+      "cor": null
+    },
+    {
+      "id": "bege",
+      "nome": "Bege",
+      "cor": "#C9B59A"
+    }
+  ],
+  "lacos": [
+    {
+      "id": "amarelo-pastel",
+      "nome": "Amarelo pastel",
+      "cor": "#E9D4B9",
+      "img": "/assets/img/batismo-laco-amarelo-pastel-ff9546c967-160.webp"
+    },
+    {
+      "id": "verde-oliva",
+      "nome": "Verde-oliva",
+      "cor": "#AE9E7A",
+      "img": "/assets/img/batismo-laco-verde-oliva-0ec488c423-160.webp"
+    }
+  ],
+  "rendas": [
+    {
+      "id": "renda-1",
+      "nome": "Renda 1",
+      "img": "/assets/img/batismo-renda-1-8875e1c393-160.webp"
+    },
+    {
+      "id": "renda-2",
+      "nome": "Renda 2",
+      "img": "/assets/img/batismo-renda-2-d7058027e6-160.webp"
+    }
+  ],
+  "folhos": {},
+  "entrega": {
+    "porConfirmar": true,
+    "transportadora": "CTT",
+    "zonas": [
+      {
+        "id": "pt",
+        "nome": "Portugal",
+        "portes": 6,
+        "portesVolume": 8.5
+      },
+      {
+        "id": "europa",
+        "nome": "Outro país da Europa",
+        "portes": null
+      }
+    ]
+  },
+  "instagram": "mimarte.geral"
+}
