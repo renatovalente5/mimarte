@@ -33,6 +33,8 @@ import { BOTAO_ENCOMENDA } from '../../legal-comum/src/encomenda.mjs';
 export { Encomenda, Contador } from './objecto.js';
 
 const JANELA_DE_REENTREGA_SEGUNDOS = 3600;   // até quando vale pedir à Stripe que reentregue
+/* A reserva de um aviso (enc.avisando) deixa de valer ao fim disto: a entrega que a fez morreu antes de gravar. */
+const RESERVA_MS = 120_000;
 // O aviso ao cliente sem pagamento («Falta pagar»), com o travão por endereço (podeAvisarCliente).
 const TRAVADOS = Object.freeze(['porPagar']);
 /* O que o avisar() diz quando NADA saiu para o cliente por falta de condições (sem a ligação ao email, sem remetente,
@@ -302,13 +304,32 @@ async function webhook(request, env) {
      falha: na reentrega, só se repete o destinatário que falhou (o outro não recebe o mesmo email duas vezes). O «Falta
      pagar» tem o travão por endereço, e só conta quando SAI: se nada saiu (sem a ligação ao email, sem remetente, sem
      referência, ou a Cloudflare recusou), devolve-se o que se contou. Quando nada saiu por falta de condições, também
-     não se grava como mandado: um evento seguinte (outro requires_action, ou a sessão a completar-se) ainda o manda. */
+     não se grava como mandado: um evento seguinte (outro requires_action, ou a sessão a completar-se) ainda o manda.
+     A RESERVA: duas entregas ao mesmo tempo (no Multibanco, o requires_action e a sessão completa chegam no mesmo
+     segundo) liam as duas «ainda não foi» e o cliente recebia o «Falta pagar» duas vezes (visto no ensaio de 10 dez).
+     Antes de mandar, a entrega reserva o aviso na encomenda (enc.avisando, numa escrita que confere a versão: só uma
+     ganha); a outra vê a reserva e não manda. A reserva sai quando o resultado se grava (ou quando nada saiu), e uma
+     que ficou (a entrega morreu a meio) deixa de valer ao fim de RESERVA_MS. */
+  const largarReserva = (x, aviso) => {
+    if (!x.avisando) return;
+    delete x.avisando[aviso];
+    if (!Object.keys(x.avisando).length) delete x.avisando;
+  };
   let enviou = false;
   let porMandar = false;
   for (const aviso of r.avisos) {
-    const actual = (await lerEncomenda(env, id)) || r.enc;
+    const reservaEm = agoraISO();
+    const reserva = await alterarEncomenda(env, id, (x) => {
+      const feito = x.avisos && x.avisos[aviso];
+      if (feito && !falhou(feito)) return { parar: true, saltar: true };
+      const outra = x.avisando && x.avisando[aviso];
+      if (outra && Date.now() - Date.parse(outra) < RESERVA_MS) return { parar: true, saltar: true };
+      x.avisando = { ...(x.avisando || {}), [aviso]: reservaEm };
+      return {};
+    }, { em: reservaEm });
+    if (!reserva.enc || reserva.saltar) continue;
+    const actual = reserva.enc;
     const anterior = actual.avisos && actual.avisos[aviso];
-    if (anterior && !falhou(anterior)) continue;
     const extras = { origem: 'stripe' };
     if (anterior) extras.so = { cliente: anterior.cliente === 'falhou', loja: anterior.loja === 'falhou' };
     const paraCliente = !extras.so || extras.so.cliente;
@@ -320,9 +341,13 @@ async function webhook(request, env) {
     }
     const resultado = await avisar(env, aviso, actual, extras);
     if (contou && (NAO_SAIU.includes(resultado.cliente) || resultado.cliente === 'falhou')) await devolverAviso(env, email);
-    if (TRAVADOS.includes(aviso) && NAO_SAIU.includes(resultado.cliente)) { porMandar = true; continue; }
+    if (TRAVADOS.includes(aviso) && NAO_SAIU.includes(resultado.cliente)) {
+      porMandar = true;
+      await alterarEncomenda(env, id, (x) => { largarReserva(x, aviso); return {}; });
+      continue;
+    }
     const juntos = juntarAvisos(anterior, resultado);
-    await alterarEncomenda(env, id, (x) => { x.avisos = { ...(x.avisos || {}), [aviso]: juntos }; return {}; });
+    await alterarEncomenda(env, id, (x) => { x.avisos = { ...(x.avisos || {}), [aviso]: juntos }; largarReserva(x, aviso); return {}; });
     if (falhou(juntos)) {
       console.error('EMAIL NÃO ENVIADO', aviso, id, JSON.stringify(juntos), '— 500 para a Stripe reentregar');
       return new Response('emails por enviar', { status: 500 });

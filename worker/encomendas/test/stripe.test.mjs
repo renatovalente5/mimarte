@@ -210,6 +210,37 @@ test('o «Falta pagar» que não se mandou: um evento da SESSÃO (completed sem 
   assert.equal(emails().length, 1);
 });
 
+test('duas entregas AO MESMO TEMPO (o ensaio de 10 dez: o requires_action e a sessão completa no mesmo segundo) mandam o «Falta pagar» UMA vez; uma reserva que ficou (a entrega morreu a meio) deixa de valer', async () => {
+  const { env, encomenda, sessao, ler, emails } = await pendente(pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(sessao, { paga: false, pi: 'pi_mb' });
+  // o email da 1.ª entrega fica a meio (a Cloudflare demora) até a 2.ª chegar ao mesmo ponto
+  const real = env.EMAIL.send.bind(env.EMAIL);
+  let soltar, chegou;
+  const portao = new Promise((r) => { soltar = r; });
+  const aMeio = new Promise((r) => { chegou = r; });
+  env.EMAIL.send = async (msg) => { chegou(); await portao; return real(msg); };
+  const primeira = webhook(worker, env, eventoMultibanco(encomenda, { pi: 'pi_mb', id: 'evt_ra' }));
+  await aMeio;
+  const segunda = webhook(worker, env, eventoDaSessao('completed', encomenda, sessao, { pi: 'pi_mb', metodo: 'multibanco', id: 'evt_cs' }));
+  await new Promise((r) => setTimeout(r, 30));
+  soltar();
+  const [a, b] = await Promise.all([primeira, segunda]);
+  assert.equal(a.status, 200, a.texto);
+  assert.equal(b.status, 200, b.texto);
+  assert.deepEqual(assuntos(emails()), [`${CLIENTE} | Falta pagar: referência Multibanco da encomenda ${encomenda}`], 'um email só');
+  const enc = await ler();
+  assert.equal(enc.avisos.porPagar.cliente, 'enviado');
+  assert.equal(enc.avisando, undefined, 'a reserva sai quando o resultado se grava');
+  // uma reserva velha (a entrega que a fez morreu antes de mandar): a entrega seguinte manda
+  env.EMAIL.send = real;
+  const x = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  const { alterarEncomenda } = await import('../encomenda.js');
+  await alterarEncomenda(env, x.encomenda, (e) => { e.avisando = { porPagar: new Date(Date.now() - 10 * 60_000).toISOString() }; return {}; });
+  assert.equal((await webhook(worker, env, eventoMultibanco(x.encomenda, { pi: 'pi_mb2', id: 'evt_velha' }))).status, 200);
+  assert.equal(emails().filter((m) => m.subject.includes(x.encomenda)).length, 1, 'a reserva velha não trava o email');
+  assert.equal((await lerDoObjecto(env, x.encomenda)).avisando, undefined);
+});
+
 test('devolverAviso: o contador dos «Falta pagar» devolve um (e nunca fica abaixo de zero)', async () => {
   const env = envWorker();
   for (let i = 0; i < MAX_EMAILS_POR_PAGAR; i++) assert.equal(await podeAvisarCliente(env, 'a@exemplo.pt'), true);
