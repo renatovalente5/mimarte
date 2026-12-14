@@ -110,7 +110,7 @@ ${identificacao(e)}
   <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas. Não usamos cookies nem estatísticas.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'github', pagamentos: 'stripe', instagram: true, facebookPage: true, whatsapp: Boolean(loja.whatsapp) }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', pagamentos: 'stripe', instagram: true, facebookPage: true, whatsapp: Boolean(loja.whatsapp) }, { formato: 'lista' })}
 <h2>Os seus direitos</h2>
 ${direitosHtml({ email: e.email || '[por confirmar: email]' })}`,
     "Política de privacidade da mim'arte.", { indexar: false }),

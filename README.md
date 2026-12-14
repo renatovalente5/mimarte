@@ -3,7 +3,8 @@
 Site da **mim'arte** (@mimarte.geral): enxoval de bebé e batismos feitos à mão pela Tânia e pela Diana, com o
 tecido, as cores e o nome à escolha.
 
-- No ar: https://mimartebaby.pt/ (GitHub Pages; noindex e sem pagamentos até haver os dados legais e a Stripe).
+- No ar: https://mimartebaby.pt/ (desde 14 dez 2026 num Worker da Cloudflare só de ficheiros, `mimarte-site`, na rota
+  `mimartebaby.pt/*`; antes o GitHub Pages, que uma loja não pode usar). Noindex até haver os dados legais.
   O desenho é o «Linho» (a proposta B, escolhida a 3 dez 2026); os endereços das propostas que a Diana recebeu
   (`/propostas/b/…`, `/propostas/c/…`) levam à mesma página na raiz (`src/reencaminhar.mjs`).
 - Conteúdo, que o painel também edita: `content/` (a loja, o catálogo com as categorias, os tecidos, as cores dos
