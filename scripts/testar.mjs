@@ -12,11 +12,12 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
-import { portesPT, fotosDoFolho, whatsappUrl } from '../src/util.mjs';
+import { portesPT, fotosDoFolho, whatsappUrl, telefoneBonito } from '../src/util.mjs';
+import { paginasDeTexto } from '../src/textos.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
-import { BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
+import { BOTAO_ENCOMENDA, notaChamada } from '../legal-comum/index.mjs';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
@@ -324,6 +325,14 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
     rmSync(RAIZ + SEM, { recursive: true, force: true });
     rmSync(RAIZ + COM, { recursive: true, force: true });
   }
+}
+
+// 14. O custo da chamada (DL 59/2021, art. 3.º) junto de CADA número que se vê: o WhatsApp dos Contactos mostra o número
+//     (o botão do menu e o chat não, e esses não precisam), e por isso leva a nota dele logo a seguir.
+if (loja.whatsapp) {
+  const contactos = paginasDeTexto(loja).find((p) => p.caminho === '/contactos/');
+  const nota = new RegExp(`${telefoneBonito(loja.whatsapp)}<small class="nota-chamada">([^<]+)</small>`).exec(contactos?.corpo ?? '');
+  conferir(Boolean(nota) && nota[1] === notaChamada(loja.whatsapp, { frase: 'com-a' }), 'Contactos: o número do WhatsApp à vista leva a nota do custo da chamada logo a seguir');
 }
 
 console.log(`${ok} testes certos${falhas.length ? `, ${falhas.length} falhas:\n - ` + falhas.join('\n - ') : ''}`);

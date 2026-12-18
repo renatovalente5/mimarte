@@ -569,6 +569,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .cartao-contacto { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 4px; background: var(--superficie); border: 1px solid var(--linha); text-decoration: none; }
 .cartao-contacto span:nth-child(2) { display: grid; color: var(--tinta-2); }
 .cartao-contacto strong { color: var(--tinta); }
+/* o custo da chamada, junto do número (DL 59/2021, art. 3.º) */
+.cartao-contacto .nota-chamada { font-size: .8rem; color: var(--tinta-3); }
 .cartao-contacto__icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: var(--rosa); color: var(--tinta); }
 .obrigado__icone { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--rosa); color: var(--acento); margin-bottom: 18px; }
 .obrigado__icone .icone { width: 30px; height: 30px; }

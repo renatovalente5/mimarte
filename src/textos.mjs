@@ -4,7 +4,7 @@
 // Reclamações só no rodapé, discreto.
 import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
-  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL,
+  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada,
 } from '../legal-comum/index.mjs';
 import { url, esc, icone, porConfirmar, instagramDM, portesPT, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
 
@@ -33,6 +33,10 @@ export function paginasDeTexto(loja) {
   const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
   const pp = portesPT(loja);
   const pelos = esc(ent.transportadora);
+  // O número do WhatsApp aparece à vista nos Contactos, e por isso leva o custo da chamada junto dele
+  // (DL 59/2021, art. 3.º). Um número que a legal-comum não reconhece pára a construção: sem nota certa, não se publica.
+  const notaWhatsapp = loja.whatsapp ? notaChamada(loja.whatsapp, { frase: 'com-a' }) : '';
+  if (loja.whatsapp && !notaWhatsapp) throw new Error(`O número do WhatsApp (${loja.whatsapp}) não é um número português reconhecido: sem ele não há nota do custo da chamada.`);
   const notaExemplo = ent.porConfirmar ? `<p class="nota-previa">${porConfirmar(`a divisão dos portes entre ${pp.normal} € e ${pp.grande} €; os valores são os do Instagram`)}</p>` : '';
 
   const contactos = {
@@ -43,7 +47,7 @@ export function paginasDeTexto(loja) {
   <h1>Contactos</h1>
   <p class="pagina-topo__frase">Para uma peça especial, uma dúvida sobre tecidos ou um batismo, fale connosco. Respondemos assim que possível.</p>
   <div class="cartoes-contacto">
-    ${loja.whatsapp ? `<a class="cartao-contacto" href="${whatsappUrl(loja.whatsapp)}" ${FORA}><span class="cartao-contacto__icone">${icone('whatsapp')}</span><span><strong>WhatsApp</strong>${esc(telefoneBonito(loja.whatsapp))}</span>${icone('seta', 'icone icone--p')}</a>` : ''}
+    ${loja.whatsapp ? `<a class="cartao-contacto" href="${whatsappUrl(loja.whatsapp)}" ${FORA}><span class="cartao-contacto__icone">${icone('whatsapp')}</span><span><strong>WhatsApp</strong>${esc(telefoneBonito(loja.whatsapp))}<small class="nota-chamada">${esc(notaWhatsapp)}</small></span>${icone('seta', 'icone icone--p')}</a>` : ''}
     <a class="cartao-contacto" href="${instagramDM(loja.instagram)}" ${FORA}><span class="cartao-contacto__icone">${icone('instagram')}</span><span><strong>Mensagem no Instagram</strong>@${esc(loja.instagram)}</span>${icone('seta', 'icone icone--p')}</a>
     <div class="cartao-contacto"><span class="cartao-contacto__icone">${icone('mensagem')}</span><span><strong>Email</strong>${emailOu}</span></div>
   </div>
