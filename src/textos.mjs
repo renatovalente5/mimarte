@@ -6,7 +6,7 @@ import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM, portesPT, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
@@ -25,13 +25,14 @@ function texto(caminho, titulo, frase, html, descricao, { indexar = true } = {})
   };
 }
 
-export function paginasDeTexto(loja) {
+export function paginasDeTexto(loja, lista = []) {
   const e = loja.empresa;
   const ent = loja.entrega;
   const meios = loja.pagamentos.meios;
   const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
   const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
   const pp = portesPT(loja);
+  const grandes = pecasGrandes(lista);
   const pelos = esc(ent.transportadora);
   // O número do WhatsApp aparece à vista nos Contactos, e por isso leva o custo da chamada junto dele
   // (DL 59/2021, art. 3.º). Um número que a legal-comum não reconhece pára a construção: sem nota certa, não se publica.
@@ -60,7 +61,7 @@ export function paginasDeTexto(loja) {
     texto('/envios-e-devolucoes/', 'Envios e devoluções', `Enviamos pelos ${pelos} para Portugal e para a Europa.`, `
 <h2>Portes</h2>
 <ul>
-  <li>Portugal: ${pp.normal} €, ou ${pp.grande} € quando a encomenda leva peças grandes (colchas, protetor de grades, ninho, capa de muda fraldas, almofada de amamentação ou caixa de batismo).</li>
+  <li>Portugal: ${pp.normal} €, ou ${pp.grande} € quando a encomenda leva peças grandes${grandes ? ` (${esc(grandes)})` : ''}.</li>
   <li>Restante Europa: sob consulta. Fale connosco antes de encomendar e dizemos-lhe o valor.</li>
 </ul>
 ${notaExemplo}

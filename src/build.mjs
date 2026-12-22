@@ -178,7 +178,7 @@ writeFileSync(SAIDA + 'assets/dados/catalogo.json', JSON.stringify(dadosBrowser)
 const paginas = [
   P.inicio(d), P.loja(d), ...aVenda.categorias.map((c) => P.loja(d, c.id)), ...lista.map((p) => P.produto(d, p)),
   P.batismo(d), P.tecidos(d), P.sobre(d), P.comoEncomendar(d),
-  P.carrinho(d), P.finalizar(d), P.obrigado(d), ...paginasDeTexto(loja), P.naoEncontrada(d),
+  P.carrinho(d), P.finalizar(d), P.obrigado(d), ...paginasDeTexto(loja, lista), P.naoEncontrada(d),
 ];
 const frases = [];
 for (const pg of paginas) {

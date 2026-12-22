@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, FORA, redesDe, fotosDoFolho, API } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -445,6 +445,7 @@ ${(S.valores || []).length ? `<section class="seccao"><div class="contentor">
 export function comoEncomendar(d) {
   const C = d.paginas.como;
   const M = marcadoresDe(d.loja);
+  const grandes = pecasGrandes(d.lista);
   return {
     caminho: '/como-encomendar/', id: 'como', titulo: C.titulo || 'Como encomendar', classe: 'pg-como', fontes: [FICHEIROS.como],
     descricao: C.descricao || C.frase || '',
@@ -454,7 +455,7 @@ export function comoEncomendar(d) {
   <div class="portes">
     <h2>Portes</h2>
     <ul role="list">
-      <li><strong>Portugal</strong><span>${portesPT(d.loja).normal}&nbsp;€, ou ${portesPT(d.loja).grande}&nbsp;€ com peças grandes (colchas, ninho, almofada de amamentação)</span></li>
+      <li><strong>Portugal</strong><span>${portesPT(d.loja).normal}&nbsp;€, ou ${portesPT(d.loja).grande}&nbsp;€ com peças grandes${grandes ? ` (${esc(grandes)})` : ''}</span></li>
       <li><strong>Restante Europa</strong><span>Sob consulta: fale connosco antes de encomendar</span></li>
     </ul>
     ${d.loja.entrega.porConfirmar ? `<p>${porConfirmar(`a divisão dos portes entre ${portesPT(d.loja).normal} € e ${portesPT(d.loja).grande} €`)}</p>` : ''}

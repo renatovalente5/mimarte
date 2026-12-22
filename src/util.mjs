@@ -36,6 +36,13 @@ export function portesPT(loja) {
   return { normal: n(normal), grande: n(typeof z.portesVolume === 'number' ? z.portesVolume : normal) };
 }
 
+/** As peças que pagam os portes das grandes («Peça grande» na ficha), como os textos as escrevem: «colcha dupla face,
+ *  protetor de grades ou ninho almofadado». Saem das fichas, como no carrinho: o texto diz sempre o que se cobra. */
+export function pecasGrandes(lista) {
+  const nomes = lista.filter((p) => p.volumoso).map((p) => p.nome.charAt(0).toLowerCase() + p.nome.slice(1));
+  return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} ou ${nomes.at(-1)}` : nomes.join('');
+}
+
 // ── Fotografias ──
 export const MANIFESTO = RAIZ + '.cache/imagens/manifesto.json';
 export const FOTOS = {};

@@ -12,7 +12,7 @@
   },
   "whatsapp": "351912981867",
   "entrega": {
-    "porConfirmar": true,
+    "porConfirmar": false,
     "transportadora": "CTT",
     "zonas": [
       {
