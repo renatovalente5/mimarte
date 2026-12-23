@@ -328,6 +328,15 @@ conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'se
 }
 
 // 14. O custo da chamada (DL 59/2021, art. 3.º) junto de CADA número que se vê: o WhatsApp dos Contactos mostra o número
+// 23 dez 2026: com o nome, a morada e o email de quem vende, o formulário de livre resolução já vai preenchido (é o que
+// a lei pede); se faltar um dos três, fica o modelo em branco, em vez de parar a construção.
+{
+  const formulario = (empresa) => paginasDeTexto({ ...loja, empresa }).find((p) => p.caminho === '/envios-e-devolucoes/').corpo.match(/<pre>([\s\S]*?)<\/pre>/)?.[1] ?? '';
+  const quem = { nome: 'Nome de Ensaio', nif: '500000000', morada: 'Terra de Ensaio', email: 'ensaio@exemplo.pt' };
+  conferir(formulario(quem).includes('Para Nome de Ensaio, Terra de Ensaio, ensaio@exemplo.pt:') && !formulario(quem).includes('['), 'devoluções: o formulário vai com o nome, a morada e o email de quem vende');
+  conferir(['nome', 'morada', 'email'].every((k) => formulario({ ...quem, [k]: null }).includes('Para [nome, endereço geográfico')), 'devoluções: sem um dos três, fica o modelo em branco');
+}
+
 //     (o botão do menu e o chat não, e esses não precisam), e por isso leva a nota dele logo a seguir.
 if (loja.whatsapp) {
   const contactos = paginasDeTexto(loja).find((p) => p.caminho === '/contactos/');

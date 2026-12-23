@@ -3,7 +3,7 @@
 // Regras do Renato: a identificação NÃO vai no rodapé (vai aqui: Contactos, Termos, Privacidade); o Livro de
 // Reclamações só no rodapé, discreto.
 import {
-  LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, BOTAO_ENCOMENDA,
+  LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada,
 } from '../legal-comum/index.mjs';
 import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
@@ -31,6 +31,8 @@ export function paginasDeTexto(loja, lista = []) {
   const meios = loja.pagamentos.meios;
   const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
   const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
+  // o modelo da lei com quem vende já escrito; enquanto faltar um dos três dados, em branco
+  const formulario = e.nome && e.morada && e.email ? formularioLivreResolucao(e) : FORMULARIO_LIVRE_RESOLUCAO;
   const pp = portesPT(loja);
   const grandes = pecasGrandes(lista);
   const pelos = esc(ent.transportadora);
@@ -76,7 +78,7 @@ ${notaExemplo}
 ${paragrafos(textoGarantia({ feitoAMao: true }))}
 <h2>Como pedir</h2>
 <p>Por <a href="${instagramDM(loja.instagram)}" ${FORA}>mensagem no Instagram</a> ou por email para ${emailOu}. Também pode usar este formulário:</p>
-<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>`, `Portes, prazos e devoluções na mim'arte: envios pelos ${ent.transportadora}; as peças com o nome são personalizadas.`, { indexar: false }),
+<pre>${esc(formulario)}</pre>`, `Portes, prazos e devoluções na mim'arte: envios pelos ${ent.transportadora}; as peças com o nome são personalizadas.`, { indexar: false }),
 
     texto('/termos/', 'Termos e condições', "As condições das compras na loja online da mim'arte.", `
 <h2>1. Quem vende</h2>
