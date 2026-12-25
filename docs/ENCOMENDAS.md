@@ -214,7 +214,8 @@ O painel só pode pedir estas transições (o Worker recusa as outras com 409):
 - `GET /painel/encomendas?estado=&desde=&ate=&q=&pagina=` → `{ encomendas: [resumo…], pagina, paginas, total }`.
   - Vêm as mais recentes primeiro.
   - O resumo leva: `encomenda`, `estado`, `zona`, `pagamento`, `total_cents`, `cliente.nome`, `cliente.telefone`,
-    `criada_em`, `actualizada_em`, `linhas: [{ nome, qtd }]` e `linhas_a_mais`.
+    `criada_em`, `actualizada_em`, `linhas: [{ nome, qtd, slug? }]` e `linhas_a_mais`. O `slug` é o da peça, e falta
+    nas encomendas de antes de 25 dez 2026.
   - O `q` procura no id, no nome, no email e no telefone, sem acentos nem maiúsculas.
 - `GET /painel/encomendas/<id>` → a encomenda inteira;
 - `POST /painel/encomendas/<id>/estado` `{ estado, nota?, por, avisar? }` → a encomenda depois de mudar.

@@ -4,7 +4,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
-import { ESTADOS, alterarEncomenda, mudarEstado, metadadosDe } from '../encomenda.js';
+import { ESTADOS, alterarEncomenda, mudarEstado, metadadosDe, resumoDeMetadados } from '../encomenda.js';
 import {
   envWorker, redeFalsa, pedir, webhook, bearer, registar, pedidoDoSite, clienteValido, linhaDoSite, velaDoSite, lerDoObjecto, eventoDaSessao,
   eventoReembolso, catalogoDeEnsaio, LOJA_EMAIL,
@@ -166,9 +166,9 @@ test('a lista: o resumo de cada encomenda (dos metadados), as mais recentes prim
   assert.deepEqual({ ...resumo, criada_em: 'x', actualizada_em: 'x' }, {
     encomenda: b.encomenda, estado: 'paga', zona: 'pt', pagamento: 'cartao', total_cents: 3200,
     cliente: { nome: 'José Conceição', telefone: '+351 935 555 444' }, criada_em: 'x', actualizada_em: 'x',
-    linhas: [{ nome: 'Almofada nuvem', qtd: 1 }], linhas_a_mais: 0,
+    linhas: [{ nome: 'Almofada nuvem', qtd: 1, slug: 'almofada-nuvem' }], linhas_a_mais: 0,
   });
-  assert.deepEqual(r.json.encomendas[0].linhas, [{ nome: 'Almofada nuvem', qtd: 1 }, { nome: 'Vela de batismo', qtd: 2 }]);
+  assert.deepEqual(r.json.encomendas[0].linhas, [{ nome: 'Almofada nuvem', qtd: 1, slug: 'almofada-nuvem' }, { nome: 'Vela de batismo', qtd: 2, slug: 'vela-de-batismo' }], 'a peça de cada linha: é dela a fotografia que o painel mostra');
   const ids = async (q) => (await painel(env, 'GET', `/encomendas?${q}`)).json.encomendas.map((e) => e.encomenda);
   assert.deepEqual(await ids('estado=paga'), [b.encomenda]);
   assert.deepEqual(await ids('estado=pendente'), [c.encomenda, a.encomenda]);
@@ -204,6 +204,11 @@ test('a lista: 200 por página, e uma encomenda com muitas linhas diz quantas fi
   assert.ok(new TextEncoder().encode(JSON.stringify(m)).length <= 1000);
   assert.equal(m.linhas.length + m.mais, 40);
   assert.ok(m.mais > 0);
+});
+
+test('a lista: uma encomenda de antes, com as linhas só com o nome e a quantidade, continua a ler-se', () => {
+  assert.deepEqual(resumoDeMetadados('order:MA-20261207-7K2Q9M', { estado: 'paga', linhas: [['Almofada nuvem', 1]] }).linhas, [{ nome: 'Almofada nuvem', qtd: 1 }]);
+  assert.deepEqual(metadadosDe({ linhas: [{ nome: 'Almofada nuvem', qtd: 2 }] }).linhas, [['Almofada nuvem', 2]], 'sem peça, não fica um texto vazio');
 });
 
 test('a ficha: a encomenda inteira (a do objeto, a de agora); um número desconhecido ou mal escrito, 404', async () => {

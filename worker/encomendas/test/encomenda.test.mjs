@@ -119,16 +119,16 @@ test('metadadosDe cabe em 1 024 bytes mesmo com muitas linhas; resumoDeMetadados
   assert.equal(m.estado, 'pendente');
   assert.equal(m.zona, 'pt');
   const r = resumoDeMetadados('order:MA-20261210-ABCDEF', m);
-  assert.deepEqual(r.linhas, [{ nome: 'Almofada nuvem', qtd: 2 }, { nome: 'Vela de batismo', qtd: 1 }]);
+  assert.deepEqual(r.linhas, [{ nome: 'Almofada nuvem', qtd: 2, slug: 'almofada-nuvem' }, { nome: 'Vela de batismo', qtd: 1, slug: 'vela-de-batismo' }]);
   assert.equal(r.encomenda, 'MA-20261210-ABCDEF');
   assert.deepEqual(r.cliente, { nome: 'Ana Rita Sousa', telefone: '912345678' });
   assert.equal(r.zona, 'pt');
   assert.equal(r.linhas_a_mais, 0);
   assert.deepEqual(resumoDeMetadados('order:MA-1', null), { encomenda: 'MA-1' });
-  enc.linhas = Array.from({ length: 30 }, (_, i) => ({ nome: `Peça com um nome bem comprido número ${i} ãõç`, qtd: 1 }));
+  enc.linhas = Array.from({ length: 30 }, (_, i) => ({ slug: `peca-com-um-nome-bem-comprido-numero-${i}`, nome: `Peça com um nome bem comprido número ${i} ãõç`, qtd: 1 }));
   const grande = metadadosDe(enc);
   assert.ok(new TextEncoder().encode(JSON.stringify(grande)).length <= MAX_METADADOS);
-  assert.ok(grande.mais > 0);
+  assert.ok(grande.mais > 0 && grande.linhas.length > 0);
   assert.equal(resumoDeMetadados('order:x', grande).linhas_a_mais, grande.mais);
 });
 
