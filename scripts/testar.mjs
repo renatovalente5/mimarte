@@ -199,10 +199,21 @@ conferir(Object.values(R.ECRAS).every(Boolean) && R.ecraDe('produto:x:preco') ==
 // 9. Os endereços antigos das propostas (60 em cada) continuam a dar
 conferir(PREFIXOS_ANTIGOS.length === 2 && CAMINHOS_ANTIGOS.length === 60 && new Set(CAMINHOS_ANTIGOS).size === 60, '60 endereços antigos, sem repetidos');
 
-// 10. Nada de frases proibidas pelo Renato
-const tudo = JSON.stringify({ loja, catalogo, produtos, inicio, sobre, como });
-conferir(!/obrigação de pagar/i.test(tudo), 'sem «obrigação de pagar»');
-conferir(!/ecol[óo]gic|sustent[áa]ve|eco-?friendly|biodegrad/i.test(tudo), 'sem alegações ecológicas');
+// 10. Nada de alegações que se têm de provar, nem de frases proibidas, nos textos: cada uma diz o ecrã do painel onde se
+//     corrige e a palavra que sai. Uma peça fora do site não conta.
+const PROIBIDAS = [
+  [/ecol[óo]gic\p{L}*|sustent[áa]ve\p{L}*|biodegrad\p{L}*|eco-?friendly/iu, 'que é uma alegação que se tem de provar: tira-a do texto.'],
+  [/obrigação de pagar/iu, 'que não se pode dizer aqui: tira-o do texto.'],
+];
+const dosTextos = [];
+const procurar = (onde, obj) => { const t = JSON.stringify(obj); for (const [re, porque] of PROIBIDAS) { const m = re.exec(t); if (m) dosTextos.push(`${onde} diz «${m[0]}», ${porque}`); } };
+const { categorias = [], ...escolhas } = catalogo;
+for (const [chave, obj] of Object.entries({ loja, inicio, sobre, como })) procurar(`${R.ecraDe(chave)}: um texto`, obj);
+for (const c of categorias) procurar(`${R.ecraDe('categoria')}: «${c.nome}»`, c);
+procurar(`${R.ecraDe('tecido')}: um texto`, escolhas);
+for (const p of Object.values(produtos).filter(R.noSite)) procurar(`${R.ecraDe('produto')}: «${p.nome}»`, p);
+for (const t of dosTextos) conferir(false, t);
+conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('sustentável') && !PROIBIDAS[0][0].test('Feito à mão') && PROIBIDAS[1][0].test('com obrigação de pagar'), 'as palavras procuradas');
 
 // 11. A cor do folho (o tapa ovo, o tapa pezinhos, o porta documentos): cada fotografia-base de media/folhos/folhos.json
 //     diz a cor que lá está, onde está o branco e de que fotografia é, e tem a máscara do folho. Só mudam com a cor as
@@ -353,7 +364,8 @@ if (falhas.length && process.env.GITHUB_ACTIONS === 'true') {
   const anotar = (t) => { const m = /^([^:]{3,80}?): (.+)$/s.exec(String(t)); console.log(m ? `::error title=${propriedade(m[1])}::${dados(m[2])}` : `::error::${dados(t)}`); };
   const doConteudoSo = [...new Map(doConteudo.map((p) => [p.chave, p])).values()];
   for (const p of doConteudoSo.slice(0, 10)) anotar(p.mensagem);
-  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f));
-  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(`${f} (Só o Renato pode corrigir.)`);
+  for (const t of dosTextos.slice(0, Math.max(0, 10 - doConteudoSo.length))) anotar(t);
+  const outras = falhas.filter((f) => !/^problemas (no conteúdo|com os ficheiros): /.test(f) && !dosTextos.includes(f));
+  for (const f of outras.slice(0, Math.max(0, 10 - doConteudoSo.length - dosTextos.length))) anotar(`${f} (Só o Renato pode corrigir.)`);
 }
 process.exit(falhas.length ? 1 : 0);
