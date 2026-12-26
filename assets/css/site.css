@@ -554,6 +554,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .chat__ola { justify-self: start; padding: 11px 14px; border-radius: 4px 16px 16px 16px; background: var(--rosa); color: var(--tinta); }
 .menu-aberto .chat { visibility: hidden; }
 @media (max-width: 859px) { .pg-produto .chat { bottom: calc(86px + env(safe-area-inset-bottom)); } }
+/* no fim da página, sobe para cima da faixa da R-Digital */
+.chat { transition: translate .25s; }
+.assinatura-rd-vista .chat { translate: 0 -48px; }
+@media (max-width: 859px) { .assinatura-rd-vista .pg-produto .chat { translate: 0 22px; } }
 
 /* ── textos legais e contactos ── */
 .texto { max-width: 70ch; }
@@ -599,8 +603,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .configurar__erro a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── rodapé: tudo ao centro, sobre o linho mais escuro ── */
-/* em baixo, o lugar do botão do chat (16 + 56 + 20 px): no fim da página, a linha legal fica por cima dele */
-.rodape { margin-top: var(--espaco); padding: clamp(40px, 6vw, 64px) 0 calc(92px + env(safe-area-inset-bottom)); background: #EDE5DA; }
+/* entre a linha legal e a faixa da R-Digital, o lugar do botão do chat (16 + 56 + 20 px): no fim da página não tapa nenhuma das duas */
+.rodape { margin-top: var(--espaco); padding-top: clamp(40px, 6vw, 64px); background: #EDE5DA; }
 .rodape-b { display: grid; justify-items: center; text-align: center; gap: 14px; }
 .rodape-b__frase { color: var(--tinta-2); max-width: 40ch; }
 .rodape-b__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; }
@@ -612,9 +616,26 @@ html:has(dialog[open]) { overflow: hidden; }
 .rodape-b__legal { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--linha-forte); font-size: .9rem; color: var(--tinta-2); text-align: left; }
 .rodape-b__legal nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .rodape-b__legal a { min-height: 24px; display: inline-flex; align-items: center; gap: 6px; }
+.assinatura-rd { margin-top: 92px; color: var(--tinta-2); font-size: .9rem; }
 .rodape__livro strong { font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 /* «obrigado» com o Worker: o título recebe o foco ao abrir (para o leitor de ecrã) sem a moldura, e o texto respira */
 [data-obrigado-titulo] { outline: none; margin-bottom: 18px; }
 .pg-obrigado .obrigado__corpo + .passos, .pg-obrigado .obrigado__corpo ~ .botao { margin-top: 26px; }
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */

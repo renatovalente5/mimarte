@@ -2,6 +2,7 @@
 // proposta B, escolhida pela Diana a 3 dez 2026): o logótipo inteiro ao centro e o menu dividido pelos dois lados.
 import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, API, fotoJpg, FORA, redesDe, whatsappUrl, instagramDM } from './util.mjs';
 import { livroReclamacoes } from '../legal-comum/index.mjs';
+import { assinatura } from './assinatura-r-digital.mjs';
 
 export const VERSAO = { css: '', js: '' };
 
@@ -63,6 +64,7 @@ function rodape(d) {
       <a href="${url('/privacidade/')}">Privacidade</a>
       ${livroReclamacoes({ variante: 'texto', classe: 'rodape__livro' })}</nav></div>
   </div>
+  ${assinatura()}
 </footer>`;
 }
 
