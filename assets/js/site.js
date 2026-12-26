@@ -385,8 +385,9 @@ async function ligarConjunto() {
       const p = catalogo.produtos[slug];
       const l = { slug, qtd: 1, opcoes: {} };
       for (const o of p.opcoes || []) l.opcoes[o.id] = 0;
-      if (slug === 'caixa-de-batismo') l.opcoes.tamanho = Number(fd.get('caixa') || 0);
-      if (slug === 'concha-de-batismo') { l.opcoes.concha = Number(fd.get('concha-concha') || 0); l.opcoes.enfeite = Number(fd.get('concha-enfeite') || 0); }
+      // as da caixa e da concha escolhem-se aqui («caixa-<id>», «concha-<id>»: src/paginas.mjs, opcoesNoConjunto)
+      const doConjunto = { 'caixa-de-batismo': 'caixa', 'concha-de-batismo': 'concha' }[slug];
+      if (doConjunto) for (const o of p.opcoes || []) l.opcoes[o.id] = Number(fd.get(`${doConjunto}-${o.id}`) || 0);
       for (const k of p.escolhas || []) if (base[k]) l[k] = base[k];
       if (p.personalizacao) { if (base.texto) l.texto = base.texto; if (p.personalizacao.data && base.data) l.data = base.data; }
       return { p, l };
@@ -397,14 +398,16 @@ async function ligarConjunto() {
     const itens = linhasDoConjunto();
     let total = 0;
     resumoEl.innerHTML = itens.length ? itens.map(({ p, l }) => {
-      const r = conferirEscolha(p, { ...l, laco: l.laco || catalogo.lacos[0].id, renda: l.renda || catalogo.rendas[0].id, texto: l.texto || 'x', data: l.data || '2026-01-01' }, catalogo);
+      const r = conferirEscolha(p, { ...l, laco: l.laco || catalogo.lacos[0]?.id, renda: l.renda || catalogo.rendas[0]?.id, texto: l.texto || 'x', data: l.data || '2026-01-01' }, catalogo);
       const c = r.ok ? r.unitario : 0; total += c;
       return `<li><span>${esc(p.nome)}</span><span>${euro(c)}</span></li>`;
     }).join('') : '<li><span>Escolha pelo menos uma peça.</span></li>';
     totalEl.textContent = itens.length ? euro(total) : '—';
-    $('[data-passo-renda]', form).hidden = !fd.getAll('peca').includes('toalha-de-batismo');
-    $('[data-opcao-caixa]', form).hidden = !fd.getAll('peca').includes('caixa-de-batismo');
-    $('[data-opcao-concha]', form).hidden = !fd.getAll('peca').includes('concha-de-batismo');
+    // uma peça que saiu do site, ou sem opções, não tem as dela na página
+    const mostrar = (seletor, slug) => { const n = $(seletor, form); if (n) n.hidden = !fd.getAll('peca').includes(slug); };
+    mostrar('[data-passo-renda]', 'toalha-de-batismo');
+    mostrar('[data-opcao-caixa]', 'caixa-de-batismo');
+    mostrar('[data-opcao-concha]', 'concha-de-batismo');
     for (const fs of $$('[data-escolha]', form)) valorEscolhido(fs, form);
     atualizarPrevia(form, { texto: String(fd.get('texto') || '').trim(), data: String(fd.get('data') || ''), linha: String(fd.get('linha') || '') });
   };

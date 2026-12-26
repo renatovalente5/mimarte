@@ -296,7 +296,7 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
     conferir(c.contrato === 1, 'catálogo publicado: contrato 1');
     conferir(Array.isArray(pag) && pag.length > 0 && pag.every((m) => ['mbway', 'multibanco', 'cartao'].includes(m)), 'catálogo publicado: os meios de pagamento são ids conhecidos (mbway, multibanco, cartao)');
     conferir(JSON.stringify(Object.keys(c.loja?.empresa || {})) === JSON.stringify(['nome', 'nif', 'email']), 'catálogo publicado: a empresa leva só nome, NIF e email');
-    conferir(c.loja?.nome === loja.nome && c.loja?.prazo === loja.prazo, 'catálogo publicado: a loja leva o nome e o prazo');
+    conferir(c.loja?.nome === loja.nome && c.loja?.prazo === (loja.prazo || null), 'catálogo publicado: a loja leva o nome e o prazo');
     conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
     conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
   } catch (e) {

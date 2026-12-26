@@ -314,6 +314,15 @@ ${relacionados.length ? `<section class="seccao" aria-labelledby="t-mais"><div c
 }
 
 // ═════════════════════════════ BATISMO (o conjunto) ═════════════════════════════
+/* As opções da caixa e da concha escolhem-se no próprio conjunto, as que a peça tiver (no painel podem mudar, ou ficar sem nenhuma). O
+   nome do campo diz de quem são: «caixa-<id>», «concha-<id>» (o site.js lê-as assim). */
+const NO_CONJUNTO = { 'caixa-de-batismo': 'caixa', 'concha-de-batismo': 'concha' };
+function opcoesNoConjunto(p) {
+  const nome = NO_CONJUNTO[p.slug];
+  if (!nome || !opcoesDe(p).length) return '';
+  const valor = (o) => (v, i) => `<label class="pilula"><input type="radio" name="${nome}-${esc(o.id)}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}${v.suplemento ? ` <small>${v.suplemento > 0 ? '+' : '−'}${euro(Math.abs(v.suplemento))}</small>` : ''}</span></label>`;
+  return `<div class="peca__opcao" data-opcao-${nome}>${opcoesDe(p).map((o) => o.valores.map(valor(o)).join('')).join('<span class="peca__sep" aria-hidden="true"></span>')}</div>`;
+}
 export function batismo(d) {
   const itens = ['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo', 'caixa-de-batismo', 'babete-de-linho', 'prende-chupeta-de-linho']
     .map((s) => d.produtos[s]).filter(Boolean);
@@ -345,8 +354,7 @@ export function batismo(d) {
             <span class="peca__texto"><strong>${esc(p.nome)}</strong><small>${esc(p.frase.split('.')[0])}.</small></span>
             <span class="peca__preco">${precoTexto(p)}</span>
           </label>
-          ${p.slug === 'caixa-de-batismo' ? `<div class="peca__opcao" data-opcao-caixa>${opcoesDe(p)[0].valores.map((v, i) => `<label class="pilula"><input type="radio" name="caixa" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}${v.suplemento ? ` <small>+${euro(v.suplemento)}</small>` : ''}</span></label>`).join('')}</div>` : ''}
-          ${p.slug === 'concha-de-batismo' ? `<div class="peca__opcao" data-opcao-concha>${opcoesDe(p).map((o) => o.valores.map((v, i) => `<label class="pilula"><input type="radio" name="concha-${o.id}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}</span></label>`).join('')).join('<span class="peca__sep" aria-hidden="true"></span>')}</div>` : ''}
+          ${opcoesNoConjunto(p)}
           </li>`).join('')}
         </ul>
       </fieldset>
