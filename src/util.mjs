@@ -36,6 +36,9 @@ export function portesPT(loja) {
   return { normal: n(normal), grande: n(typeof z.portesVolume === 'number' ? z.portesVolume : normal) };
 }
 
+/** O prazo máximo de entrega (DL 24/2014, art. 4.º, n.º 1, j)): é o da lei, quando não se combina outra data. */
+export const PRAZO_MAXIMO = 'Chega no máximo em 30 dias; nas encomendas maiores, combinamos a data.';
+
 /** As peças que pagam os portes das grandes («Peça grande» na ficha), como os textos as escrevem: «colcha dupla face,
  *  protetor de grades ou ninho almofadado». Saem das fichas, como no carrinho: o texto diz sempre o que se cobra. */
 export function pecasGrandes(lista) {
@@ -115,6 +118,7 @@ const TRACOS = {
   facebook: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M15.2 7.6h-1.4a2.3 2.3 0 0 0-2.3 2.3v10.6M9.3 12.6h5.4"/>',
   whatsapp: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9.1 8.3c.3-.3.8-.2 1 .2l.7 1.5c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.5.7c.4.2.5.7.2 1-.6.7-1.5 1-2.4.7-2.1-.7-3.8-2.4-4.5-4.5-.3-.9 0-1.8.4-2.4z"/>',
   certo: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  olho: '<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.7"/>',
   carrinha: '<path d="M3 7h11v9H3zM14 10h3.5l3 3v3H14"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   voltar: '<path d="M19 12H5M11 6l-6 6 6 6"/>',

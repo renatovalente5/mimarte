@@ -12,8 +12,9 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
-import { portesPT, fotosDoFolho, whatsappUrl, telefoneBonito } from '../src/util.mjs';
+import { portesPT, fotosDoFolho, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from '../src/util.mjs';
 import { paginasDeTexto } from '../src/textos.mjs';
+import { quemFaz, aviso } from '../src/paginas.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
@@ -346,6 +347,20 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
   const quem = { nome: 'Nome de Ensaio', nif: '500000000', morada: 'Terra de Ensaio', email: 'ensaio@exemplo.pt' };
   conferir(formulario(quem).includes('Para Nome de Ensaio, Terra de Ensaio, ensaio@exemplo.pt:') && !formulario(quem).includes('['), 'devoluções: o formulário vai com o nome, a morada e o email de quem vende');
   conferir(['nome', 'morada', 'email'].every((k) => formulario({ ...quem, [k]: null }).includes('Para [nome, endereço geográfico')), 'devoluções: sem um dos três, fica o modelo em branco');
+}
+
+// 27 dez 2026: a ficha diz quem faz a peça e o aviso que ela pede (Reg. (UE) 2023/988, art. 19.º); os prazos têm um máximo; e a
+// privacidade nomeia quem leva as encomendas, quem recebe as faturas e quem mantém o site.
+{
+  const de = (slug, nome) => aviso({ slug, nome });
+  conferir(/deitá-la fora ao primeiro sinal de dano/.test(de('prende-chupeta', 'Prende chupeta')) && /deitá-la fora/.test(de('prende-chupeta-de-linho', 'Prende chupeta de linho')), 'avisos: os dois prende chupeta');
+  conferir(/por fora das grades/.test(de('protetor-de-grades', 'Protetor de grades')) && /menos de 12 meses/.test(de('colcha-dupla-face', 'Colcha dupla face')) && /adulto a ver/.test(de('ninho-almofadado', 'Ninho almofadado')), 'avisos: o protetor de grades, a colcha e o ninho');
+  conferir(/por cima dos cintos/.test(de('tapa-pezinhos', 'Tapa pezinhos')) && /por cima dos cintos/.test(de('tapa-ovo', 'Tapa ovo')) && /Afastar da chama/.test(de('vela-de-batismo', 'Vela de batismo')) && /Não o deixar a dormir/.test(de('almofada-de-amamentacao', 'Almofada de amamentação')), 'avisos: o tapa ovo, o tapa pezinhos, a vela e a almofada de amamentação');
+  conferir(/deitá-la fora/.test(de('peca-nova', 'Porta-chupetas em crochet')) && de('babete', 'Babete') === '' && de('necessaire', 'Necessaire') === '', 'avisos: uma peça nova traz o do nome dela, e um babete não leva nenhum');
+  conferir(quemFaz({ slug: 'babete' }) === 'Feito por' && quemFaz({ slug: 'roca' }) === 'Personalizado por' && quemFaz({ slug: 'essencia' }) === 'Vendido por' && quemFaz({ slug: 'peca-nova' }) === 'Feito por', 'quem faz: feito, personalizado ou vendido');
+  const corpo = (c) => paginasDeTexto(loja).find((p) => p.caminho === c).corpo;
+  conferir(corpo('/termos/').includes(PRAZO_MAXIMO) && corpo('/envios-e-devolucoes/').includes(PRAZO_MAXIMO), 'prazos: os Termos e os Envios dizem até quando chega');
+  conferir(['CTT – Correios de Portugal, S.A.', 'Autoridade Tributária e Aduaneira', 'R-Digital'].every((n) => corpo('/privacidade/').includes(`<strong>${n}</strong>`)) && corpo('/privacidade/').includes('guardar as encomendas feitas no site'), 'privacidade: quem recebe os dados, por inteiro');
 }
 
 //     (o botão do menu e o chat não, e esses não precisam), e por isso leva a nota dele logo a seguir.

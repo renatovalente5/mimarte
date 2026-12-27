@@ -4,9 +4,9 @@
 // Reclamações só no rodapé, discreto.
 import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, BOTAO_ENCOMENDA,
-  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada,
+  textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada, correioDe,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
@@ -69,7 +69,7 @@ export function paginasDeTexto(loja, lista = []) {
 ${notaExemplo}
 <p>Os portes aparecem antes de pagar.</p>
 <h2>Prazos</h2>
-<p>As peças são feitas por encomenda, pela ordem de chegada. ${loja.prazo ? `Ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Quando a peça estiver pronta, enviamos-lhe fotografias e só a enviamos depois da sua aprovação. Para batismos, encomende com ${esc(loja.batismoAntecedencia)} de antecedência.</p>
+<p>As peças são feitas por encomenda, pela ordem de chegada. ${loja.prazo ? `Ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO} Quando a peça estiver pronta, enviamos-lhe fotografias e só a enviamos depois da sua aprovação. Para batismos, encomende com ${esc(loja.batismoAntecedencia)} de antecedência.</p>
 <h2>Devoluções</h2>
 <p>${esc(LIVRE_RESOLUCAO)}</p>
 <p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
@@ -86,17 +86,17 @@ ${identificacao(e)}
 <h2>2. Como se faz a encomenda</h2>
 <ol>
   <li>Escolhe as peças e, em cada uma, o tecido, as cores e o nome, e junta-as ao carrinho.</li>
-  <li>Antes de pagar, vê o resumo com as peças, as escolhas, os preços com IVA e os portes, e pode corrigir qualquer erro.</li>
+  <li>Antes de pagar, vê o resumo com as peças, as escolhas, os preços e os portes, e pode corrigir qualquer erro.</li>
   <li>A encomenda fica feita quando carrega em «${esc(BOTAO_ENCOMENDA)}» e paga por ${esc(meiosTexto)}.</li>
   <li>Recebe logo a confirmação por email, com estas condições.</li>
   <li>O contrato é feito em português. Guardamos a encomenda durante 10 anos e pode pedir-nos uma cópia a qualquer momento.</li>
 </ol>
 <h2>3. Preços e pagamento</h2>
-<p>Os preços incluem IVA. Os portes aparecem antes de pagar. Com Multibanco, a encomenda só avança depois de a referência ser paga.</p>
+<p>Os preços são finais, com os impostos incluídos. Os portes aparecem antes de pagar. Com Multibanco, a encomenda só avança depois de a referência ser paga.</p>
 <h2>4. Peças personalizadas</h2>
 <p>As peças são feitas por encomenda com o tecido, as cores e o texto escolhidos. O nome e a data são bordados exatamente como foram escritos na encomenda. Quando a peça estiver pronta, enviamos-lhe fotografias para aprovar antes do envio.</p>
 <h2>5. Prazos e entrega</h2>
-<p>${loja.prazo ? `As peças ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} Enviamos pelos ${pelos} para Portugal e, com portes sob consulta, para o resto da Europa.</p>
+<p>${loja.prazo ? `As peças ficam prontas em ${esc(loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO} Enviamos pelos ${pelos} para Portugal e, com portes sob consulta, para o resto da Europa.</p>
 <h2>6. Direito de livre resolução</h2>
 <p>${esc(LIVRE_RESOLUCAO)}</p>
 <p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
@@ -118,7 +118,7 @@ ${identificacao(e)}
   <li><strong>Visitas:</strong> para saber quantas são, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo).</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', pagamentos: 'stripe', instagram: true, facebookPage: true, whatsapp: Boolean(loja.whatsapp) }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', dns: 'cloudflare', encomendas: 'cloudflare', email: correioDe(e.email), pagamentos: 'stripe', entregas: 'ctt', faturas: true, instagram: true, facebookPage: true, whatsapp: Boolean(loja.whatsapp), manutencao: { nome: 'R-Digital' } }, { formato: 'lista' })}
 <h2>Os seus direitos</h2>
 ${direitosHtml({ email: e.email || '[por confirmar: email]' })}`,
     "Política de privacidade da mim'arte.", { indexar: false }),

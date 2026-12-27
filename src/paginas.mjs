@@ -1,9 +1,28 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
-import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
+import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
+
+// ═════════════════════════════ QUEM FAZ E OS AVISOS ═════════════════════════════
+/* Quem faz a peça, com a morada e o email, e o aviso de segurança que ela pede, na própria ficha (Reg. (UE) 2023/988, art. 19.º).
+   Nas que chegam feitas e levam só o nome gravado ou os enfeites, a loja personaliza; nas que se vendem como chegam, vende. Uma peça
+   nova do painel é feita por elas, e o aviso sai do nome (legal-comum); o que o nome não diz está aqui. */
+const NAO_E_FEITA_AQUI = Object.freeze({
+  roca: 'Personalizado por', escova: 'Personalizado por', amiguinho: 'Personalizado por', 'vela-de-batismo': 'Personalizado por', 'concha-de-batismo': 'Personalizado por',
+  'brinquedo-urso': 'Vendido por', essencia: 'Vendido por',
+});
+export const quemFaz = (p) => NAO_E_FEITA_AQUI[p.slug] || 'Feito por';
+const AVISO_DE = Object.freeze({
+  'almofada-bombom': 'almofada', 'almofada-decorativa': 'almofada', 'almofada-nuvem': 'almofada', 'tapa-pezinhos': 'tapa-ovo',
+  'balao-decorativo': 'decoracao-infantil', 'vela-de-batismo': 'vela-enfeitada', essencia: 'ambientador',
+});
+export function aviso(p) {
+  if (p.slug === 'almofada-de-amamentacao') return 'Usar com o bebé acordado e sempre com um adulto a ver. Não o deixar a dormir na almofada.';
+  const chaves = [...new Set([...avisosPeloNome(p.nome), AVISO_DE[p.slug]].filter(Boolean))];
+  return chaves.length ? avisoDe(chaves) : '';
+}
 
 const precoTexto = (p) => { const b = precoBase(p); return b ? `${b.desde ? 'desde ' : ''}${euro(b.base)}` : ''; };
 const categoriaDe = (d, id) => d.catalogo.categorias.find((c) => c.id === id);
@@ -297,9 +316,11 @@ export function produto(d, p) {
           <p class="configurar__erro" data-erro-geral role="alert" hidden></p>
         </form>
         <ul class="ficha__garantias" role="list">
-          <li>${icone('agulha', 'icone icone--p')}<span>Feito à mão, por encomenda. ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')}</span></li>
+          <li>${icone('agulha', 'icone icone--p')}<span>${quemFaz(p) === 'Feito por' ? 'Feito à mão, por encomenda.' : 'Preparado por encomenda.'} ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO}</span></li>
           <li>${icone('camara', 'icone icone--p')}<span>Antes de enviar, mandamos-lhe fotografias para aprovar.</span></li>
           <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
+          <li>${icone('coracao', 'icone icone--p')}<span>${quemFaz(p)}: ${esc([d.loja.nome, d.loja.empresa.morada, d.loja.empresa.email].filter(Boolean).join(' · '))}</span></li>
+          ${aviso(p) ? `<li>${icone('olho', 'icone icone--p')}<span><strong>Atenção:</strong> ${esc(aviso(p))}</span></li>` : ''}
         </ul>
         ${p.nota ? `<p class="ficha__nota">${esc(p.nota)} <a href="${instagramDM(d.loja.instagram)}" ${FORA}>Enviar mensagem</a></p>` : ''}
       </div>
@@ -383,6 +404,7 @@ export function batismo(d) {
         <p class="resumo-caixa__total"><span>Total</span><strong data-total>—</strong></p>
         <button class="botao botao--acao botao--largo" type="submit">Adicionar ao carrinho</button>
         <p class="configurar__erro" data-erro-geral role="alert" hidden></p>
+        ${itens.filter(aviso).map((p) => `<p class="resumo-caixa__nota"><strong>Atenção, ${esc(p.nome.toLowerCase())}:</strong> ${esc(aviso(p))}</p>`).join('')}
         <p class="resumo-caixa__nota">Também fazemos a faixa em linho para o vestido e lacinhos de cabelo a combinar: <a href="${instagramDM(d.loja.instagram)}" ${FORA}>peça-nos por mensagem</a>.</p>
       </div>
     </aside>
@@ -540,7 +562,7 @@ export function finalizar(d) {
       <p class="resumo-caixa__linha"><span>Subtotal</span><span data-f-subtotal></span></p>
       <p class="resumo-caixa__linha"><span>Portes (${esc(d.loja.entrega.transportadora)})</span><span data-f-portes></span></p>
       <p class="resumo-caixa__total"><span>Total</span><strong data-f-total></strong></p>
-      <p class="resumo-caixa__nota">Peças feitas por encomenda. ${d.loja.prazo ? `Ficam prontas em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} Antes de enviar, mandamos-lhe fotografias para aprovar.</p>
+      <p class="resumo-caixa__nota">Peças feitas por encomenda. ${d.loja.prazo ? `Ficam prontas em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO} Antes de enviar, mandamos-lhe fotografias para aprovar.</p>
       <p class="resumo-caixa__nota resumo-caixa__nota--legal">As peças com o nome ou outro texto são personalizadas e não têm livre resolução. <a href="${url('/envios-e-devolucoes/')}">Saber mais</a></p>
       <button class="botao botao--acao botao--largo" type="button" data-pagar>${BOTAO_ENCOMENDA}<span data-f-total-botao></span></button>
       <p class="resumo-caixa__nota">Ao encomendar aceita os <a href="${url('/termos/')}">termos e condições</a>.</p>
