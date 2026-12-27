@@ -89,7 +89,7 @@ ${identificacao(e)}
   <li>Antes de pagar, vê o resumo com as peças, as escolhas, os preços e os portes, e pode corrigir qualquer erro.</li>
   <li>A encomenda fica feita quando carrega em «${esc(BOTAO_ENCOMENDA)}» e paga por ${esc(meiosTexto)}.</li>
   <li>Recebe logo a confirmação por email, com estas condições.</li>
-  <li>O contrato é feito em português. Guardamos a encomenda durante 10 anos e pode pedir-nos uma cópia a qualquer momento.</li>
+  <li>O contrato é feito em português. Guardamos a encomenda durante o tempo que a lei obriga e pode pedir-nos uma cópia a qualquer momento.</li>
 </ol>
 <h2>3. Preços e pagamento</h2>
 <p>Os preços são finais, com os impostos incluídos. Os portes aparecem antes de pagar. Com Multibanco, a encomenda só avança depois de a referência ser paga.</p>
@@ -112,7 +112,7 @@ ${ralHtml({ ambito: 'nacional' })}
 ${identificacao(e)}
 <h2>Que dados e para quê</h2>
 <ul>
-  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas 10 anos, como a lei fiscal obriga.</li>
+  <li><strong>Encomendas:</strong> nome, email, telemóvel, NIF (se o der), morada e o texto das peças personalizadas, para fazer, enviar e faturar a encomenda (execução do contrato e obrigações fiscais). Guardamos as encomendas o tempo que a lei obriga; as faturas, 10 anos.</li>
   <li><strong>Mensagens:</strong> o que nos escreve no ${loja.whatsapp ? 'WhatsApp, no ' : ''}Instagram ou por email, para responder. Guardamos estas mensagens enquanto fizerem falta para isso.</li>
   <li><strong>Carrinho:</strong> fica guardado só no seu browser (armazenamento local), para não o perder entre páginas. Não usamos cookies.</li>
   <li><strong>Visitas:</strong> para saber quantas são, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo).</li>

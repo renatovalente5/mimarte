@@ -361,6 +361,7 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
   const corpo = (c) => paginasDeTexto(loja).find((p) => p.caminho === c).corpo;
   conferir(corpo('/termos/').includes(PRAZO_MAXIMO) && corpo('/envios-e-devolucoes/').includes(PRAZO_MAXIMO), 'prazos: os Termos e os Envios dizem até quando chega');
   conferir(['CTT – Correios de Portugal, S.A.', 'Autoridade Tributária e Aduaneira', 'R-Digital'].every((n) => corpo('/privacidade/').includes(`<strong>${n}</strong>`)) && corpo('/privacidade/').includes('guardar as encomendas feitas no site'), 'privacidade: quem recebe os dados, por inteiro');
+  conferir(!/(durante|encomendas) 10 anos/.test(corpo('/termos/') + corpo('/privacidade/')) && corpo('/privacidade/').includes('as faturas, 10 anos'), 'prazos: só as faturas ficam 10 anos (o servidor apaga as encomendas aos 400 dias)');
 }
 
 //     (o botão do menu e o chat não, e esses não precisam), e por isso leva a nota dele logo a seguir.
