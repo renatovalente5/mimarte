@@ -79,6 +79,11 @@
   "foco": "50% 50%",
   "origem": "DKDYIjNCpSl_01"
  },
+ "batismo-melissa": {
+  "alt": "Toalha de batismo em linho com o nome Melissa e a data bordados, a vela com laço branco e flores secas, e a concha",
+  "foco": "50% 61%",
+  "origem": "DXHEs3Bgicl_01"
+ },
  "brinquedo-urso-1": {
   "alt": "Ursinho de madeira sobre uma fralda com o nome Lourenço bordado",
   "foco": "50% 50%",
@@ -93,6 +98,11 @@
   "alt": "Caixa de batismo em linho bordada com o nome Jorge",
   "foco": "50% 50%",
   "origem": "DE8KW4iiHr1_01"
+ },
+ "caminha-bege": {
+  "alt": "Caminha com a colcha bege de folho e a almofada branca de plumetis",
+  "foco": "35% 38%",
+  "origem": "DdkHD-hii3o_01"
  },
  "capa-caminha": {
   "alt": "Caminha de bebé com almofada de folho e o nome Olívia bordado, em tons de rosa",
@@ -114,6 +124,11 @@
   "foco": "50% 50%",
   "origem": "DOg9xkdAtdf_01"
  },
+ "capa-saquinhos": {
+  "alt": "Três saquinhos multiusos num cesto de verga: um de florinhas, um de vichy rosa e um de vichy verde com o nome Salvador bordado",
+  "foco": "50% 30%",
+  "origem": "Dfk8M1SxkSS_01"
+ },
  "capa-tapa-ovo": {
   "alt": "Tapa ovo com laço castanho e o nome Francisco bordado",
   "foco": "50% 50%",
@@ -121,7 +136,7 @@
  },
  "cat-batismo": {
   "alt": "Toalha e vela de batismo",
-  "foco": "50% 50%",
+  "foco": "50% 33%",
   "origem": "DcRs2fxREHA_01"
  },
  "cat-caminha": {
@@ -249,6 +264,11 @@
   "foco": "50% 50%",
   "origem": "DOb1GmHgpt7_01"
  },
+ "fralda-giuliana": {
+  "alt": "Fralda de algodão com folho rosa-velho e o nome Giuliana bordado",
+  "foco": "45% 70%",
+  "origem": "DcjwDckCFrh_01"
+ },
  "kit-de-higiene-1": {
   "alt": "Kit de higiene em linho com aba branca, folho e laço rosa",
   "foco": "50% 50%",
@@ -273,6 +293,11 @@
   "alt": "Lençóis com raminhos verdes e o nome Tomás, num moisés de verga",
   "foco": "50% 50%",
   "origem": "DM2xgB1CdZ2_01"
+ },
+ "manta-david": {
+  "alt": "Mantinha branca com folho bege e o nome David bordado",
+  "foco": "50% 42%",
+  "origem": "De0wdqBCaDz_01"
  },
  "manta-de-malha-75-1": {
   "alt": "Manta de malha branca com o nome Lourenço bordado a azul",
@@ -379,6 +404,11 @@
   "foco": "50% 50%",
   "origem": "story:09-batismos-2026_01"
  },
+ "prende-chupeta-matilde": {
+  "alt": "Prende-chupeta com laço cor de rosa e o nome Matilde gravado na madeira",
+  "foco": "45% 55%",
+  "origem": "DbxZTKiiHlW_01"
+ },
  "protetor-de-grades-1": {
   "alt": "Berço com protetor de grades em linho com folho, lençóis e almofada bordada",
   "foco": "50% 50%",
@@ -448,6 +478,11 @@
   "alt": "Tapa ovo branco com laço e folho verde-menta sobre linho",
   "foco": "50% 50%",
   "origem": "DBjtvvFitDV_01"
+ },
+ "tapa-ovo-florinhas": {
+  "alt": "Tapa ovo de florinhas com o folho e o laço cor de rosa",
+  "foco": "40% 40%",
+  "origem": "DfsoTHWEYOM_01"
  },
  "tapa-pezinhos-1": {
   "alt": "Tapa pezinhos em linho com banda branca e folho, colocado num ovinho",

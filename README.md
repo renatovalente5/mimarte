@@ -5,7 +5,9 @@ tecido, as cores e o nome à escolha.
 
 - No ar: https://mimartebaby.pt/ (desde 14 dez 2026 num Worker da Cloudflare só de ficheiros, `mimarte-site`, na rota
   `mimartebaby.pt/*`; antes o GitHub Pages, que uma loja não pode usar). Noindex até haver os dados legais.
-  O desenho é o «Linho» (a proposta B, escolhida a 3 dez 2026); os endereços das propostas que a Diana recebeu
+  O desenho partiu do «Linho» (a proposta B, escolhida a 3 dez 2026) e tem, desde 28 dez 2026, o aspeto que a Diana
+  pediu: tons quentes (creme e rosa-velho), títulos em Castoro itálico, cantos sempre redondos e a capa com os três
+  saquinhos. As cores e as medidas estão no `:root` do `assets/css/site.css`. Os endereços das propostas que ela recebeu
   (`/propostas/b/…`, `/propostas/c/…`) levam à mesma página na raiz (`src/reencaminhar.mjs`).
 - Conteúdo, que o painel também edita: `content/` (a loja, o catálogo com as categorias, os tecidos, as cores dos
   laços e as rendas, um JSON por peça, a página inicial e as páginas «Sobre nós» e «Como encomendar») e `media/`

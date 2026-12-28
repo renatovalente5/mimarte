@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO, ornato } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
@@ -39,7 +39,7 @@ export function cartaoProduto(p, { sizes = '(max-width: 640px) 46vw, (max-width:
 
 function cabecaPagina(titulo, frase, { centro = false } = {}) {
   return `<section class="pagina-topo${centro ? ' pagina-topo--centro' : ''}"><div class="contentor">
-  <h1>${titulo}</h1>${frase ? `<p class="pagina-topo__frase">${frase}</p>` : ''}
+  <h1>${titulo}</h1>${ornato()}${frase ? `<p class="pagina-topo__frase">${frase}</p>` : ''}
 </div></section>`;
 }
 
@@ -55,7 +55,11 @@ const fontesDoCartao = (p) => [fonteDaPeca(p), ...fontesDasFotos(p.fotos.slice(0
 
 // ═════════════════════════════ INÍCIO ═════════════════════════════
 // Os textos, as fotografias, as peças e os tecidos vêm de content/inicio.json (o painel edita-o); o que não existir
-// (uma peça escondida, um tecido que saiu) fica de fora.
+// (uma peça escondida, um tecido que saiu) fica de fora. O desenho é o que a Diana pediu a 27 dez 2026: a fotografia dos
+// saquinhos a desfazer-se no creme, o texto dela por cima e um só botão, «Ver a loja» (o de criar o batismo saiu: «é tudo
+// loja e nas categorias já terá batismo»).
+// O desenho de cada frase da faixa sai do que ela diz, para continuar certo quando a mudam no painel.
+const desenhoDaFaixa = (t) => (/envi|entreg|portes|europa/i.test(t) ? 'carrinhaCoracao' : /encomenda|costur|artesan|à mão/i.test(t) ? 'maquina' : 'coracao');
 export function inicio(d) {
   const I = d.inicio;
   const M = marcadoresDe(d.loja);
@@ -74,48 +78,46 @@ export function inicio(d) {
     fontes: [FICHEIROS.inicio, FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.tecidos}/`,
       ...fontesDasFotos(I.capa.foto, I.batismo.foto, d.catalogo.categorias.map((c) => c.foto)), ...pedidos.flatMap(fontesDoCartao)],
     corpo: `
-<section class="capa-b">
-  <div class="capa-b__texto">
+<section class="capa">
+  <div class="capa__texto">
     ${I.capa.sobretitulo ? `<p class="sobretitulo">${emLinha(I.capa.sobretitulo, M)}</p>` : ''}
     <h1>${emLinha(I.capa.titulo, M)}</h1>
+    ${ornato()}
     ${I.capa.texto ? `<p class="capa__frase">${emLinha(I.capa.texto, M)}</p>` : ''}
-    <div class="capa__botoes">
-      <a class="botao botao--acao" href="${url('/loja/')}">Ver a loja</a>
-      <a class="botao botao--linha" href="${url('/batismo/')}">Criar o batismo</a>
-    </div>
+    <a class="botao botao--acao capa__botao" href="${url('/loja/')}">${icone('saco')}Ver a loja</a>
   </div>
-  <figure class="capa-b__foto">${foto(I.capa.foto, { sizes: '(max-width: 900px) 100vw, 50vw', prioridade: true })}${I.capa.legenda ? `<figcaption>${esc(I.capa.legenda)}</figcaption>` : ''}</figure>
+  <figure class="capa__foto">${foto(I.capa.foto, { sizes: '(max-width: 759px) 100vw, 58vw', prioridade: true })}${I.capa.legenda ? `<figcaption>${esc(I.capa.legenda)}</figcaption>` : ''}</figure>
 </section>
-${(I.faixa || []).length ? `<div class="contentor"><ul class="linha-b" role="list">${I.faixa.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+${(I.faixa || []).length ? `<div class="faixa"><ul class="faixa__lista contentor" role="list">${I.faixa.map((x) => `<li>${icone(desenhoDaFaixa(x))}<span>${esc(x)}</span></li>`).join('')}</ul></div>` : ''}
 
 <section class="seccao" aria-labelledby="t-categorias">
   <div class="contentor">
-    <h2 id="t-categorias" class="seccao__titulo seccao__titulo--centro">O que fazemos</h2>
-    <ul class="mosaico-b" role="list">
-      ${d.catalogo.categorias.map((c) => `<li><a class="mosaico-b__item" href="${url(`/loja/${c.id}/`)}">
-        <span class="mosaico-b__foto">${foto(c.foto, { sizes: '(max-width: 640px) 46vw, 380px' })}</span>
-        <span class="mosaico-b__nome">${esc(c.nome)}${icone('seta', 'icone icone--p')}</span></a></li>`).join('')}
+    <div class="seccao__cab seccao__cab--centro"><h2 id="t-categorias" class="seccao__titulo">Um mundo de mimos para o seu bebé</h2>${ornato()}</div>
+    <ul class="mosaico" role="list">
+      ${d.catalogo.categorias.map((c) => `<li><a class="mosaico__item" href="${url(`/loja/${c.id}/`)}">
+        <span class="mosaico__foto">${foto(c.foto, { sizes: '(max-width: 759px) 30vw, 190px', alt: '' })}</span>
+        <span class="mosaico__nome">${esc(c.nome)}</span></a></li>`).join('')}
     </ul>
   </div>
 </section>
 ${pedidos.length ? `
 <section class="seccao" aria-labelledby="t-pedidos">
   <div class="contentor">
-    <div class="seccao__cab"><h2 id="t-pedidos" class="seccao__titulo">Os mais pedidos</h2><a class="ligacao-seta" href="${url('/loja/')}">Ver a loja${icone('seta', 'icone icone--p')}</a></div>
+    <div class="seccao__cab"><h2 id="t-pedidos" class="seccao__titulo">Os mais pedidos</h2><a class="ligacao-seta" href="${url('/loja/')}">Ver a loja${icone('seta', 'icone icone--p')}</a>${ornato()}</div>
     <ul class="grelha grelha--4 grelha--fila-telemovel" role="list">${pedidos.map((p) => `<li>${cartaoProduto(p)}</li>`).join('')}</ul>
   </div>
 </section>` : ''}
 
 <section class="seccao" aria-labelledby="t-batismo">
   <div class="contentor">
-    <div class="batismo-b">
-      <div class="batismo-b__foto">${foto(I.batismo.foto, { sizes: '(max-width: 900px) 92vw, 600px' })}</div>
-      <div class="batismo-b__texto">
-        <p class="sobretitulo">Batismo</p>
+    <div class="destaque">
+      <div class="destaque__foto">${foto(I.batismo.foto, { sizes: '(max-width: 900px) 92vw, 600px' })}</div>
+      <div class="destaque__texto">
         <h2 id="t-batismo" class="seccao__titulo">${emLinha(I.batismo.titulo, M)}</h2>
+        ${ornato()}
         ${I.batismo.texto ? paragrafos(I.batismo.texto, M) : ''}
         <p class="nota-suave">${icone('relogio', 'icone icone--p')}Encomende com ${esc(d.loja.batismoAntecedencia)} de antecedência.</p>
-        <a class="botao botao--acao" href="${url('/batismo/')}">Criar o conjunto</a>
+        <a class="botao botao--acao" href="${url('/loja/batismo/')}">Ver as peças</a>
       </div>
     </div>
   </div>
@@ -123,19 +125,19 @@ ${pedidos.length ? `
 ${amostras.length ? `
 <section class="seccao" aria-labelledby="t-tecidos">
   <div class="contentor">
-    <div class="seccao__cab"><h2 id="t-tecidos" class="seccao__titulo">${d.catalogo.tecidos.length} tecidos à escolha</h2><a class="ligacao-seta" href="${url('/tecidos/')}">Ver os tecidos${icone('seta', 'icone icone--p')}</a></div>
-    <ul class="tecidos-b" role="list">
+    <div class="seccao__cab"><h2 id="t-tecidos" class="seccao__titulo">${d.catalogo.tecidos.length} tecidos à escolha</h2><a class="ligacao-seta" href="${url('/tecidos/')}">Ver os tecidos${icone('seta', 'icone icone--p')}</a>${ornato()}</div>
+    <ul class="tecidos-fila" role="list">
       ${amostras.map((t) => `<li><img src="${amostra('tecido:' + t.id, 320)}" width="320" height="320" alt="" loading="lazy" decoding="async"><span>${esc(t.nome)}</span></li>`).join('')}
     </ul>
   </div>
 </section>` : ''}
 
 <section class="seccao" aria-labelledby="t-nos">
-  <div class="contentor citacao-b">
+  <div class="contentor citacao">
     <h2 id="t-nos" class="sr">O que dizem as mães</h2>
     ${I.citacao?.texto ? `<blockquote><p>«${esc(I.citacao.texto)}»</p></blockquote>
-    ${I.citacao.quem ? `<p class="citacao-b__quem">${esc(I.citacao.quem)}</p>` : ''}` : ''}
-    <p class="citacao-b__nos">${I.nos ? `${emLinha(I.nos, M)} ` : ''}<a href="${url('/sobre/')}">Sobre nós</a></p>
+    ${I.citacao.quem ? `<p class="citacao__quem">${esc(I.citacao.quem)}</p>` : ''}` : ''}
+    <p class="citacao__nos">${I.nos ? `${emLinha(I.nos, M)} ` : ''}<a href="${url('/sobre/')}">Sobre nós</a></p>
   </div>
 </section>`,
   };
@@ -156,7 +158,7 @@ export function loja(d, catId = null) {
     fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.produtos}/`, ...fontesDasFotos(cat?.foto, lista.map((p) => p.fotos.slice(0, 2)))],
     corpo: `
 <section class="pagina-topo"><div class="contentor">
-  <h1>Loja</h1>
+  <h1>Loja</h1>${ornato()}
   <p class="pagina-topo__frase">Cada peça é feita por encomenda, com o tecido, as cores e o nome que escolher.</p>
 </div></section>
 <section class="seccao seccao--primeira" data-loja>
@@ -328,7 +330,7 @@ export function produto(d, p) {
   </div>
 </section>
 ${relacionados.length ? `<section class="seccao" aria-labelledby="t-mais"><div class="contentor">
-  <div class="seccao__cab"><h2 id="t-mais" class="seccao__titulo">Mais de ${esc(cat.nome.toLowerCase())}</h2><a class="ligacao-seta" href="${url(`/loja/${cat.id}/`)}">Ver tudo${icone('seta', 'icone icone--p')}</a></div>
+  <div class="seccao__cab"><h2 id="t-mais" class="seccao__titulo">Mais de ${esc(cat.nome.toLowerCase())}</h2><a class="ligacao-seta" href="${url(`/loja/${cat.id}/`)}">Ver tudo${icone('seta', 'icone icone--p')}</a>${ornato()}</div>
   <ul class="grelha grelha--4" role="list">${relacionados.map((x) => `<li>${cartaoProduto(x)}</li>`).join('')}</ul>
 </div></section>` : ''}`,
   };
@@ -342,27 +344,28 @@ function opcoesNoConjunto(p) {
   const nome = NO_CONJUNTO[p.slug];
   if (!nome || !opcoesDe(p).length) return '';
   const valor = (o) => (v, i) => `<label class="pilula"><input type="radio" name="${nome}-${esc(o.id)}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}${v.suplemento ? ` <small>${v.suplemento > 0 ? '+' : '−'}${euro(Math.abs(v.suplemento))}</small>` : ''}</span></label>`;
-  return `<div class="peca__opcao" data-opcao-${nome}>${opcoesDe(p).map((o) => o.valores.map(valor(o)).join('')).join('<span class="peca__sep" aria-hidden="true"></span>')}</div>`;
+  return `<div class="peca__opcao" data-opcao-${nome}>${opcoesDe(p).map((o) => `<div class="peca__grupo" role="group" aria-label="${esc(o.nome)}"><span class="peca__rotulo" aria-hidden="true">${esc(o.nome)}</span><div class="pilulas">${o.valores.map(valor(o)).join('')}</div></div>`).join('')}</div>`;
 }
 export function batismo(d) {
   const itens = ['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo', 'caixa-de-batismo', 'babete-de-linho', 'prende-chupeta-de-linho']
     .map((s) => d.produtos[s]).filter(Boolean);
   const marcados = new Set(['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo']);
   return {
-    caminho: '/batismo/', id: 'batismo', titulo: 'Conjunto de batismo', classe: 'pg-batismo', imagem: 'batismo-conjunto',
+    caminho: '/batismo/', id: 'batismo', titulo: 'Conjunto de batismo', classe: 'pg-batismo', imagem: 'cat-batismo',
     conversa: 'Olá! Tenho uma dúvida sobre o batismo.',
     descricao: "Crie o conjunto de batismo da mim'arte: vela, toalha de linho e concha com o nome e a data, e o laço na cor que escolher.",
-    fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.batismo}/`, ...fontesDasFotos('batismo-conjunto'),
+    fontes: [FICHEIROS.catalogo, FICHEIROS.fotos, `${PASTAS.batismo}/`, ...fontesDasFotos('cat-batismo'),
       ...itens.flatMap((p) => [fonteDaPeca(p), ...fontesDasFotos(p.fotos[0])])],
     corpo: `
-<section class="pagina-topo pagina-topo--batismo"><div class="contentor batismo-topo">
-  <div>
+<section class="capa capa--batismo">
+  <div class="capa__texto">
     <h1>O conjunto de batismo</h1>
-    <p class="pagina-topo__frase">Escolha as peças, o nome, a data e a cor do laço. Tudo com o mesmo nome e a combinar.</p>
+    ${ornato()}
+    <p class="capa__frase">Escolha as peças, o nome, a data e a cor do laço. Tudo com o mesmo nome e a combinar.</p>
     <p class="nota-suave">${icone('relogio', 'icone icone--p')}Para batismos, encomende com ${esc(d.loja.batismoAntecedencia)} de antecedência.</p>
   </div>
-  <div class="batismo-topo__foto">${foto('batismo-conjunto', { sizes: '(max-width: 900px) 92vw, 420px', prioridade: true })}</div>
-</div></section>
+  <figure class="capa__foto">${foto('cat-batismo', { sizes: '(max-width: 759px) 100vw, 58vw', prioridade: true })}</figure>
+</section>
 <section class="seccao seccao--primeira">
   <form class="contentor conjunto" data-conjunto novalidate>
     <div class="conjunto__passos">
@@ -371,9 +374,8 @@ export function batismo(d) {
         <ul class="pecas" role="list">
           ${itens.map((p) => `<li><label class="peca">
             <input type="checkbox" name="peca" value="${p.slug}"${marcados.has(p.slug) ? ' checked' : ''}>
-            <span class="peca__foto">${foto(p.fotos[0], { sizes: '96px', alt: '' })}</span>
-            <span class="peca__texto"><strong>${esc(p.nome)}</strong><small>${esc(p.frase.split('.')[0])}.</small></span>
-            <span class="peca__preco">${precoTexto(p)}</span>
+            <span class="peca__foto">${foto(p.fotos[0], { sizes: '(max-width: 520px) 92px, 132px', alt: '' })}</span>
+            <span class="peca__texto"><strong>${esc(p.nome)}</strong><small>${esc(p.frase.split('.')[0])}.</small><span class="peca__preco">${precoTexto(p)}</span></span>
           </label>
           ${opcoesNoConjunto(p)}
           </li>`).join('')}
@@ -431,7 +433,7 @@ export function tecidos(d) {
     <h2 class="tecidos-grupo__titulo">As cores do bordado</h2>
     <ul class="linhas-grelha" role="list">${d.catalogo.linhas.filter((l) => l.cor).map((l) => `<li><span class="linha-cor" style="--cor:${l.cor}"></span>${esc(l.nome)}</li>`).join('')}</ul>
   </div>
-  <p class="nota-suave">${icone('mensagem', 'icone icone--p')}As cores podem variar um pouco de ecrã para ecrã. Se quiser ajuda a combinar, <a href="${instagramDM(d.loja.instagram)}" ${FORA}>fale connosco</a>.</p>
+  <p class="nota-suave">${icone('mensagem', 'icone icone--p')}<span>As cores podem variar um pouco de ecrã para ecrã. Se quiser ajuda a combinar, <a href="${instagramDM(d.loja.instagram)}" ${FORA}>fale connosco</a>.</span></p>
 </div></section>`,
   };
 }
@@ -452,6 +454,7 @@ export function sobre(d) {
 <section class="pagina-topo"><div class="contentor sobre">
   <div class="sobre__texto">
     <h1>${emLinha(S.titulo, M)}</h1>
+    ${ornato()}
     ${S.frase ? `<p class="pagina-topo__frase">${emLinha(S.frase, M)}</p>` : ''}
     ${paragrafos(S.texto, M)}
     ${(S.pessoas || []).length ? `<ul class="sobre__nos" role="list">
@@ -613,9 +616,9 @@ export function naoEncontrada(d) {
   return {
     caminho: '/404.html', id: '404', titulo: 'Página não encontrada', indexar: false, classe: 'pg-404',
     corpo: `<section class="pagina-topo pagina-topo--centro"><div class="contentor texto-medio">
-  <h1>Esta página não existe</h1>
+  <h1>Esta página não existe</h1>${ornato()}
   <p class="pagina-topo__frase">Talvez a peça tenha mudado de sítio. Veja a loja ou volte ao início.</p>
-  <div class="capa__botoes capa__botoes--centro"><a class="botao botao--acao" href="${url('/loja/')}">Ver a loja</a><a class="botao botao--linha" href="${url('/')}">Início</a></div>
+  <div class="botoes"><a class="botao botao--acao" href="${url('/loja/')}">Ver a loja</a><a class="botao botao--linha" href="${url('/')}">Início</a></div>
 </div></section>`,
   };
 }

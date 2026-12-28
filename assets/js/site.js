@@ -704,6 +704,13 @@ function ligarObrigado() {
 function ligarLoja() {
   const loja = $('[data-loja]');
   if (!loja) return;
+  // no telemóvel, a fila das categorias desliza: a escolhida fica ao meio, à vista (o «Batismo» do menu é a última)
+  const fila = $('[data-pastilhas]', loja);
+  const mostrarEscolhida = () => {
+    const a = $('[aria-current="page"]', fila);
+    if (a && fila.scrollWidth > fila.clientWidth) fila.scrollLeft += a.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - a.offsetWidth) / 2;
+  };
+  mostrarEscolhida();
   const trocar = async (href, empurrar = true) => {
     const painel = $('[data-painel]', loja);
     painel.setAttribute('aria-busy', 'true');
@@ -713,6 +720,12 @@ function ligarLoja() {
       const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
       painel.replaceWith($('[data-painel]', doc));
       for (const a of $$('[data-separador]', loja)) { if (new URL(a.href).pathname === new URL(href, location.href).pathname) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+      // o menu do cabeçalho e o do telemóvel: as marcas da página nova (em /loja/batismo/ é «Batismo», nas outras «Loja»)
+      for (const s of ['.topo__nav a', '.menu__nav a']) {
+        const novas = $$(s, doc);
+        $$(s).forEach((a, i) => { const c = novas[i]?.getAttribute('aria-current'); if (c) a.setAttribute('aria-current', c); else a.removeAttribute('aria-current'); });
+      }
+      mostrarEscolhida();
       document.title = doc.title;
       if (empurrar) history.pushState({ loja: true }, '', href);
     } catch { location.href = href; }

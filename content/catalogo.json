@@ -4,36 +4,36 @@
       "id": "caminha",
       "nome": "Caminha",
       "frase": "Colchas, lençóis, almofadas e o ninho, com o nome bordado.",
-      "foto": "cat-caminha"
+      "foto": "caminha-bege"
     },
     {
       "id": "passeio",
       "nome": "Passeio",
       "frase": "Para o ovinho, a maternidade e as saídas.",
-      "foto": "cat-passeio"
+      "foto": "tapa-ovo-florinhas"
     },
     {
       "id": "mantas",
       "nome": "Mantas",
       "frase": "Em musselina, malha ou com pelo, sempre com o nome.",
-      "foto": "cat-mantas"
+      "foto": "manta-david"
     },
     {
       "id": "muda-e-banho",
       "nome": "Muda e banho",
       "frase": "Fraldas, toalhas, a muda da fralda e a amamentação.",
-      "foto": "cat-muda-e-banho"
+      "foto": "fralda-giuliana"
     },
     {
       "id": "miminhos",
       "nome": "Miminhos",
       "frase": "Prende-chupetas, doudous e pequenos presentes.",
-      "foto": "cat-miminhos"
+      "foto": "prende-chupeta-matilde"
     },
     {
       "id": "batismo",
       "nome": "Batismo",
-      "frase": "A vela, a toalha e a concha, com o nome e a data.",
+      "frase": "Peças únicas e personalizadas para um dia tão especial.",
       "foto": "cat-batismo"
     }
   ],

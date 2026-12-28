@@ -1,10 +1,10 @@
 {
   "capa": {
     "sobretitulo": "",
-    "titulo": "O enxoval do seu bebé, feito à mão",
-    "texto": "Fraldas, mantas, a caminha e o batismo. Escolha o tecido, as cores e o nome: nós fazemos a peça para si.",
-    "foto": "capa-caminha",
-    "legenda": "A caminha da Olívia"
+    "titulo": "Desde o primeiro dia com amor.",
+    "texto": "Do primeiro enxoval ao dia do batismo, criamos peças únicas e personalizadas, feitas à mão para eternizar os momentos mais especiais da vida do seu bebé.",
+    "foto": "capa-saquinhos",
+    "legenda": ""
   },
   "faixa": [
     "Feito por encomenda",
@@ -18,9 +18,9 @@
     "porta-documentos"
   ],
   "batismo": {
-    "foto": "batismo-capa",
+    "foto": "batismo-melissa",
     "titulo": "O batismo, com o nome e a data",
-    "texto": "A vela, a toalha de linho e a concha, com o laço na cor que escolher. Pode ver o conjunto a ganhar forma antes de encomendar."
+    "texto": "A vela, a toalha de linho e a concha, com o laço na cor que escolher."
   },
   "tecidos": [
     "vichy-bege",

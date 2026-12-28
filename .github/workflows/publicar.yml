@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: .cache/imagens
-          key: imagens-${{ hashFiles('media/**', 'scripts/imagens.py', 'scripts/folhos.py', 'content/fotos.json', 'content/catalogo.json') }}
+          key: imagens-${{ hashFiles('media/**', 'scripts/imagens.py', 'scripts/folhos.py', 'content/fotos.json', 'content/catalogo.json', 'content/inicio.json') }}
           restore-keys: imagens-
       - name: Conferir as fotografias
         run: python scripts/imagens.py --verificar

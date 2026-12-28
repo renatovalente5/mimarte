@@ -24,10 +24,12 @@ from PIL import Image, ImageOps, features
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FOTOS = os.path.join(RAIZ, 'media', 'fotos')
 INDICE = os.path.join(RAIZ, 'content', 'fotos.json')
+INICIO = os.path.join(RAIZ, 'content', 'inicio.json')
 CACHE = os.path.join(RAIZ, '.cache', 'imagens')
 PASTAS_AMOSTRAS = {'tecido': os.path.join(RAIZ, 'media', 'tecidos'), 'batismo': os.path.join(RAIZ, 'media', 'batismo')}
 
-LARGURAS = [360, 720, 1080]     # a maior fotografia mostra-se a 560 px: 1080 chega para os ecrãs retina
+LARGURAS = [360, 720, 1080]     # nas peças, a maior fotografia mostra-se a 560 px: 1080 chega para os ecrãs retina
+LARGURA_CAPA = 1440             # a da capa da página inicial vai de um lado ao outro do ecrã: leva mais esta
 QUALIDADE_AVIF = 58
 QUALIDADE_WEBP = 80
 QUALIDADE_JPEG = 82
@@ -61,12 +63,14 @@ def guardar(im, destino, formato):
     os.replace(tmp, destino)
 
 
-def versoes(nome, origem):
+def versoes(nome, origem, capa=False):
     """AVIF + WebP nas larguras que a fotografia aguenta (nunca se aumenta), e um JPEG."""
     h = resumo(origem)
     with Image.open(origem) as cabeca:
         largura, altura = ImageOps.exif_transpose(cabeca).size
     larguras = [w for w in LARGURAS if w < largura] + [largura] if largura < LARGURAS[-1] else list(LARGURAS)
+    if capa and largura >= LARGURA_CAPA:
+        larguras.append(LARGURA_CAPA)
     jpg = min(LARGURA_JPEG, largura)
     precisa = [f'{nome}-{h}-{w}.{fmt}' for w in larguras for fmt in FORMATOS] + [f'{nome}-{h}-{jpg}.jpg']
     if not all(os.path.exists(os.path.join(CACHE, f)) for f in precisa):
@@ -210,10 +214,11 @@ def principal():
         return
     os.makedirs(CACHE, exist_ok=True)
     manifesto = {'fotos': {}, 'amostras': {}, 'folhos': {}}
+    capa = (json.load(open(INICIO, encoding='utf-8')).get('capa') or {}).get('foto')
     for f in sorted(os.listdir(FOTOS)):
         nome, ext = os.path.splitext(f)
         if ext.lower() == '.jpg':
-            manifesto['fotos'][nome] = versoes(nome, os.path.join(FOTOS, f))
+            manifesto['fotos'][nome] = versoes(nome, os.path.join(FOTOS, f), capa=nome == capa)
     manifesto['folhos'] = folhos(manifesto['fotos'])
     for tipo, pasta in PASTAS_AMOSTRAS.items():
         for f in sorted(os.listdir(pasta)):

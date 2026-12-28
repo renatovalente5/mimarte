@@ -120,6 +120,9 @@ const TRACOS = {
   certo: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   olho: '<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.7"/>',
   carrinha: '<path d="M3 7h11v9H3zM14 10h3.5l3 3v3H14"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+  // a faixa da página inicial: a máquina de costura e a carrinha com o coração
+  maquina: '<path d="M3.2 17.2h17.6v2.6H3.2z"/><path d="M18.2 17.2V7.4a2 2 0 0 0-2-2H7.4a2.6 2.6 0 0 0-2.6 2.6v2.6h3.8V9.8h5.2v7.4"/><path d="M6.7 10.6v3.6M10 7.6h3.2M18.2 8.4h1.6M19.8 7.2v2.4M9 5.4V4M12 5.4V4.4"/>',
+  carrinhaCoracao: '<path d="M4.6 17.2H2.4V6.2h12v11H9"/><path d="M14.4 9.4h3.4l3.8 3.8v4h-2M14.4 17.2h.8"/><circle cx="6.8" cy="17.6" r="1.9"/><circle cx="17.4" cy="17.6" r="1.9"/><path d="M8.4 14.1S5.7 12.5 5.7 10.6a1.4 1.4 0 0 1 2.7-.6 1.4 1.4 0 0 1 2.7.6c0 1.9-2.7 3.5-2.7 3.5z"/>',
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   voltar: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   mais: '<path d="M12 5v14M5 12h14"/>',
@@ -140,6 +143,9 @@ const TRACOS = {
 export function icone(nome, classe = 'icone') {
   return `<svg class="${classe}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TRACOS[nome]}</svg>`;
 }
+
+/** O enfeite por baixo dos títulos: linha, coração, linha, como nas publicações delas no Instagram. */
+export const ornato = () => `<span class="ornato" aria-hidden="true">${icone('coracao')}</span>`;
 
 // O que ainda não foi dito (os dados legais, o prazo): na pré-visualização, um marcador à vista.
 export const porConfirmar = (o_que) => `<span class="por-confirmar">[por confirmar: ${esc(o_que)}]</span>`;

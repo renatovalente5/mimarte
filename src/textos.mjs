@@ -6,7 +6,7 @@ import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada, correioDe,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito, PRAZO_MAXIMO, ornato } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 const identificacao = (e) => `<ul class="identificacao">
@@ -20,7 +20,7 @@ const paragrafos = (t) => t.split('\n\n').map((x) => `<p>${esc(x)}</p>`).join(''
 function texto(caminho, titulo, frase, html, descricao, { indexar = true } = {}) {
   return {
     caminho, titulo, descricao: descricao || frase, indexar, id: 'texto', classe: 'pg-texto',
-    corpo: `<section class="pagina-topo"><div class="contentor texto-medio"><h1>${esc(titulo)}</h1>${frase ? `<p class="pagina-topo__frase">${frase}</p>` : ''}</div></section>
+    corpo: `<section class="pagina-topo"><div class="contentor texto-medio"><h1>${esc(titulo)}</h1>${ornato()}${frase ? `<p class="pagina-topo__frase">${frase}</p>` : ''}</div></section>
 <section class="seccao seccao--primeira"><div class="contentor texto-medio"><div class="texto">${html}</div></div></section>`,
   };
 }
@@ -47,7 +47,7 @@ export function paginasDeTexto(loja, lista = []) {
     caminho: '/contactos/', id: 'contactos', titulo: 'Contactos', classe: 'pg-contactos', fontes: [],
     descricao: `Fale com a mim'arte por ${loja.whatsapp ? 'WhatsApp ou ' : ''}mensagem no Instagram: encomendas, peças especiais e batismos.`,
     corpo: `<section class="pagina-topo"><div class="contentor texto-medio">
-  <h1>Contactos</h1>
+  <h1>Contactos</h1>${ornato()}
   <p class="pagina-topo__frase">Para uma peça especial, uma dúvida sobre tecidos ou um batismo, fale connosco. Respondemos assim que possível.</p>
   <div class="cartoes-contacto">
     ${loja.whatsapp ? `<a class="cartao-contacto" href="${whatsappUrl(loja.whatsapp)}" ${FORA}><span class="cartao-contacto__icone">${icone('whatsapp')}</span><span><strong>WhatsApp</strong>${esc(telefoneBonito(loja.whatsapp))}<small class="nota-chamada">${esc(notaWhatsapp)}</small></span>${icone('seta', 'icone icone--p')}</a>` : ''}

@@ -1,5 +1,6 @@
-// O esqueleto de todas as páginas: <head>, cabeçalho, rodapé e a gaveta do carrinho. O desenho é o «Linho» (a
-// proposta B, escolhida pela Diana a 3 dez 2026): o logótipo inteiro ao centro e o menu dividido pelos dois lados.
+// O esqueleto de todas as páginas: <head>, cabeçalho, rodapé e a gaveta do carrinho. O logótipo inteiro ao centro e o
+// menu dividido pelos dois lados vêm da proposta que a Diana escolheu a 3 dez 2026; as cores e as letras são as que
+// ela pediu a 27 dez 2026 (assets/css/site.css).
 import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, API, fotoJpg, FORA, redesDe, whatsappUrl, instagramDM } from './util.mjs';
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { assinatura } from './assinatura-r-digital.mjs';
@@ -7,20 +8,25 @@ import { assinatura } from './assinatura-r-digital.mjs';
 export const VERSAO = { css: '', js: '' };
 
 // as letras que o browser descarrega logo (a do nome bordado só nas páginas com a prévia)
-const FONTES = ['josefin-sans.woff2', 'rethink-sans.woff2'];
+const FONTES = ['castoro-italico.woff2', 'rethink-sans.woff2'];
 
 const NAV = [
   ['Loja', '/loja/'],
-  ['Batismo', '/batismo/'],
+  ['Batismo', '/loja/batismo/'],   // as peças de batismo, na loja (a Diana, 27 dez 2026: «é tudo loja»); o conjunto abre-se de lá
   ['Tecidos', '/tecidos/'],
   ['Sobre nós', '/sobre/'],
 ];
+const NO_MENU = [...NAV, ['Como encomendar', '/como-encomendar/'], ['Contactos', '/contactos/']];
 
 // O cabeçalho: no computador, Loja · Batismo | logótipo | Tecidos · Sobre nós · saco; no telemóvel, ☰ · logótipo · saco.
 // O menu do telemóvel ocupa o ecrã todo, por baixo do cabeçalho: as páginas e, no fundo, o WhatsApp e as redes
 // (o Renato, 4 dez 2026).
 function cabecalho(caminho, loja) {
-  const atual = (h) => (caminho === h || (h !== '/' && caminho.startsWith(h)) ? ' aria-current="page"' : '');
+  // marca-se uma só ligação, a mais certa: «page» se é esta página, «true» se esta página está lá dentro (uma peça da
+  // loja; o conjunto, no batismo). O site.js copia estas marcas quando se muda de categoria sem sair da página.
+  const onde = caminho === '/batismo/' ? '/loja/batismo/criar/' : caminho;
+  const marcada = NO_MENU.map(([, h]) => h).filter((h) => onde.startsWith(h)).sort((a, b) => b.length - a.length)[0];
+  const atual = (h) => (h === marcada ? ` aria-current="${h === caminho ? 'page' : 'true'}"` : '');
   const liga = ([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}</a>`;
   const redes = redesDe(loja);
   const wa = redes.find((r) => r.id === 'whatsapp');
@@ -39,7 +45,7 @@ function cabecalho(caminho, loja) {
   </div>
   <div class="menu" id="menu" data-menu hidden>
     <nav class="menu__nav contentor" aria-label="Menu">
-      ${[...NAV, ['Como encomendar', '/como-encomendar/'], ['Contactos', '/contactos/']].map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}${icone('seta', 'icone icone--p')}</a>`).join('')}
+      ${NO_MENU.map(([t, h]) => `<a href="${url(h)}"${atual(h)}>${t}${icone('seta', 'icone icone--p')}</a>`).join('')}
     </nav>
     <div class="menu__fim contentor">
       <p class="sobretitulo">Fale connosco</p>
@@ -50,10 +56,10 @@ function cabecalho(caminho, loja) {
 </header>`;
 }
 
-// O rodapé: tudo ao centro, sobre o linho mais escuro
+// O rodapé: tudo ao centro, sobre o rosa
 function rodape(d) {
   const { loja } = d;
-  const links = [['Loja', '/loja/'], ['Batismo', '/batismo/'], ['Tecidos', '/tecidos/'], ['Como encomendar', '/como-encomendar/'], ['Envios e devoluções', '/envios-e-devolucoes/'], ['Contactos', '/contactos/']];
+  const links = [['Loja', '/loja/'], ['Batismo', '/loja/batismo/'], ['Tecidos', '/tecidos/'], ['Como encomendar', '/como-encomendar/'], ['Envios e devoluções', '/envios-e-devolucoes/'], ['Contactos', '/contactos/']];
   return `<footer class="rodape">
   <div class="contentor rodape-b">
     <a class="rodape-b__logo" href="${url('/')}" aria-label="mim'arte, página inicial">${logoCompleto('logo-completo', '220px')}</a>
@@ -137,7 +143,7 @@ ${indexar ? `<link rel="canonical" href="${absoluto(pg.caminho)}">` : '<meta nam
 <meta property="og:title" content="${esc(pg.titulo === "mim'arte" ? "mim'arte · enxoval de bebé e batismos" : pg.titulo)}">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:image" content="${imagem}">
-<meta name="theme-color" content="#F6F1EA">
+<meta name="theme-color" content="#FDF4EF">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${url('/assets/marca/favicon.ico')}" sizes="32x32">
 <link rel="icon" href="${url('/assets/marca/icone-192.png')}" type="image/png" sizes="192x192">
