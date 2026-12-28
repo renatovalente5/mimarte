@@ -1,20 +1,44 @@
 {
-  "nome": "Manta de malha branca ou bege",
+  "nome": "Manta de malha 75×75",
   "categoria": "mantas",
   "ordem": 31,
   "preco": 23,
-  "frase": "Manta de malha macia com o nome bordado, em branco ou em bege.",
+  "frase": "Manta de malha macia, na cor que escolher, com o nome bordado.",
   "opcoes": [
     {
       "id": "cor",
       "nome": "Cor",
       "valores": [
         {
-          "nome": "Branca",
+          "nome": "Branco",
           "suplemento": 0
         },
         {
           "nome": "Bege",
+          "suplemento": 0
+        },
+        {
+          "nome": "Pérola",
+          "suplemento": 0
+        },
+        {
+          "nome": "Areia",
+          "suplemento": 0
+        },
+        {
+          "nome": "Castanho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Rosa-bebé",
+          "suplemento": 0
+        },
+        {
+          "nome": "Rosa-malva",
+          "suplemento": 0
+        },
+        {
+          "nome": "Azul-bebé",
           "suplemento": 0
         }
       ]
@@ -33,9 +57,10 @@
     "75×75 cm",
     "Bordado incluído"
   ],
-  "fonte": "preçário 2026 (22 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
+  "fonte": "preçário 2026 (22 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); cores: Diana, 28 dez 2026",
   "fotos": [
     "manta-de-malha-75-1",
-    "manta-de-malha-75-2"
+    "manta-de-malha-75-2",
+    "manta-de-malha-75-3"
   ]
 }

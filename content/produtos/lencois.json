@@ -10,8 +10,12 @@
       "nome": "Tamanho",
       "valores": [
         {
-          "nome": "Berço",
+          "nome": "Berço, 60×120 cm",
           "suplemento": 0
+        },
+        {
+          "nome": "Berço, 70×140 cm",
+          "suplemento": 7
         },
         {
           "nome": "Mini berço, 50×80 cm",
@@ -34,7 +38,7 @@
   "detalhes": [
     "Bordado incluído"
   ],
-  "fonte": "preçário 2026 (berço 37 €, mini berço 28 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
+  "fonte": "preçário 2026 (berço 37 €, mini berço 28 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); berço 70×140 cm a 45 € (Diana, 28 dez 2026)",
   "fotos": [
     "lencois-1",
     "lencois-2",
