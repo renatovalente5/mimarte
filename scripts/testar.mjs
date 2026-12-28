@@ -14,7 +14,7 @@ import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
 import { portesPT, fotosDoFolho, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from '../src/util.mjs';
 import { paginasDeTexto } from '../src/textos.mjs';
-import { quemFaz, aviso } from '../src/paginas.mjs';
+import { quemFaz, aviso, feitoPor } from '../src/paginas.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
@@ -347,6 +347,32 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
   const quem = { nome: 'Nome de Ensaio', nif: '500000000', morada: 'Terra de Ensaio', email: 'ensaio@exemplo.pt' };
   conferir(formulario(quem).includes('Para Nome de Ensaio, Terra de Ensaio, ensaio@exemplo.pt:') && !formulario(quem).includes('['), 'devoluções: o formulário vai com o nome, a morada e o email de quem vende');
   conferir(['nome', 'morada', 'email'].every((k) => formulario({ ...quem, [k]: null }).includes('Para [nome, endereço geográfico')), 'devoluções: sem um dos três, fica o modelo em branco');
+}
+
+// 28 dez 2026 (pedido da Diana): a morada completa aparece só nos Termos, com a nota de que é um atelier e só recebe com
+// marcação; no resto do site fica a terra (o que vem depois do código postal). De uma morada completa sem código postal não se
+// tira a terra: vale mais faltar do que mostrar a rua.
+{
+  const quem = { nome: 'Nome de Ensaio', nif: '500000000', morada: 'Rua de Ensaio, n.º 1, Lugar de Ensaio, 3800-000 Terra de Ensaio', email: 'ensaio@exemplo.pt' };
+  const textosCom = (morada) => paginasDeTexto({ ...loja, empresa: { ...quem, morada } });
+  const corpo = (paginas, caminho) => paginas.find((p) => p.caminho === caminho).corpo;
+  const foraDosTermos = (paginas) => paginas.filter((p) => p.caminho !== '/termos/').map((p) => p.corpo).join('\n');
+  const linha = (morada) => `<li><span>Morada</span> ${morada}</li>`;
+
+  const completa = textosCom(quem.morada);
+  conferir(corpo(completa, '/termos/').includes(linha('Rua de Ensaio, <span class="junto">n.º 1</span>, Lugar de Ensaio, <span class="junto">3800-000</span> Terra de Ensaio')),
+    'termos: a morada completa, com o número da porta e o código postal que não se partem na linha');
+  conferir(/atelier[^<]*só recebemos com marcação/i.test(corpo(completa, '/termos/')), 'termos: a nota de que é um atelier e só recebe com marcação');
+  conferir(!/Rua de Ensaio|Lugar de Ensaio|3800-000/.test(foraDosTermos(completa)), 'morada: a completa só aparece nos Termos');
+  conferir(['/contactos/', '/privacidade/'].every((c) => corpo(completa, c).includes(linha('Terra de Ensaio'))), 'contactos e privacidade: fica a terra');
+  conferir(corpo(completa, '/envios-e-devolucoes/').includes('Para Nome de Ensaio, Terra de Ensaio, ensaio@exemplo.pt:'), 'devoluções: o formulário leva a terra, e não a rua');
+  conferir(feitoPor({ nome: 'Loja', empresa: quem }, { slug: 'uma-peca' }) === 'Feito por: Loja · Terra de Ensaio · ensaio@exemplo.pt', 'ficha: fica a terra');
+
+  const semCodigo = 'Rua de Ensaio, 1, Terra de Ensaio';
+  conferir(corpo(textosCom(semCodigo), '/termos/').includes(linha(semCodigo)) && !/Rua de Ensaio/.test(foraDosTermos(textosCom(semCodigo)))
+    && !/Rua de Ensaio/.test(feitoPor({ nome: 'Loja', empresa: { ...quem, morada: semCodigo } }, { slug: 'uma-peca' })), 'morada: sem código postal, a rua também só aparece nos Termos');
+  conferir(['/contactos/', '/privacidade/', '/termos/'].every((c) => corpo(textosCom('Terra de Ensaio'), c).includes(linha('Terra de Ensaio'))), 'morada: a que é só a terra aparece em todas');
+  conferir(['/contactos/', '/privacidade/', '/termos/'].every((c) => corpo(textosCom(null), c).includes('[por confirmar: morada]')), 'morada: sem ela, o «por confirmar» em todas');
 }
 
 // 27 dez 2026: a ficha diz quem faz a peça e o aviso que ela pede (Reg. (UE) 2023/988, art. 19.º); os prazos têm um máximo; e a

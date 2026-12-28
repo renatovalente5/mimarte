@@ -621,7 +621,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .texto ul, .texto ol { padding-left: 1.2em; display: grid; gap: 6px; }
 .texto pre { white-space: pre-wrap; font-family: var(--letra); font-size: .92rem; background: var(--rosa-2); padding: 18px; border-radius: var(--raio-m); color: var(--tinta-2); }
 .identificacao { list-style: none; padding: 0 !important; }
-.identificacao span { display: inline-block; min-width: 72px; color: var(--tinta); font-weight: 600; }
+.identificacao li > span:first-child { display: inline-block; min-width: 72px; color: var(--tinta); font-weight: 600; }
+.junto { white-space: nowrap; }
 .cartoes-contacto { display: grid; gap: 12px; margin-top: 26px; text-align: left; }
 .cartao-contacto { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; border-radius: var(--raio); background: var(--superficie); box-shadow: var(--sombra); text-decoration: none; }
 .cartao-contacto span:nth-child(2) { display: grid; color: var(--tinta-2); }

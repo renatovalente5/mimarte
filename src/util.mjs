@@ -163,6 +163,12 @@ export function telefoneBonito(n) {
   const d = String(n ?? '').replace(/\D/g, '').replace(/^351(?=\d{9}$)/, '');
   return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : d;
 }
+/** A terra de uma morada («Rua X, 1, 3800-000 Aveiro» → «Aveiro»): o que o site mostra fora dos Termos. Uma morada sem algarismos
+ *  nem vírgulas já é só a terra; de outra sem código postal não se tira nada (null): vale mais faltar a terra do que mostrar a rua. */
+export function localidadeDe(morada) {
+  const m = String(morada ?? '').trim();
+  return m.match(/\d{4}-\d{3}[\s,]+(\S.*)$/)?.[1] ?? (/[\d,]/.test(m) ? null : m || null);
+}
 /** O WhatsApp e as redes, por esta ordem (o menu do telemóvel, o rodapé e os contactos). */
 export function redesDe(loja) {
   return [

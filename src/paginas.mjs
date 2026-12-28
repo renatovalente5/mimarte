@@ -1,6 +1,6 @@
 // As páginas da loja: início, loja (e as categorias), ficha de cada peça, batismo, tecidos, sobre nós,
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
-import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO, ornato } from './util.mjs';
+import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO, ornato, localidadeDe } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
 import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
@@ -14,6 +14,8 @@ const NAO_E_FEITA_AQUI = Object.freeze({
   'brinquedo-urso': 'Vendido por', essencia: 'Vendido por',
 });
 export const quemFaz = (p) => NAO_E_FEITA_AQUI[p.slug] || 'Feito por';
+/** «Feito por: mim'arte · a terra · o email», na ficha de cada peça. */
+export const feitoPor = (loja, p) => `${quemFaz(p)}: ${[loja.nome, localidadeDe(loja.empresa.morada), loja.empresa.email].filter(Boolean).join(' · ')}`;
 const AVISO_DE = Object.freeze({
   'almofada-bombom': 'almofada', 'almofada-decorativa': 'almofada', 'almofada-nuvem': 'almofada', 'tapa-pezinhos': 'tapa-ovo',
   'balao-decorativo': 'decoracao-infantil', 'vela-de-batismo': 'vela-enfeitada', essencia: 'ambientador',
@@ -321,7 +323,7 @@ export function produto(d, p) {
           <li>${icone('agulha', 'icone icone--p')}<span>${quemFaz(p) === 'Feito por' ? 'Feito à mão, por encomenda.' : 'Preparado por encomenda.'} ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO}</span></li>
           <li>${icone('camara', 'icone icone--p')}<span>Antes de enviar, mandamos-lhe fotografias para aprovar.</span></li>
           <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
-          <li>${icone('coracao', 'icone icone--p')}<span>${quemFaz(p)}: ${esc([d.loja.nome, d.loja.empresa.morada, d.loja.empresa.email].filter(Boolean).join(' · '))}</span></li>
+          <li>${icone('coracao', 'icone icone--p')}<span>${esc(feitoPor(d.loja, p))}</span></li>
           ${aviso(p) ? `<li>${icone('olho', 'icone icone--p')}<span><strong>Atenção:</strong> ${esc(aviso(p))}</span></li>` : ''}
         </ul>
         ${p.nota ? `<p class="ficha__nota">${esc(p.nota)} <a href="${instagramDM(d.loja.instagram)}" ${FORA}>Enviar mensagem</a></p>` : ''}

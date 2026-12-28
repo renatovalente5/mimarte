@@ -6,15 +6,23 @@ import {
   LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, BOTAO_ENCOMENDA,
   textoGarantia, ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, notaChamada, correioDe,
 } from '../legal-comum/index.mjs';
-import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito, PRAZO_MAXIMO, ornato } from './util.mjs';
+import { url, esc, icone, porConfirmar, instagramDM, portesPT, pecasGrandes, FORA, whatsappUrl, telefoneBonito, PRAZO_MAXIMO, ornato, localidadeDe } from './util.mjs';
 
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
-const identificacao = (e) => `<ul class="identificacao">
+// A morada completa vai só nos Termos, com a nota (pedido da Diana, 28 dez 2026: é um atelier, não vá alguém lá sem marcação);
+// nas outras páginas fica a terra. Se a terra não se conseguir tirar da morada, a linha não aparece.
+// (o Chrome partia o código postal no hífen, «2495-» numa linha e «184» na outra)
+const moradaCompleta = (m) => valor(m, 'morada').replace(/n\.º \d+|\d{4}-\d{3}/g, '<span class="junto">$&</span>');
+const NOTA_ATELIER = '<p>É um atelier, sem loja aberta ao público: só recebemos com marcação.</p>';
+function identificacao(e, { completa = false } = {}) {
+  const morada = completa || !e.morada ? moradaCompleta(e.morada) : esc(localidadeDe(e.morada));
+  return `<ul class="identificacao">
   <li><span>Nome</span> ${valor(e.nome, 'nome ou firma')}</li>
-  <li><span>NIF</span> ${valor(e.nif, 'NIF')}</li>
-  <li><span>Morada</span> ${valor(e.morada, 'morada')}</li>
+  <li><span>NIF</span> ${valor(e.nif, 'NIF')}</li>${morada ? `
+  <li><span>Morada</span> ${morada}</li>` : ''}
   <li><span>Email</span> ${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email')}</li>
 </ul>`;
+}
 const paragrafos = (t) => t.split('\n\n').map((x) => `<p>${esc(x)}</p>`).join('');
 
 function texto(caminho, titulo, frase, html, descricao, { indexar = true } = {}) {
@@ -32,7 +40,8 @@ export function paginasDeTexto(loja, lista = []) {
   const meiosTexto = `${meios.slice(0, -1).join(', ')} ou ${meios.at(-1)}`;
   const emailOu = e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : porConfirmar('email');
   // o modelo da lei com quem vende já escrito; enquanto faltar um dos três dados, em branco
-  const formulario = e.nome && e.morada && e.email ? formularioLivreResolucao(e) : FORMULARIO_LIVRE_RESOLUCAO;
+  const terra = localidadeDe(e.morada);
+  const formulario = e.nome && terra && e.email ? formularioLivreResolucao({ ...e, morada: terra }) : FORMULARIO_LIVRE_RESOLUCAO;
   const pp = portesPT(loja);
   const grandes = pecasGrandes(lista);
   const pelos = esc(ent.transportadora);
@@ -82,7 +91,8 @@ ${paragrafos(textoGarantia({ feitoAMao: true }))}
 
     texto('/termos/', 'Termos e condições', "As condições das compras na loja online da mim'arte.", `
 <h2>1. Quem vende</h2>
-${identificacao(e)}
+${identificacao(e, { completa: true })}
+${NOTA_ATELIER}
 <h2>2. Como se faz a encomenda</h2>
 <ol>
   <li>Escolhe as peças e, em cada uma, o tecido, as cores e o nome, e junta-as ao carrinho.</li>
