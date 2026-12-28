@@ -264,11 +264,6 @@
   "foco": "50% 50%",
   "origem": "CyQAOAlNO6a_01"
  },
- "fralda-dupla-1": {
-  "alt": "Fralda dupla branca com folho verde-salva e o nome Matteo bordado",
-  "foco": "50% 50%",
-  "origem": "Dc8qYj7ivWS_01"
- },
  "fralda-dupla-2": {
   "alt": "Fralda dupla com banda de plumetis cru e o nome Afonso bordado",
   "foco": "50% 50%",
@@ -313,6 +308,11 @@
   "alt": "Lençóis com raminhos verdes e o nome Tomás, num moisés de verga",
   "foco": "50% 50%",
   "origem": "DM2xgB1CdZ2_01"
+ },
+ "lencois-4": {
+  "alt": "Lençol branco com banda de plumetis, folho verde-salva e o nome Matteo bordado",
+  "foco": "50% 50%",
+  "origem": "Dc8qYj7ivWS_01"
  },
  "manta-david": {
   "alt": "Mantinha branca com folho bege e o nome David bordado",
