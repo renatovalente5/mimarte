@@ -512,6 +512,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("d
 .sobre__foto--2 { aspect-ratio: 4 / 4.6; }
 .sobre__foto img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 900px) { .sobre { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; } }
+/* sem fotografias (tiram-se no painel), o texto fica ao centro da página; com uma só, ela fica ao centro da coluna dela */
+.sobre__texto:only-child { grid-column: 1 / -1; width: 100%; max-width: 760px; margin-inline: auto; }
+.sobre__foto:only-child { grid-column: 1 / -1; width: min(100%, 360px); margin-inline: auto; }
 .valores { display: grid; gap: 14px; }
 .valores li { background: var(--superficie); border-radius: var(--raio); box-shadow: var(--sombra); padding: 26px; display: grid; align-content: start; gap: 8px; }
 .valores .icone { color: var(--acento); width: 28px; height: 28px; }
