@@ -379,6 +379,8 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
   conferir(!fCom.corpo.includes('ficha__stock') && fCom.corpo.includes('data-configurar') && fCom.corpo.includes('data-juntar'), 'com stock: a ficha fica como estava');
   conferir(JSON.stringify(fSem.ld).includes('schema.org/OutOfStock') && JSON.stringify(fCom.ld).includes('schema.org/MadeToOrder'), 'rotura de stock: para o Google, sem stock');
   conferir(P.cartaoProduto(sem).includes('Rotura de stock') && !P.cartaoProduto(com).includes('Rotura de stock'), 'rotura de stock: o cartão diz «Rotura de stock»');
+  // «enviamos-lhe» fica inteiro na linha (no telemóvel partia-se no hífen: «enviamos-» e, em baixo, «lhe»)
+  conferir(fCom.corpo.includes('enviamos-lhe') && !/(?<!<span class="junto">)enviamos-lhe/.test(fCom.corpo), 'ficha: «enviamos-lhe» não se parte ao meio');
   const conjunto = daLoja.find((p) => P.batismo(d).corpo.includes(`value="${p.slug}"`));
   if (conjunto) conferir(!P.batismo({ ...d, produtos: { ...d.produtos, [conjunto.slug]: { ...conjunto, esgotado: true } } }).corpo.includes(`value="${conjunto.slug}"`), 'rotura de stock: não entra no conjunto de batismo');
 }
