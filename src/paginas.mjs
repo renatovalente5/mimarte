@@ -21,13 +21,17 @@ const AVISO_DE = Object.freeze({
   'almofada-bombom': 'almofada', 'almofada-decorativa': 'almofada', 'almofada-nuvem': 'almofada', 'tapa-pezinhos': 'tapa-ovo',
   'balao-decorativo': 'decoracao-infantil', 'vela-de-batismo': 'vela-enfeitada', essencia: 'ambientador',
 });
-/* O das colchas é o da Diana (28 dez 2026), em vez do que vem do nome. */
-const AVISO_DAS_COLCHAS = 'Em bebés com menos de 12 meses, prender bem a colcha debaixo do colchão, sem ultrapassar a altura das axilas.';
+/* Os avisos com as palavras da Diana (28 dez 2026), em vez dos que vêm do nome da peça. */
+const AVISOS_DA_DIANA = Object.freeze([
+  ['roupa-de-berco', /\bcolchas?\b/i, 'Em bebés com menos de 12 meses, prender bem a colcha debaixo do colchão, sem ultrapassar a altura das axilas.'],
+  ['protetor-de-berco', /./, 'Prender todos os laços por fora das grades, justos e com as pontas fora do alcance do bebé.'],
+]);
 export function aviso(p) {
   if (p.slug === 'almofada-de-amamentacao') return 'Usar com o bebé acordado e sempre com um adulto a ver. Não o deixar a dormir na almofada.';
-  const colcha = /\bcolchas?\b/i.test(p.nome);
-  const chaves = [...new Set([...avisosPeloNome(p.nome), AVISO_DE[p.slug]].filter(Boolean))].filter((c) => !(colcha && c === 'roupa-de-berco'));
-  return [chaves.length ? avisoDe(chaves) : '', colcha ? AVISO_DAS_COLCHAS : ''].filter(Boolean).join(' ');
+  const chaves = [...new Set([...avisosPeloNome(p.nome), AVISO_DE[p.slug]].filter(Boolean))];
+  const dela = AVISOS_DA_DIANA.filter(([chave, nome]) => chaves.includes(chave) && nome.test(p.nome));
+  const resto = chaves.filter((c) => !dela.some(([chave]) => chave === c));
+  return [resto.length ? avisoDe(resto) : '', ...dela.map(([, , texto]) => texto)].filter(Boolean).join(' ');
 }
 
 const precoTexto = (p) => { const b = precoBase(p); return b ? `${b.desde ? 'desde ' : ''}${euro(b.base)}` : ''; };
