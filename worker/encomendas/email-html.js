@@ -2,30 +2,32 @@
  * com role="presentation", uma coluna de 600 px, tudo inline (o Gmail limita o <style> e ignora-o em parte), cores por
  * extenso (não há var() em email), sem flex nem grid.
  *
- * As cores são as do site (assets/css/site.css): o fundo linho, a superfície quase branca, a tinta castanha e o
- * cinzento do logótipo (--acento) no botão, nas ligações e na caixa do Multibanco; o rosa só nos rótulos sobre o
- * acento. Os contrastes medem-se nos testes (email.test.mjs), também os do modo escuro. O logótipo é o PNG de LOGO_URL
- * (o Outlook não mostra WebP nem SVG), com 180 px de largura (o ficheiro tem 360, para ecrãs 2×).
+ * As cores são as do site (assets/css/site.css): o fundo creme, a superfície quase branca, a tinta castanha e o
+ * rosa-velho escuro (--acento-escuro) no botão, nas ligações e na caixa do Multibanco (o dos botões do site, mais claro,
+ * não chega a 4,5:1 numa ligação); o rosa claro só nos rótulos sobre ele. Os contrastes medem-se nos testes (email.test.mjs), também os do modo escuro. O logótipo é o PNG de LOGO_URL
+ * (o Outlook não mostra WebP nem SVG), com 200 px de largura (o ficheiro tem 400, para ecrãs 2×): vem numa chapa da cor
+ * do cartão, de cantos redondos, com 10 px à volta, porque o Gmail no modo escuro escurece o cartão e não as imagens.
  */
 
 export const CORES = Object.freeze({
-  fundo: '#F6F1EA',        // --fundo, o linho
-  cartao: '#FFFDF9',       // --superficie
-  tinta: '#3A322F',        // --tinta: títulos e texto
-  tintaSuave: '#675B55',   // --tinta-2: o texto secundário e o rodapé
-  linha: '#E4DACF',        // --linha
-  acento: '#625756',       // --acento, o cinzento do logótipo: o botão, as ligações e a caixa do Multibanco
+  fundo: '#FDF4EF',        // --fundo, o creme
+  cartao: '#FFFDFB',       // --superficie
+  tinta: '#4A2A1D',        // --tinta: títulos e texto
+  tintaSuave: '#6E5346',   // --tinta-2: o texto secundário e o rodapé
+  linha: '#F2E1D7',        // --linha
+  acento: '#934D4D',       // --acento-escuro, o rosa-velho: o botão, as ligações e a caixa do Multibanco
   botaoTexto: '#FFFFFF',   // --acento-tinta
-  rotuloAcento: '#F8E2E4', // --rosa: os rótulos sobre o acento
+  rotuloAcento: '#FBE2D9', // --rosa: os rótulos sobre o acento
 });
-/* O modo escuro (os clientes que respeitam prefers-color-scheme, e o Outlook com data-ogsc). */
+/* O modo escuro (os clientes que respeitam prefers-color-scheme, e o Outlook com data-ogsc). O logótipo é escuro: a
+ * faixa dele fica sempre clara. */
 export const CORES_ESCURAS = Object.freeze({
-  fundo: '#1E1A19',
-  cartao: '#2A2423',
-  tinta: '#F6F1EA',
-  tintaSuave: '#D6CAC3',
-  linha: '#4B4140',
-  ligacao: '#F8E2E4',
+  fundo: '#211815',
+  cartao: '#2E221D',
+  tinta: '#FDF4EF',
+  tintaSuave: '#DCC9BF',
+  linha: '#513E35',
+  ligacao: '#FBE2D9',
 });
 
 const FONTE = "'Rethink Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -160,9 +162,12 @@ export function documento({ assunto, preheader, titulo, subtitulo, corpo, logo, 
     .t2:not([class^="x_"]),.t2:not([class^="x_"]) *{color:${E.tintaSuave} !important;}
     a.lk:not([class^="x_"]){color:${E.ligacao} !important;}
     .hr:not([class^="x_"]){border-color:${E.linha} !important;}
+    .logo:not([class^="x_"]){background-color:${C.cartao} !important;padding-bottom:10px !important;}
+    .titulo:not([class^="x_"]){padding-top:26px !important;}
   }
   [data-ogsb] .bg{background-color:${E.fundo} !important;}
   [data-ogsb] .card{background-color:${E.cartao} !important;}
+  [data-ogsb] .logo{background-color:${C.cartao} !important;}
   [data-ogsc] .t,[data-ogsc] .t *{color:${E.tinta} !important;}
   [data-ogsc] .t2,[data-ogsc] .t2 *{color:${E.tintaSuave} !important;}
   [data-ogsc] a.lk{color:${E.ligacao} !important;}
@@ -173,10 +178,10 @@ export function documento({ assunto, preheader, titulo, subtitulo, corpo, logo, 
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="bg" style="background-color:${C.fundo};">
 <tr><td align="center" style="padding:24px 12px;">
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="w card" style="width:600px;max-width:600px;background-color:${C.cartao};border-radius:24px;">
-    <tr><td align="center" class="card" style="background-color:${C.cartao};padding:28px 40px 4px 40px;border-radius:24px 24px 0 0;">
-      <img src="${esc(logo)}" width="180" alt="${esc(marca)}" style="display:block;width:180px;max-width:100%;height:auto;border:0;">
+    <tr><td align="center" class="logo" style="background-color:${C.cartao};padding:18px 30px 0 30px;border-radius:24px 24px 0 0;">
+      <img src="${esc(logo)}" width="200" alt="${esc(marca)}" style="display:block;width:200px;max-width:100%;height:auto;border:0;">
     </td></tr>
-    <tr><td class="p" style="padding:16px 40px 2px 40px;">
+    <tr><td class="p titulo" style="padding:10px 40px 2px 40px;">
       <h1 class="h1 t" style="margin:0 0 6px 0;font-family:${FONTE};font-size:26px;line-height:32px;font-weight:600;color:${C.tinta};">${esc(titulo)}</h1>
       <p class="t2" style="margin:0;font-family:${FONTE};font-size:14px;line-height:20px;color:${C.tintaSuave};">${esc(subtitulo)}</p>
     </td></tr>

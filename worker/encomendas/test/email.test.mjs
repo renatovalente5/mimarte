@@ -97,7 +97,7 @@ test('cada email ao cliente: o número no assunto, a saudação, o logótipo, a 
     assert.ok(texto.length > 150 && texto.length < 2200, `${momento}: curto (${texto.length})`);
     assert.match(html, /^<!DOCTYPE html/);
     assert.match(html, /<html lang="pt-PT"/);
-    assert.ok(html.includes('<img src="https://mimarte.example/assets/marca/logo-email.png" width="180" alt="mim&#39;arte"'), `${momento}: o logótipo`);
+    assert.ok(html.includes('<img src="https://mimarte.example/assets/marca/logo-email.png" width="200" alt="mim&#39;arte"'), `${momento}: o logótipo`);
     assert.ok(html.includes('Encomenda MA-20261210-7K2Q9M · 10 de dezembro de 2026'), momento);
     assert.ok(html.includes('href="https://mimarte.example/obrigado/?e=MA-20261210-7K2Q9M&amp;c=ABCDEFGHJKLMNPQRSTUV"'), `${momento}: o botão`);
     assert.doesNotMatch(html, /<script/i);
@@ -301,15 +301,16 @@ const luminancia = (hex) => {
 };
 const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test('as cores: o linho e o cinzento do logótipo vêm do CSS do site; cada par de texto mede 4,5:1 ou mais, no claro e no escuro; o HTML não usa outras', () => {
+test('as cores: o creme e o rosa-velho escuro vêm do CSS do site; cada par de texto mede 4,5:1 ou mais, no claro e no escuro; o HTML não usa outras', () => {
   const css = fs.readFileSync(path.resolve(AQUI, '../../../assets/css/site.css'), 'utf8');
   const doSite = (v) => (new RegExp(`--${v}:\\s*(#[0-9a-fA-F]{6})`).exec(css) || [])[1].toLowerCase();
   assert.equal(CORES.fundo.toLowerCase(), doSite('fundo'));
-  assert.equal(CORES.acento.toLowerCase(), doSite('acento'));
+  assert.equal(CORES.acento.toLowerCase(), doSite('acento-escuro'));
   assert.equal(CORES.cartao.toLowerCase(), doSite('superficie'));
   assert.equal(CORES.tinta.toLowerCase(), doSite('tinta'));
   assert.equal(CORES.tintaSuave.toLowerCase(), doSite('tinta-2'));
   assert.equal(CORES.rotuloAcento.toLowerCase(), doSite('rosa'));
+  assert.equal(CORES.linha.toLowerCase(), doSite('linha'));
   const C = CORES, E = CORES_ESCURAS;
   const pares = [
     ['texto no cartão', C.tinta, C.cartao], ['texto secundário no cartão', C.tintaSuave, C.cartao], ['ligações no cartão', C.acento, C.cartao],
@@ -319,16 +320,18 @@ test('as cores: o linho e o cinzento do logótipo vêm do CSS do site; cada par 
     ['escuro: ligações no cartão', E.ligacao, E.cartao],
   ];
   for (const [nome, a, b] of pares) assert.ok(contraste(a, b) >= 4.5, `${nome}: ${contraste(a, b).toFixed(2)}:1`);
+  // o logótipo (escuro, sem fundo) fica sempre numa faixa clara, também no modo escuro
+  for (const m of todas()) assert.ok(/<td align="center" class="logo"[^>]*>\s*<img /.test(m.html) && m.html.includes(`.logo:not([class^="x_"]){background-color:${C.cartao} !important;`), `${m.momento}/${m.quem}: a faixa do logótipo`);
   const medidas = new Set([...Object.values(C), ...Object.values(E)].map((x) => x.toUpperCase()));
   for (const m of todas()) {
     for (const [cor] of m.html.matchAll(/#[0-9A-Fa-f]{6}\b/g)) assert.ok(medidas.has(cor.toUpperCase()), `${m.momento}/${m.quem}: ${cor} não está nas cores medidas`);
   }
 });
 
-test('o logótipo dos emails existe, é PNG e tem 360 px (180 a 2×)', () => {
+test('o logótipo dos emails existe, é PNG e tem 400 px (200 a 2×)', () => {
   const f = fs.readFileSync(path.resolve(AQUI, '../../../assets/marca/logo-email.png'));
   assert.deepEqual([...f.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
-  assert.equal(f.readUInt32BE(16), 360);
+  assert.equal(f.readUInt32BE(16), 400);
 });
 
 test('avisar(): o remetente «mim\'arte» <FROM_EMAIL>; ao cliente responde-se à loja, à loja responde-se ao cliente', async () => {
