@@ -7,7 +7,8 @@
  * O preço de uma linha do carrinho NUNCA vem do browser: refaz-se aqui a partir do produto e da escolha.
  *
  * Um produto (content/produtos/<slug>.json):
- *   nome, categoria, ordem, destaque?, preco (euros), volumoso?, frase, nota?, detalhes[]?, fonte, fotos[],
+ *   nome, categoria, ordem, publicado?, esgotado?, destaque?, preco (euros), volumoso?, frase, nota?, detalhes[]?, fonte, fotos[],
+ *   («publicado: false» tira-a do site; «esgotado: true» deixa-a lá, com o preço e «Rotura de stock», sem se poder comprar)
  *   opcoes?: [{ id, nome, varias?, valores: [{ nome, suplemento (euros, pode ser negativo), marcado? }] }]
  *            uma escolha de cada; numa de «várias» (os enfeites da vela), uma ou mais, e somam-se. «marcado» é o valor
  *            que já vem escolhido numa dessas: um que soma ao preço nunca vem (DL 24/2014, art. 28.º)
@@ -101,6 +102,8 @@ const limpar = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
 export const noSite = (p) => eObjecto(p) && p.publicado !== false;
 /** Uma escolha do catálogo (tecido, laço…) que está à venda. */
 export const disponivel = (x) => eObjecto(x) && x.disponivel !== false;
+/** Em rotura de stock: fica no site, com o preço e a etiqueta, e não se compra (conferirEscolha recusa-a). */
+export const esgotado = (p) => eObjecto(p) && p.esgotado === true;
 export const compravel = (p) => noSite(p) && typeof p.preco === 'number' && Number.isFinite(p.preco) && p.preco > 0;
 
 /** As opções de um produto, já limpas (suplementos em cêntimos). */
@@ -167,6 +170,7 @@ const dataLegivel = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String
  */
 export function conferirEscolha(p, escolha = {}, catalogo = {}) {
   if (!compravel(p)) return { ok: false, erro: 'Este produto não se compra no site.', campo: null };
+  if (esgotado(p)) return { ok: false, erro: 'Esta peça está em rotura de stock.', campo: null };
   const e = eObjecto(escolha) ? escolha : {};
   let unitario = centimos(p.preco);
   const resumo = [];

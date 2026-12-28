@@ -3,7 +3,7 @@
 // Com o Worker das encomendas (<html data-api>, docs/ENCOMENDAS.md) o finalizar paga e o obrigado mostra a encomenda;
 // sem ele (a pré-visualização) nada se paga.
 // O preço vem SEMPRE das regras (regras.mjs, a mesma cópia do gerador), nunca do que está escrito na página.
-import { conferirEscolha, linhaDoCarrinho, portesDe, precoBase, opcoesDe, pedeTexto, pedeEscolha, LIMITES } from './regras.mjs';
+import { conferirEscolha, linhaDoCarrinho, portesDe, precoBase, opcoesDe, pedeTexto, pedeEscolha, esgotado, LIMITES } from './regras.mjs';
 
 /* As visitas do site: a página e de onde se veio, sem cookies nem nada guardado no browser. Recarregar ou voltar atrás não é outra visita. */
 try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type) ? location.hostname : document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) { /* contar nunca estraga a página */ }
@@ -50,18 +50,27 @@ function juntar(linha) {
   else linhas.push({ ...linha, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
   gravarCarrinho(linhas);
 }
+/* → { linhas: as que se podem comprar, subtotal, fora: o nome de cada uma que ficou em rotura de stock desde que se juntou, ou ''
+   se saiu da loja (ou se uma escolha dela já não está à venda) } */
 function calcular(linhas) {
-  const out = [];
+  const out = [], fora = [];
   let subtotal = 0;
   for (const l of linhas) {
     const p = catalogo.produtos[l.slug];
-    if (!p) continue;
-    const r = linhaDoCarrinho(p, l, catalogo);
-    if (!r.ok) continue;
+    const r = p && linhaDoCarrinho(p, l, catalogo);
+    if (!r?.ok) { fora.push(esgotado(p) ? p.nome : ''); continue; }
     out.push({ l, p, r });
     subtotal += r.total;
   }
-  return { linhas: out, subtotal };
+  return { linhas: out, subtotal, fora };
+}
+/* O que saiu do carrinho sozinho diz-se: o total mudou, e quem ia pagar tem de saber porquê. */
+function oQueSaiu(fora) {
+  const nomes = [...new Set(fora.filter(Boolean))].map((n) => `«${n}»`), n = fora.filter((x) => !x).length;
+  return [
+    nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)} estão em rotura de stock e saíram do carrinho.` : nomes.length ? `${nomes[0]} está em rotura de stock e saiu do carrinho.` : '',
+    n > 1 ? `${n} peças do carrinho já não estão à venda e saíram.` : n ? 'Uma peça do carrinho já não está à venda e saiu.' : '',
+  ].filter(Boolean).join(' ');
 }
 function aviso(texto) {
   const el = $('[data-aviso]');
@@ -90,22 +99,24 @@ const VAZIO = `<div class="vazio"><p>O carrinho está vazio.</p><a class="botao 
 
 async function desenharCarrinhos() {
   await carregarCatalogo();
-  const { linhas, subtotal } = calcular(lerCarrinho());
+  const { linhas, subtotal, fora } = calcular(lerCarrinho());
+  if (fora.length) gravarCarrinho(linhas.map(({ l }) => l));
+  const nota = fora.length ? `<p class="carrinho__nota" role="status">${esc(oQueSaiu(fora))}</p>` : '';
   // a gaveta
   const corpo = $('[data-gaveta-corpo]');
   if (corpo) {
-    corpo.innerHTML = linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO;
+    corpo.innerHTML = nota + (linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO);
     $('[data-gaveta-pe]').hidden = !linhas.length;
     $('[data-gaveta-subtotal]').textContent = euro(subtotal);
   }
   // a página do carrinho
   const pagina = $('[data-carrinho-pagina]');
   if (pagina) {
-    $('[data-linhas]', pagina).innerHTML = linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO;
+    $('[data-linhas]', pagina).innerHTML = nota + (linhas.length ? linhas.map((x) => htmlLinha(x)).join('') : VAZIO);
     $('[data-resumo-carrinho]').hidden = !linhas.length;
     $('[data-subtotal]').textContent = euro(subtotal);
   }
-  if ($('[data-finalizar]')) desenharFinalizar();
+  if ($('[data-finalizar]')) desenharFinalizar(nota);
 }
 
 function ligarEdicao(raiz) {
@@ -445,14 +456,16 @@ function contasDoFinalizar() {
   const portes = portesDe({ entrega: catalogo.entrega }, $('[data-zona]').value, linhas.map(({ l }) => l), catalogo.produtos);
   return { linhas, subtotal, portes, total: portes === null ? null : subtotal + portes };
 }
-function desenharFinalizar() {
+function desenharFinalizar(nota = '') {
   const raiz = $('[data-finalizar]');
   const { linhas, subtotal, portes, total } = contasDoFinalizar();
   const lista = $('[data-resumo-finalizar]');
   if (!linhas.length) {
-    raiz.innerHTML = `<div class="vazio"><p>O carrinho está vazio.</p><a class="botao botao--acao" href="${BASE}/loja/">Ver a loja</a></div>`;
+    raiz.innerHTML = `${nota}<div class="vazio"><p>O carrinho está vazio.</p><a class="botao botao--acao" href="${BASE}/loja/">Ver a loja</a></div>`;
     return;
   }
+  $('.carrinho__nota', lista.parentElement)?.remove();
+  lista.insertAdjacentHTML('beforebegin', nota);
   lista.innerHTML = linhas.map(({ l, p, r }) => `<li><span>${l.qtd} × ${esc(p.nome)}<small>${esc(r.resumo.filter((x) => !x.startsWith('Nota')).join(' · '))}</small></span><span>${euro(r.total)}</span></li>`).join('');
   $('[data-f-subtotal]').textContent = euro(subtotal);
   $('[data-f-portes]').textContent = portes === null ? 'a combinar' : euro(portes);

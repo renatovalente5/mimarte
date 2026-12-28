@@ -77,6 +77,15 @@ test('produto inexistente ou sem preço: «Este produto não se compra no site.�
   recusa({}, { message: 'Este produto não se compra no site.' }, cat);
 });
 
+test('uma peça em rotura de stock não se encomenda, e diz-se qual é a linha; as outras passam', () => {
+  const cat = catalogoDeEnsaio();
+  cat.produtos['colcha-dupla-face'].esgotado = true;
+  const colcha = linha({ slug: 'colcha-dupla-face', opcoes: { tamanho: 1 }, detalhes: 'combinar', texto: 'Matilde' });
+  recusa({ linhas: [linha(), colcha] }, { message: 'Esta peça está em rotura de stock.', linha: 1, campo: null }, cat);
+  assert.equal(ok({ linhas: [linha()] }, cat).linhas.length, 1);
+  assert.equal(ok({ linhas: [linha(), colcha] }).linhas.length, 2);
+});
+
 test('o nome obrigatório vazio: «Escreva …», campo «texto»', () => {
   const v = linha({ slug: 'vela-de-batismo', tecido: '', laco: 'verde-oliva', texto: '  ', data: '2027-03-20' });
   recusa({ linhas: [v] }, { campo: 'texto', linha: 0, message: /^Escreva /u });

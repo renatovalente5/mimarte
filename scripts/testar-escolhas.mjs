@@ -1,6 +1,6 @@
 // As escolhas de uma peça no browser: as opções em que se pode escolher mais do que um valor (os enfeites da vela, o da
 // concha), o que só se pede com um deles (a cor do laço só com o laço, o nome e a data só com a medalha) e o conjunto de
-// batismo, que junta tudo numa página.
+// batismo, que junta tudo numa página. E uma peça em rotura de stock: a ficha, e o carrinho de quem já a tinha.
 //   node scripts/testar-escolhas.mjs      (NAVEGADOR=webkit para o motor do iPhone; --capturas=<pasta> guarda os ecrãs)
 // As peças e as opções vêm do catálogo publicado e as contas das regras do site: um conteúdo mudado no painel não o parte.
 // Faz um build de ensaio numa pasta fora do git, serve-o numa porta local e fecha tudo no fim.
@@ -31,16 +31,17 @@ try {
   await new Promise((pronto, mal) => { servidor.stdout.once('data', pronto); servidor.once('exit', () => mal(new Error('o servidor de ensaio não abriu'))); });
   browser = await motor.launch();
   const cat = JSON.parse(readFileSync(join(RAIZ, SAIDA, 'assets/dados/catalogo.json'), 'utf8'));
+  const aVenda = Object.entries(cat.produtos).filter(([, p]) => !R.esgotado(p));   // as em rotura de stock não têm o que escolher
 
   const erros = [];
-  const abrir = async (caminho, { js = true, viewport = { width: 390, height: 844 }, catalogo = null } = {}) => {
+  const abrir = async (caminho, { js = true, viewport = { width: 390, height: 844 }, catalogo = null, espera = true } = {}) => {
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', javaScriptEnabled: js });
     ctx.setDefaultTimeout(4000);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => erros.push(`${caminho}: ${e.message}`));
     if (catalogo) await page.route('**/assets/dados/catalogo.json', (r) => r.fulfill({ json: catalogo }));
     await page.goto(SITE + caminho);
-    if (js) await page.waitForFunction(() => document.querySelector('[data-total-botao], [data-total]')?.textContent.includes('€'));
+    if (js && espera) await page.waitForFunction(() => document.querySelector('[data-total-botao], [data-total]')?.textContent.includes('€'));
     return { ctx, page };
   };
   const carrinho = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('mimarte-carrinho-v2') || '{"linhas":[]}').linhas);
@@ -55,7 +56,7 @@ try {
   };
 
   // ── 1. A ficha de cada peça com escolhas que dependem de uma opção, ou com uma opção de «várias» ──
-  const comCondicoes = Object.entries(cat.produtos).filter(([, p]) => R.opcoesDe(p).some((o) => o.varias) || p.escolhasSe || Array.isArray(p.personalizacao?.seOpcao));
+  const comCondicoes = aVenda.filter(([, p]) => R.opcoesDe(p).some((o) => o.varias) || p.escolhasSe || Array.isArray(p.personalizacao?.seOpcao));
   const estadoDaFicha = (page) => page.evaluate(() => {
     const vis = (el) => Boolean(el) && el.getClientRects().length > 0;
     const f = document.querySelector('[data-configurar]');
@@ -130,7 +131,7 @@ try {
   conferir(comCondicoes.length > 0, 'há pelo menos uma peça com escolhas que dependem de uma opção');
 
   // a cor do bordado também se pode pedir só com um valor (no painel, qualquer escolha): some o bloco inteiro, sem deixar um espaço vazio
-  const comLinha = Object.entries(cat.produtos).find(([, p]) => (p.escolhas || []).includes('linha') && p.personalizacao && !p.personalizacao.data && R.opcoesDe(p).some((o) => o.valores.length > 1));
+  const comLinha = aVenda.find(([, p]) => (p.escolhas || []).includes('linha') && p.personalizacao && !p.personalizacao.data && R.opcoesDe(p).some((o) => o.valores.length > 1));
   if (comLinha) {
     const [slug, p] = comLinha, o = R.opcoesDe(p).find((x) => x.valores.length > 1);
     const mudado = { ...cat, produtos: { ...cat.produtos, [slug]: { ...p, escolhasSe: { linha: [o.id, 1] } } } };
@@ -144,7 +145,7 @@ try {
   }
 
   // ── 2. A pré-visualização: o nome mais comprido que a peça aceita cabe lá dentro, inteiro, nas peças com o nome e a data ──
-  for (const [slug, p] of Object.entries(cat.produtos).filter(([, p]) => p.personalizacao?.data)) {
+  for (const [slug, p] of aVenda.filter(([, p]) => p.personalizacao?.data)) {
     const { ctx, page } = await abrir(p.url);
     await page.fill('#texto', 'Maria Leonor Constança Pimentel de Vasconcelos'.slice(0, p.personalizacao.max));
     await page.fill('#data', DATA);
@@ -223,6 +224,45 @@ try {
     // no computador, só para a fotografia
     if (capturas) { await page.evaluate(() => document.querySelector('[data-gaveta]').close()); await page.setViewportSize({ width: 1280, height: 900 }); await fotografia(page, 'conjunto-computador'); }
     await ctx.close();
+  }
+
+  // ── 4. Rotura de stock: a peça que alguém já tinha no carrinho sai dele, e diz-se porquê (o total mudou) ──
+  {
+    const [[fica, pf], [acaba, pa]] = aVenda;
+    const linha = (s, p, id) => ({ slug: s, ...completa(p, R.opcoesIniciais(p)), qtd: 1, id });
+    const semStock = { ...cat, produtos: { ...cat.produtos, [acaba]: { ...pa, esgotado: true } } };
+    const { [acaba]: _, ...outros } = cat.produtos;
+    const semEla = { ...cat, produtos: outros };
+    const comCarrinho = async (caminho, catalogo, linhas) => {
+      const { ctx, page } = await abrir('/termos/', { catalogo, espera: false });
+      await page.evaluate((l) => localStorage.setItem('mimarte-carrinho-v2', JSON.stringify({ linhas: l })), linhas);
+      await page.goto(SITE + caminho);
+      await page.waitForFunction(() => { const q = document.querySelector('[data-linhas], [data-resumo-finalizar], .vazio'); return q && q.children.length && !/A carregar/.test(q.textContent); });
+      const v = await page.evaluate(() => ({
+        nota: document.querySelector('main .carrinho__nota:not([hidden])')?.textContent.trim() ?? '', linhas: document.querySelectorAll('main [data-linha], [data-resumo-finalizar] li').length,
+        vazio: /O carrinho está vazio/.test(document.querySelector('main').textContent), conta: document.querySelector('[data-conta]')?.textContent, guardadas: JSON.parse(localStorage.getItem('mimarte-carrinho-v2')).linhas.map((l) => l.slug),
+      }));
+      await fotografia(page, `carrinho-${caminho.replace(/\W/g, '')}-${linhas.length}-${catalogo === semEla ? 'saiu' : 'stock'}`);
+      await ctx.close();
+      return v;
+    };
+    const DISSE = `«${pa.nome}» está em rotura de stock e saiu do carrinho.`;
+    for (const caminho of ['/carrinho/', '/finalizar/']) {
+      igual(await comCarrinho(caminho, semStock, [linha(fica, pf, 'a'), linha(acaba, pa, 'b')]), { nota: DISSE, linhas: 1, vazio: false, conta: '1', guardadas: [fica] }, `${caminho}, com uma peça que ficou em rotura de stock`);
+      igual(await comCarrinho(caminho, semStock, [linha(acaba, pa, 'b')]), { nota: DISSE, linhas: 0, vazio: true, conta: '0', guardadas: [] }, `${caminho}, só com ela`);
+      igual(await comCarrinho(caminho, semEla, [linha(fica, pf, 'a'), linha(acaba, pa, 'b')]), { nota: 'Uma peça do carrinho já não está à venda e saiu.', linhas: 1, vazio: false, conta: '1', guardadas: [fica] }, `${caminho}, com uma peça que saiu da loja`);
+      igual(await comCarrinho(caminho, cat, [linha(fica, pf, 'a')]), { nota: '', linhas: 1, vazio: false, conta: '1', guardadas: [fica] }, `${caminho}, sem nada que mudasse`);
+    }
+    // a ficha de uma em rotura de stock (a de hoje, se houver): a galeria funciona, e a página não rebenta sem o formulário
+    for (const [slug, p] of Object.entries(cat.produtos).filter(([, p]) => R.esgotado(p)).slice(0, 2)) {
+      const { ctx, page } = await abrir(p.url, { espera: false });
+      await page.waitForTimeout(300);
+      const minis = page.locator('[data-miniatura]');
+      if (await minis.count() > 1) { await minis.nth(1).click(); await page.waitForTimeout(400); igual(await minis.nth(1).getAttribute('aria-current'), 'true', `${slug}: a galeria muda de fotografia`); }
+      igual([await page.locator('.ficha__stock').innerText(), await page.locator('[data-juntar]').count()], ['Rotura de stock', 0], `${slug}: diz «Rotura de stock», e não há o que adicionar`);
+      await fotografia(page, `ficha-${slug}-sem-stock`);
+      await ctx.close();
+    }
   }
   conferir(!erros.length, `sem erros nas páginas: ${erros.join(' | ')}`);
 } catch (e) {

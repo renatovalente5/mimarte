@@ -155,7 +155,7 @@ const dadosBrowser = {
   },
   produtos: Object.fromEntries(lista.map((p) => [p.slug, {
     nome: p.nome, preco: p.preco, categoria: p.categoria, volumoso: !!p.volumoso, opcoes: p.opcoes || [],
-    personalizacao: p.personalizacao || null, escolhas: p.escolhas || [], ...(p.escolhasSe ? { escolhasSe: p.escolhasSe } : {}),
+    personalizacao: p.personalizacao || null, escolhas: p.escolhas || [], ...(p.escolhasSe ? { escolhasSe: p.escolhasSe } : {}), ...(R.esgotado(p) ? { esgotado: true } : {}),
     foto: fotoPequena(p.fotos[0]), url: url(`/loja/${p.categoria}/${p.slug}/`),
   }])),
   tecidos: aVenda.tecidos.map((t) => ({ id: t.id, nome: t.nome, cor: t.cor || null, img: amostra('tecido:' + t.id), img2: amostra('tecido:' + t.id, 320) })),

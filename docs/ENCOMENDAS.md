@@ -42,6 +42,8 @@ Faz-se em `src/build.mjs` (`dadosBrowser`). O Worker lê só o `contrato: 1`; co
 }
 ```
 
+- `produtos[…].esgotado: true` (só nas que o estão): a peça está em rotura de stock. Vê-se no site, com o preço, e as regras
+  recusam a linha com «Esta peça está em rotura de stock.», no carrinho e no Worker.
 - `loja.pagamentos`: os meios que o finalizar mostra, já como ids. `mbway` → `mb_way` na Stripe, `multibanco` →
   `multibanco`, `cartao` → `card` (com o Apple Pay e o Google Pay).
 - `loja.empresa` é quem vende, para os emails: o nome, o NIF e o email da loja. **A morada nunca vai** (nem no

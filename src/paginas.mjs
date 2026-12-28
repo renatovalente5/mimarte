@@ -2,7 +2,7 @@
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
 import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO, ornato, localidadeDe } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
-import { precoBase, opcoesDe, opcoesIniciais, pedeEscolha, pedeTexto, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
+import { precoBase, opcoesDe, opcoesIniciais, pedeEscolha, pedeTexto, ESCOLHAS, centimos, FICHEIROS, PASTAS, esgotado } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
 
 // ═════════════════════════════ QUEM FAZ E OS AVISOS ═════════════════════════════
@@ -40,9 +40,11 @@ const categoriaDe = (d, id) => d.catalogo.categorias.find((c) => c.id === id);
 const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
 
 // ── Peças comuns ──
+/* Uma peça em rotura de stock (a Diana, 28 dez 2026) continua na loja, com o preço e esta etiqueta, e não se encomenda. */
+const SEM_STOCK = 'Rotura de stock';
 export function cartaoProduto(p, { sizes = '(max-width: 640px) 46vw, (max-width: 1100px) 30vw, 300px', prioridade = false } = {}) {
   return `<a class="cartao" href="${url(`/loja/${p.categoria}/${p.slug}/`)}">
-  <span class="cartao__foto">${foto(p.fotos[0], { sizes, prioridade })}${p.fotos[1] ? foto(p.fotos[1], { sizes, classe: 'cartao__foto2', alt: '' }) : ''}</span>
+  <span class="cartao__foto">${foto(p.fotos[0], { sizes, prioridade })}${p.fotos[1] ? foto(p.fotos[1], { sizes, classe: 'cartao__foto2', alt: '' }) : ''}${esgotado(p) ? `<span class="cartao__selo">${SEM_STOCK}</span>` : ''}</span>
   <span class="cartao__nome">${esc(p.nome)}</span>
   <span class="cartao__preco">${precoTexto(p)}</span>
 </a>`;
@@ -283,7 +285,7 @@ export function produto(d, p) {
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.nome, description: p.frase,
     image: p.fotos.map((f) => fotoJpg(f)), brand: { '@type': 'Brand', name: "mim'arte" },
-    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: (b.base / 100).toFixed(2), availability: 'https://schema.org/MadeToOrder', url: absoluto(caminho) },
+    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: (b.base / 100).toFixed(2), availability: `https://schema.org/${esgotado(p) ? 'OutOfStock' : 'MadeToOrder'}`, url: absoluto(caminho) },
   };
   // o caminho que a ficha mostra é o mesmo que vai para o Google (o layout.mjs junta-lhe o «Início»)
   const trilho = [['Loja', '/loja/'], [cat.nome, `/loja/${cat.id}/`], [p.nome, caminho]];
@@ -311,9 +313,10 @@ export function produto(d, p) {
       <div class="ficha__info">
         <h1 class="ficha__nome">${esc(p.nome)}</h1>
         <p class="ficha__preco" data-preco>${precoTexto(p)}</p>
+        ${esgotado(p) ? `<p class="ficha__stock">${SEM_STOCK}</p>` : ''}
         <p class="ficha__frase">${esc(p.frase)}</p>
         ${p.detalhes?.length ? `<ul class="ficha__detalhes" role="list">${p.detalhes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-        <form class="configurar" data-configurar novalidate>
+        ${esgotado(p) ? '' : `<form class="configurar" data-configurar novalidate>
           ${doFolho ? grupoDetalhes : ''}
           ${opcoes.map(grupoOpcoes).join('')}
           ${esc_.includes('tecido') ? grupoAmostras(d, 'tecido', { rotulo: 'Tecido', lista: d.catalogo.tecidos, obrigatoria: true, chave: 'tecido', grupos: d.catalogo.gruposTecidos, escondida: escondida('tecido') }) : ''}
@@ -337,11 +340,11 @@ export function produto(d, p) {
             <button class="botao botao--acao botao--largo" type="submit" data-juntar><span>Adicionar<span class="botao__resto"> ao carrinho</span></span><span data-total-botao></span></button>
           </div>
           <p class="configurar__erro" data-erro-geral role="alert" hidden></p>
-        </form>
+        </form>`}
         <ul class="ficha__garantias" role="list">
-          <li>${icone('agulha', 'icone icone--p')}<span>${quemFaz(p) === 'Feito por' ? 'Feito à mão, por encomenda.' : 'Preparado por encomenda.'} ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO}</span></li>
+          ${esgotado(p) ? '' : `<li>${icone('agulha', 'icone icone--p')}<span>${quemFaz(p) === 'Feito por' ? 'Feito à mão, por encomenda.' : 'Preparado por encomenda.'} ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO}</span></li>
           <li>${icone('camara', 'icone icone--p')}<span>Quando estiver pronto, enviamos-lhe fotografias para aprovar.</span></li>
-          <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
+          <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>`}
           <li>${icone('coracao', 'icone icone--p')}<span>${esc(feitoPor(d.loja, p))}</span></li>
           ${aviso(p) ? `<li>${icone('olho', 'icone icone--p')}<span><strong>Atenção:</strong> ${esc(aviso(p))}</span></li>` : ''}
         </ul>
@@ -368,7 +371,7 @@ function opcoesNoConjunto(p, escolhida) {
 }
 export function batismo(d) {
   const itens = ['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo', 'caixa-de-batismo-em-madeira', 'caixa-de-batismo', 'babete-de-linho', 'prende-chupeta-de-linho']
-    .map((s) => d.produtos[s]).filter(Boolean);
+    .map((s) => d.produtos[s]).filter((p) => p && !esgotado(p));
   const marcados = new Set(['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo']);
   // os passos que as peças escolhidas ao abrir pedem; os outros vêm escondidos, e o site.js mostra-os quando fazem falta
   const pede = (id) => itens.some((p) => marcados.has(p.slug) && (id === 'texto' ? pedeTexto(p, opcoesIniciais(p)) : pedeEscolha(p, id, opcoesIniciais(p))));

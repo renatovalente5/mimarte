@@ -12,14 +12,15 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
-import { portesPT, fotosDoFolho, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from '../src/util.mjs';
+import { carregarFotos, portesPT, fotosDoFolho, whatsappUrl, telefoneBonito, PRAZO_MAXIMO } from '../src/util.mjs';
 import { paginasDeTexto } from '../src/textos.mjs';
-import { quemFaz, aviso, feitoPor } from '../src/paginas.mjs';
+import * as P from '../src/paginas.mjs';
 import { PREFIXOS_ANTIGOS, CAMINHOS_ANTIGOS } from '../src/reencaminhar.mjs';
 import { caminhoParaOGoogle, chat } from '../src/layout.mjs';
 import { historia, dataDe } from '../src/datas.mjs';
 import { BOTAO_ENCOMENDA, notaChamada } from '../legal-comum/index.mjs';
 
+const { quemFaz, aviso, feitoPor } = P;
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const ler = (f) => JSON.parse(readFileSync(RAIZ + f, 'utf8'));
 const loja = ler('content/loja.json');
@@ -190,6 +191,19 @@ const semLaco = structuredClone(CAT);
 semLaco.lacos.find((l) => l.id === B.laco).disponivel = false;
 conferir(!R.conferirEscolha(PRECARIO['vela-de-batismo'], B, semLaco).ok, 'laço esgotado é recusado');
 
+// 7b. Uma peça em rotura de stock («esgotado: true», a Diana, 28 dez 2026, para o Amiguinho): continua no site, com o preço e a
+//     etiqueta, e não se compra (o carrinho e o Worker usam estas mesmas regras). As páginas veem-se no build de ensaio (12b).
+{
+  const semStock = { ...PRECARIO['babete'], esgotado: true };
+  conferir(R.esgotado(semStock) && !R.esgotado(PRECARIO['babete']) && !R.esgotado({ ...semStock, esgotado: false }), 'rotura de stock: só com «esgotado: true»');
+  conferir(R.noSite(semStock) && R.precoBase(semStock)?.base === R.precoBase(PRECARIO['babete']).base, 'rotura de stock: continua no site, com o preço');
+  const linha = { tecido: T, qtd: 1 };
+  const r = R.linhaDoCarrinho(semStock, linha, CAT);
+  conferir(R.linhaDoCarrinho(PRECARIO['babete'], linha, CAT).ok && !r.ok && r.erro === 'Esta peça está em rotura de stock.', 'rotura de stock: não se compra, e diz porquê');
+  const uma = Object.keys(produtos).find((k) => R.noSite(produtos[k]) && !R.esgotado(produtos[k]));
+  conferir(!novos(com((c) => { c.produtos[uma].esgotado = true; })).length, 'rotura de stock: não é um problema do conteúdo (publica-se)');
+}
+
 // 8. O texto que elas escrevem: marcadores, negrito, ligações e nada de HTML
 const M = marcadoresDe(LOJA_2026);
 conferir(M.pagamentos && M.transportadora && M.antecedencia && M.mensagem.startsWith('https://'), 'os marcadores têm valor');
@@ -344,11 +358,29 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
     conferir(c.loja?.nome === loja.nome && c.loja?.prazo === (loja.prazo || null), 'catálogo publicado: a loja leva o nome e o prazo');
     conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
     conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
+    conferir(Object.entries(c.produtos).every(([k, p]) => (p.esgotado === true) === R.esgotado(produtos[k])), 'catálogo publicado: diz as peças em rotura de stock (o carrinho e o Worker recusam-nas)');
   } catch (e) {
     conferir(false, `catálogo publicado: o build de ensaio falhou (${String(e.stderr || e.message).trim().split('\n')[0]})`);
   } finally {
     rmSync(RAIZ + SAIDA_ENSAIO, { recursive: true, force: true });
   }
+}
+
+// 12b. Uma peça em rotura de stock nas páginas: a etiqueta no cartão e na ficha, sem o formulário; para o Google, sem stock; e não
+//      entra no conjunto de batismo. (No catálogo publicado, que o carrinho e o Worker leem: em cima, no 12.)
+{
+  carregarFotos(fotos);
+  const daLoja = Object.values(produtos).filter((p) => R.compravel(p) && p.fotos?.length);
+  const d = { loja, catalogo, fotos, inicio, produtos: Object.fromEntries(daLoja.map((p) => [p.slug, p])), lista: daLoja, folhos: {}, letraPropria: true };
+  const uma = daLoja.find((p) => p.categoria !== 'batismo');
+  const [com, sem] = [{ ...uma, esgotado: false }, { ...uma, esgotado: true }];
+  const [fCom, fSem] = [P.produto(d, com), P.produto(d, sem)];
+  conferir(/<p class="ficha__stock">Rotura de stock<\/p>/.test(fSem.corpo) && !fSem.corpo.includes('data-configurar') && fSem.corpo.includes('data-preco'), 'rotura de stock: a ficha diz «Rotura de stock» e já não tem o formulário');
+  conferir(!fCom.corpo.includes('ficha__stock') && fCom.corpo.includes('data-configurar') && fCom.corpo.includes('data-juntar'), 'com stock: a ficha fica como estava');
+  conferir(JSON.stringify(fSem.ld).includes('schema.org/OutOfStock') && JSON.stringify(fCom.ld).includes('schema.org/MadeToOrder'), 'rotura de stock: para o Google, sem stock');
+  conferir(P.cartaoProduto(sem).includes('Rotura de stock') && !P.cartaoProduto(com).includes('Rotura de stock'), 'rotura de stock: o cartão diz «Rotura de stock»');
+  const conjunto = daLoja.find((p) => P.batismo(d).corpo.includes(`value="${p.slug}"`));
+  if (conjunto) conferir(!P.batismo({ ...d, produtos: { ...d.produtos, [conjunto.slug]: { ...conjunto, esgotado: true } } }).corpo.includes(`value="${conjunto.slug}"`), 'rotura de stock: não entra no conjunto de batismo');
 }
 
 // 13. O build sem `--api` é o de hoje (a janela de pré-visualização em «Finalizar», a «nota-previa» em «obrigado», sem
