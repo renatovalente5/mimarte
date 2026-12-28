@@ -109,6 +109,50 @@ conferir(!preco('colcha-dupla-face', { opcoes: { tamanho: 7 } }).ok, 'opção qu
 conferir(R.linhaDoCarrinho(PRECARIO['babete'], { tecido: T, qtd: 0 }, CAT).ok === false, 'quantidade 0 recusada');
 conferir(R.linhaDoCarrinho(PRECARIO['babete'], { tecido: T, qtd: 21 }, CAT).ok === false, 'quantidade 21 recusada');
 
+// 3b. As opções em que se pode escolher mais do que um valor (`varias`) e as escolhas que só se pedem com um valor
+//     (`escolhasSe`): a vela e a concha como a Diana as descreveu a 28 dez 2026 («as velas podem ter cordão, laço, renda, flores
+//     e medalha gravada»; «as conchas (…) opção de ter laço, renda ou ambos»). O preço não muda com os enfeites.
+{
+  const c2 = { ...CAT, rendas: [{ id: 'renda-1', nome: 'Renda 1' }] };
+  const vela = (extra = {}) => ({ nome: 'Vela', preco: 28, opcoes: [{ id: 'enfeites', nome: 'Enfeites', varias: true, valores: [
+    { nome: 'Cordão', suplemento: 0 }, { nome: 'Laço', suplemento: 0, marcado: true }, { nome: 'Renda', suplemento: 0 }, { nome: 'Flores', suplemento: 0 }, { nome: 'Medalha gravada', suplemento: 0, marcado: true }] }],
+  personalizacao: { tipo: 'acrilico', incluida: true, rotulo: 'Nome', max: 22, obrigatoria: true, data: true, seOpcao: ['enfeites', 4] },
+  escolhas: ['laco', 'renda'], escolhasSe: { laco: ['enfeites', 1], renda: ['enfeites', 2] }, ...extra });
+  const com = (enfeites, resto = {}, p = vela()) => R.conferirEscolha(p, { opcoes: { enfeites }, ...resto }, c2);
+
+  const simples = com([0, 3]);
+  conferir(simples.ok && simples.unitario === 2800 && simples.resumo.join(' | ') === 'Enfeites: Cordão, Flores', `vela só com cordão e flores: não pede laço, renda, nome nem data (${JSON.stringify(simples)})`);
+  const cheia = com([4, 2, 1, 1, 0], { laco: 'bege', renda: 'renda-1', texto: 'Maria', data: '2027-05-23' });
+  conferir(cheia.ok && cheia.unitario === 2800 && cheia.resumo.join(' | ') === `Enfeites: Cordão, Laço, Renda, Medalha gravada | Cor do laço: ${CAT.lacos.find((l) => l.id === 'bege').nome} | Renda: Renda 1 | Nome: Maria | Data: 23.05.2027`,
+    `vela com quase tudo, por ordem e sem repetidos (${JSON.stringify(cheia)})`);
+  for (const [enfeites, porque] of [[[], 'nada escolhido'], [undefined, 'sem a opção'], [[9], 'um valor que não existe'], [1, 'um número em vez de uma lista'], [['x'], 'um valor que não é número']]) {
+    const r = com(enfeites, { laco: 'bege' });
+    conferir(!r.ok && r.campo === 'enfeites' && /pelo menos uma/.test(r.erro), `vela com ${porque}: é recusada, na opção (${JSON.stringify(r)})`);
+  }
+  conferir(com([1]).campo === 'laco' && com([2]).campo === 'renda' && com([4]).campo === 'texto' && com([4], { texto: 'Maria' }).campo === 'data', 'vela: o laço pede a cor, a renda pede a renda, e a medalha pede o nome e a data');
+  conferir(!/toalha/i.test(com([2]).erro), 'a renda pede-se sem falar da toalha (também é da vela e da concha)');
+  const sobra = com([0], { laco: 'bege', renda: 'renda-1', texto: 'Maria', data: '2027-05-23' });
+  conferir(sobra.ok && sobra.resumo.join() === 'Enfeites: Cordão', 'o que não se pede não aparece no resumo');
+  conferir(JSON.stringify(R.opcoesIniciais(vela())) === '{"enfeites":[1,4]}' && JSON.stringify(R.opcoesIniciais(PRECARIO['concha-de-batismo'])) === '{"concha":0,"enfeite":0}', 'ao abrir: as marcadas numa de «várias», a primeira nas outras');
+  conferir(R.pedeEscolha(vela(), 'laco', { enfeites: [1, 4] }) && !R.pedeEscolha(vela(), 'renda', { enfeites: [1, 4] }) && !R.pedeEscolha(vela(), 'tecido', { enfeites: [1, 4] })
+    && R.pedeTexto(vela(), { enfeites: [4] }) && !R.pedeTexto(vela(), { enfeites: [1] }), 'o que se pede com cada valor');
+
+  // os suplementos: somam-se os dos valores escolhidos, e um que soma ao preço nunca vem marcado
+  const paga = vela({ opcoes: [{ id: 'enfeites', nome: 'Enfeites', varias: true, valores: [{ nome: 'Cordão', suplemento: 0 }, { nome: 'Flores', suplemento: 3, marcado: true }, { nome: 'Renda', suplemento: 2.5 }] }], personalizacao: undefined, escolhas: [], escolhasSe: undefined });
+  conferir(com([1, 2], {}, paga).unitario === 3350 && com([0], {}, paga).unitario === 2800, 'os suplementos dos valores escolhidos somam-se');
+  conferir(JSON.stringify(R.opcoesIniciais(paga)) === '{"enfeites":[]}', 'um valor que soma ao preço não vem marcado');
+  const base = (...suplementos) => { const b = R.precoBase(vela({ opcoes: [{ id: 'enfeites', nome: 'Enfeites', varias: true, valores: suplementos.map((s, i) => ({ nome: `v${i}`, suplemento: s })) }] })); return `${b.base}${b.desde ? ' desde' : ''}`; };
+  conferir(base(0, 0, 0) === '2800' && base(0, 3) === '2800 desde' && base(2, 3) === '3000 desde' && base(-1, -2, 4) === '2500 desde' && base(3, 3) === '3100 desde', 'o «desde» de uma opção de várias: pelo menos uma, e as que descontam juntam-se');
+
+  // uma condição que aponta para um valor que já não existe pede-se sempre: antes a mais do que perder o nome
+  const perdida = vela({ escolhasSe: { laco: ['enfeites', 9], renda: ['outra', 0] } });
+  conferir(R.pedeEscolha(perdida, 'laco', { enfeites: [0] }) && R.pedeEscolha(perdida, 'renda', { enfeites: [0] }) && R.pedeTexto(vela({ opcoes: [] }), {}), 'uma condição sem o valor pede-se sempre');
+
+  // com um só valor à escolha (as opções de sempre) também se pode pedir só com um deles; e a caixa sem `varias` continua igual
+  const fita = { nome: 'Fita', preco: 5, opcoes: [{ id: 'laco', nome: 'Laço', valores: [{ nome: 'Sem laço', suplemento: 0 }, { nome: 'Com laço', suplemento: 1 }] }], escolhas: ['laco'], escolhasSe: { laco: ['laco', 1] } };
+  conferir(R.conferirEscolha(fita, {}, c2).ok && R.conferirEscolha(fita, { opcoes: { laco: 1 } }, c2).campo === 'laco' && R.conferirEscolha(fita, { opcoes: { laco: 1 }, laco: 'bege' }, c2).unitario === 600, 'com uma opção de um só valor, a escolha pede-se só com o valor dela');
+}
+
 // 4. Os portes: 6 € em Portugal, 8,50 € com peças grandes, a combinar para a Europa
 conferir(R.portesDe(LOJA_2026, 'pt', [{ slug: 'fralda-dupla' }], PRECARIO) === 600, 'portes 6 €');
 conferir(R.portesDe(LOJA_2026, 'pt', [{ slug: 'fralda-dupla' }, { slug: 'colcha-dupla-face' }], PRECARIO) === 850, 'portes 8,50 € com a colcha');

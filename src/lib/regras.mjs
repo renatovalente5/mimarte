@@ -8,13 +8,17 @@
  *
  * Um produto (content/produtos/<slug>.json):
  *   nome, categoria, ordem, destaque?, preco (euros), volumoso?, frase, nota?, detalhes[]?, fonte, fotos[],
- *   opcoes?: [{ id, nome, valores: [{ nome, suplemento (euros, pode ser negativo) }] }]   (uma escolha de cada)
+ *   opcoes?: [{ id, nome, varias?, valores: [{ nome, suplemento (euros, pode ser negativo), marcado? }] }]
+ *            uma escolha de cada; numa de «várias» (os enfeites da vela), uma ou mais, e somam-se. «marcado» é o valor
+ *            que já vem escolhido numa dessas: um que soma ao preço nunca vem (DL 24/2014, art. 28.º)
  *   personalizacao?: { tipo: bordado|gravacao|estampagem|acrilico, incluida, suplemento?, rotulo, max, obrigatoria?,
  *                      data?, seOpcao?: [idDaOpcao, índice] }
  *   escolhas?: ['tecido', 'detalhes', 'linha', 'laco', 'renda']
+ *   escolhasSe?: { <escolha>: [idDaOpcao, índice] }   (a cor do laço só se pede com o valor «Laço»; sem isto, sempre)
  *
  * A escolha de uma linha do carrinho:
- *   { opcoes: { <id>: <índice> }, tecido, detalhes, linha, laco, renda, texto, data (aaaa-mm-dd), notas }
+ *   { opcoes: { <id>: <índice> | [índices] (numa de «várias») }, tecido, detalhes, linha, laco, renda, texto,
+ *     data (aaaa-mm-dd), notas }
  *
  * As listas do catálogo (content/catalogo.json: tecidos, detalhes, linhas, lacos, rendas) aceitam
  * «disponivel: false»: a escolha sai do site sem se apagar (um tecido que acabou e pode voltar).
@@ -44,7 +48,7 @@ export const ESCOLHAS = Object.freeze({
   detalhes: { lista: 'detalhes', nome: 'Folho e laço', obrigatoria: false, omissao: 'combinar' },
   linha: { lista: 'linhas', nome: 'Cor do bordado', obrigatoria: false, omissao: 'combinar' },
   laco: { lista: 'lacos', nome: 'Cor do laço', obrigatoria: true, pedido: 'Escolha a cor do laço.' },
-  renda: { lista: 'rendas', nome: 'Renda', obrigatoria: true, pedido: 'Escolha a renda da toalha.' },
+  renda: { lista: 'rendas', nome: 'Renda', obrigatoria: true, pedido: 'Escolha a renda.' },
 });
 
 /* Os marcadores que o texto delas pode levar ({{pagamentos}}…): o src/escrita.mjs troca-os pelos dados da loja.
@@ -102,7 +106,28 @@ export const compravel = (p) => noSite(p) && typeof p.preco === 'number' && Numb
 /** As opções de um produto, já limpas (suplementos em cêntimos). */
 export function opcoesDe(p) {
   return (Array.isArray(p?.opcoes) ? p.opcoes : []).filter((o) => eObjecto(o) && Array.isArray(o.valores) && o.valores.length)
-    .map((o) => ({ id: String(o.id), nome: String(o.nome), valores: o.valores.map((v) => ({ nome: String(v.nome), suplemento: centimos(v.suplemento || 0) })) }));
+    .map((o) => ({ id: String(o.id), nome: String(o.nome), varias: o.varias === true && o.valores.length > 1, valores: o.valores.map((v) => {
+      const suplemento = centimos(v.suplemento || 0);
+      return { nome: String(v.nome), suplemento, marcado: v.marcado === true && suplemento <= 0 };
+    }) }));
+}
+
+/** As opções como vêm ao abrir a peça: { <id>: 0 } (o primeiro valor), ou, numa de «várias», [as que já vêm marcadas]. */
+export const opcoesIniciais = (p) => Object.fromEntries(opcoesDe(p).map((o) => [o.id, o.varias ? o.valores.flatMap((v, i) => (v.marcado ? [i] : [])) : 0]));
+
+/** Os valores escolhidos numa opção: [índices], por ordem e sem repetidos; null se não servem (numa de «várias», pelo menos um). */
+export function valoresEscolhidos(o, bruto) {
+  const lista = o.varias ? (Array.isArray(bruto) ? bruto : []) : [bruto ?? 0];
+  const indices = [...new Set(lista.map(Number))].sort((a, b) => a - b);
+  return indices.length && indices.every((i) => Number.isInteger(i) && i >= 0 && i < o.valores.length) ? indices : null;
+}
+
+/* A condição [idDaOpcao, índice] cumpre-se? Sem condição, ou com uma que aponta para um valor que já não existe, sim: antes
+   pedir a mais do que perder o nome ou a cor. */
+function comOValor(p, opcoes, condicao) {
+  if (!Array.isArray(condicao)) return true;
+  const o = opcoesDe(p).find((x) => x.id === condicao[0]);
+  return !o?.valores[condicao[1]] || Boolean(valoresEscolhidos(o, opcoes?.[o.id])?.includes(condicao[1]));
 }
 
 /** O preço mais baixo (o «desde») e se há variação, em cêntimos. */
@@ -111,8 +136,14 @@ export function precoBase(p) {
   let base = centimos(p.preco);
   let varia = false;
   for (const o of opcoesDe(p)) {
-    const min = Math.min(...o.valores.map((v) => v.suplemento));
-    if (o.valores.some((v) => v.suplemento !== o.valores[0].suplemento)) varia = true;
+    const suplementos = o.valores.map((v) => v.suplemento);
+    const min = Math.min(...suplementos);
+    if (o.varias) {   // pelo menos um: os que descontam juntam-se todos; sem nenhum desses, o mais barato
+      if (suplementos.some((s) => s !== 0)) varia = true;
+      base += min < 0 ? suplementos.filter((s) => s < 0).reduce((a, s) => a + s, 0) : min;
+      continue;
+    }
+    if (suplementos.some((s) => s !== suplementos[0])) varia = true;
     base += Math.min(0, min);
   }
   return { base, desde: varia };
@@ -120,10 +151,12 @@ export function precoBase(p) {
 
 /** O nome é pedido nesta escolha? (o saquinho só pede o nome com a opção «com o nome bordado») */
 export function pedeTexto(p, opcoes = {}) {
-  const pers = p?.personalizacao;
-  if (!eObjecto(pers)) return false;
-  if (Array.isArray(pers.seOpcao)) return Number(opcoes?.[pers.seOpcao[0]] ?? 0) === pers.seOpcao[1];
-  return true;
+  return eObjecto(p?.personalizacao) && comOValor(p, opcoes, p.personalizacao.seOpcao);
+}
+
+/** Esta escolha do catálogo (a cor do laço, a renda…) é pedida? (na concha, a cor do laço só com o laço) */
+export function pedeEscolha(p, id, opcoes = {}) {
+  return Array.isArray(p?.escolhas) && p.escolhas.includes(id) && comOValor(p, opcoes, eObjecto(p.escolhasSe) ? p.escolhasSe[id] : null);
 }
 
 const dataLegivel = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
@@ -138,14 +171,14 @@ export function conferirEscolha(p, escolha = {}, catalogo = {}) {
   let unitario = centimos(p.preco);
   const resumo = [];
   for (const o of opcoesDe(p)) {
-    const i = Number(e.opcoes?.[o.id] ?? 0);
-    if (!Number.isInteger(i) || i < 0 || i >= o.valores.length) return { ok: false, erro: `Escolha uma opção em «${o.nome}».`, campo: o.id };
-    unitario += o.valores[i].suplemento;
-    if (o.valores.length > 1) resumo.push(`${o.nome}: ${o.valores[i].nome}`);
+    const escolhidos = valoresEscolhidos(o, e.opcoes?.[o.id]);
+    if (!escolhidos) return { ok: false, erro: `Escolha ${o.varias ? 'pelo menos ' : ''}uma opção em «${o.nome}».`, campo: o.id };
+    for (const i of escolhidos) unitario += o.valores[i].suplemento;
+    if (o.valores.length > 1) resumo.push(`${o.nome}: ${escolhidos.map((i) => o.valores[i].nome).join(', ')}`);
   }
   for (const id of Array.isArray(p.escolhas) ? p.escolhas : []) {
     const def = ESCOLHAS[id];
-    if (!def) continue;
+    if (!def || !pedeEscolha(p, id, e.opcoes)) continue;
     const lista = (Array.isArray(catalogo[def.lista]) ? catalogo[def.lista] : []).filter(disponivel);
     let v = String(e[id] ?? '') || def.omissao || '';
     if (id === 'linha' && !(pedeTexto(p, e.opcoes) && limpar(e.texto)) && p.personalizacao?.tipo === 'bordado' && !p.personalizacao?.data) v = '';

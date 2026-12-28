@@ -72,11 +72,14 @@ As regras de cada linha:
 - Cada linha confere-se com `linhaDoCarrinho(produto, linha, catalogo)` das regras do site:
   - o produto tem de estar no catálogo e ter preço (`compravel`);
   - `qtd`: um inteiro entre 1 e 20 (`LIMITES.quantidade`);
-  - `opcoes`: o índice de cada opção do produto (`{ "tamanho": 0 }`), dentro dos valores que ela tem;
+  - `opcoes`: o índice de cada opção do produto (`{ "tamanho": 0 }`), dentro dos valores que ela tem. Numa opção com
+    `varias: true` escolhe-se mais do que um valor, e vai a lista dos índices (`{ "enfeites": [1, 4] }`): pelo menos um,
+    e os suplementos somam-se. O Worker guarda-a por ordem e sem repetidos;
   - `tecido`, `detalhes`, `linha`, `laco`, `renda`: só os que o produto pede (`escolhas`), e cada um tem de existir e
-    estar à venda; `detalhes` e `linha` omitem-se como `combinar`;
+    estar à venda; `detalhes` e `linha` omitem-se como `combinar`. Com `escolhasSe` (`{ "laco": ["enfeites", 1] }`) a
+    escolha só se pede com esse valor da opção; sem ele, o que vier nesse campo não conta;
   - `texto`: o nome bordado, limpo, com no máximo o `max` da personalização do produto (22 por omissão, 40 no
-    máximo); obrigatório quando a personalização o é;
+    máximo); obrigatório quando a personalização o é. Com `personalizacao.seOpcao` (`["enfeites", 4]`) só se pede com esse valor;
   - `data`: a data do batismo (`AAAA-MM-DD`), só nas peças que a pedem;
   - `notas`: até 300 caracteres.
 - O erro volta com a frase das regras e o `campo` (por exemplo «Escolha o tecido.», `campo: "tecido"`).

@@ -99,6 +99,21 @@
   "foco": "50% 50%",
   "origem": "DE8KW4iiHr1_01"
  },
+ "caixa-de-batismo-em-madeira-1": {
+  "alt": "Caixa de batismo em madeira gravada com o nome Francisco e a data, com a vela, a toalha e a concha lá dentro",
+  "foco": "50% 50%",
+  "origem": "DGIyUlmCkCw_01"
+ },
+ "caixa-de-batismo-em-madeira-2": {
+  "alt": "Duas caixas de batismo em madeira gravadas com os nomes Duarte e Leonor e a data",
+  "foco": "50% 50%",
+  "origem": "DMullUIiBtO_01"
+ },
+ "caixa-de-batismo-em-madeira-3": {
+  "alt": "Caixa de batismo em madeira gravada com o nome Clara e raminhos, com um laço de cetim",
+  "foco": "50% 50%",
+  "origem": "C-x8ssosPip_01"
+ },
  "caminha-bege": {
   "alt": "Caminha com a colcha bege de folho e a almofada branca de plumetis",
   "foco": "35% 38%",
@@ -200,9 +215,14 @@
   "origem": "DIMr2kVC8ZN_01"
  },
  "concha-de-batismo-2": {
-  "alt": "Concha de madrepérola com laço de linho cru",
+  "alt": "Concha de madrepérola com renda e laço de linho cru",
   "foco": "50% 50%",
   "origem": "DG0dlpriAw3_01"
+ },
+ "concha-de-batismo-3": {
+  "alt": "Concha vieira com renda e um laço azul",
+  "foco": "50% 50%",
+  "origem": "CWkkxE2AD16_01"
  },
  "doudou-1": {
   "alt": "Doudou de musselina com flores bordadas e o nome Maya Bella",

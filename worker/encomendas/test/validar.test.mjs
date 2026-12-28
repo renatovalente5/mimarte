@@ -115,6 +115,41 @@ test('o texto vem limpo (controlo e invisíveis saem) e escolhas que o produto n
   assert.equal(r.linhas[0].escolha.tecido, '');
 });
 
+/* 28 dez 2026: a vela com os enfeites à escolha (um ou mais), a cor do laço só com o laço e o nome só com a medalha. */
+const comEnfeites = () => {
+  const cat = catalogoDeEnsaio();
+  Object.assign(cat.produtos['vela-de-batismo'], {
+    opcoes: [{ id: 'enfeites', nome: 'Enfeites', varias: true, valores: [{ nome: 'Cordão', suplemento: 0 }, { nome: 'Laço', suplemento: 0, marcado: true }, { nome: 'Renda', suplemento: 0 }, { nome: 'Flores', suplemento: 2 }, { nome: 'Medalha gravada', suplemento: 0, marcado: true }] }],
+    escolhas: ['laco', 'renda'], escolhasSe: { laco: ['enfeites', 1], renda: ['enfeites', 2] },
+  });
+  cat.produtos['vela-de-batismo'].personalizacao.seOpcao = ['enfeites', 4];
+  return cat;
+};
+const velaCom = (enfeites, sobre = {}) => linha({ slug: 'vela-de-batismo', tecido: '', opcoes: { enfeites }, laco: 'verde-oliva', renda: 'renda-2', texto: 'Matilde', data: '2027-03-20', ...sobre });
+
+test('uma opção com vários valores: ficam os escolhidos, somam-se, e o que não se pede não fica na encomenda', () => {
+  const cat = comEnfeites();
+  const cheia = ok({ linhas: [velaCom([1, 2, 4])] }, cat).linhas[0];
+  assert.deepEqual(cheia.escolha.opcoes, { enfeites: [1, 2, 4] });
+  assert.equal(cheia.unitario_cents, 2800);
+  assert.deepEqual(cheia.resumo, ['Enfeites: Laço, Renda, Medalha gravada', 'Cor do laço: Verde-oliva', 'Renda: Renda 2', 'Nome: Matilde', 'Data: 20.03.2027']);
+  const simples = ok({ linhas: [velaCom([0, 3])] }, cat).linhas[0];
+  assert.equal(simples.unitario_cents, 3000);
+  assert.deepEqual(simples.resumo, ['Enfeites: Cordão, Flores']);
+  assert.deepEqual([simples.escolha.laco, simples.escolha.renda, simples.escolha.texto, simples.escolha.data], ['', '', '', '']);
+});
+
+test('uma opção com vários valores: sem nenhum, com um que não existe ou sem ser uma lista, recusa-se na opção', () => {
+  const cat = comEnfeites();
+  for (const mau of [[], [9], [-1], 1, 'x', null, undefined, { 0: 1 }, [1, 'x'], Array.from({ length: 5000 }, () => 9)]) recusa({ linhas: [velaCom(mau)] }, { campo: 'enfeites', linha: 0, message: 'Escolha pelo menos uma opção em «Enfeites».' }, cat);
+  recusa({ linhas: [velaCom([1], { laco: '' })] }, { campo: 'laco', message: 'Escolha a cor do laço.' }, cat);
+  recusa({ linhas: [velaCom([4], { texto: '' })] }, { campo: 'texto' }, cat);
+  // repetidos e fora de ordem são a mesma escolha: não se pagam duas vezes, e a encomenda guarda-os por ordem
+  const r = ok({ linhas: [velaCom([3, 1, 3, '1'])] }, cat).linhas[0];
+  assert.equal(r.unitario_cents, 3000);
+  assert.deepEqual(r.escolha.opcoes, { enfeites: [1, 3] });
+});
+
 test('0 linhas ou mais de 30; quantidade fora dos limites', () => {
   recusa({ linhas: [] }, { campo: 'linhas' });
   recusa({ linhas: undefined }, { campo: 'linhas' });

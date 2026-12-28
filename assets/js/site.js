@@ -3,7 +3,7 @@
 // Com o Worker das encomendas (<html data-api>, docs/ENCOMENDAS.md) o finalizar paga e o obrigado mostra a encomenda;
 // sem ele (a pré-visualização) nada se paga.
 // O preço vem SEMPRE das regras (regras.mjs, a mesma cópia do gerador), nunca do que está escrito na página.
-import { conferirEscolha, linhaDoCarrinho, portesDe, pedeTexto, LIMITES } from './regras.mjs';
+import { conferirEscolha, linhaDoCarrinho, portesDe, precoBase, opcoesDe, pedeTexto, pedeEscolha, LIMITES } from './regras.mjs';
 
 /* As visitas do site: a página e de onde se veio, sem cookies nem nada guardado no browser. Recarregar ou voltar atrás não é outra visita. */
 try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type) ? location.hostname : document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) { /* contar nunca estraga a página */ }
@@ -136,13 +136,17 @@ function abrirGaveta() {
 }
 
 // ── a escolha de uma peça (ficha do produto) ──
-function lerEscolha(form) {
+/* As opções escolhidas, como as regras as leem: o índice do valor ou, numa de «várias», a lista deles. */
+const lerOpcoes = (fd, p, campo) => Object.fromEntries(opcoesDe(p).map((o) => [o.id, o.varias ? fd.getAll(campo(o.id)).map(Number) : Number(fd.get(campo(o.id)) ?? 0)]));
+/* Só vai o que a peça pede com as opções escolhidas (a cor do laço, só com o laço; o nome e a data, só com a medalha). */
+function lerEscolha(form, p) {
   const fd = new FormData(form);
-  const e = { opcoes: {} };
-  for (const fs of $$('[data-opcao]', form)) e.opcoes[fs.dataset.opcao] = Number(fd.get(`op-${fs.dataset.opcao}`) ?? 0);
-  for (const k of ['tecido', 'detalhes', 'linha', 'laco', 'renda']) { const v = fd.get(k); if (v) e[k] = String(v); }
-  const t = String(fd.get('texto') ?? '').trim(); if (t) e.texto = t;
-  const d = String(fd.get('data') ?? ''); if (d) e.data = d;
+  const e = { opcoes: lerOpcoes(fd, p, (id) => `op-${id}`) };
+  for (const k of ['tecido', 'detalhes', 'linha', 'laco', 'renda']) { const v = fd.get(k); if (v && pedeEscolha(p, k, e.opcoes)) e[k] = String(v); }
+  if (pedeTexto(p, e.opcoes)) {
+    const t = String(fd.get('texto') ?? '').trim(); if (t) e.texto = t;
+    const d = String(fd.get('data') ?? ''); if (d) e.data = d;
+  }
   const n = String(fd.get('notas') ?? '').trim(); if (n) e.notas = n;
   e.qtd = Math.max(1, Math.min(LIMITES.quantidade[1], parseInt(fd.get('qtd'), 10) || 1));
   return e;
@@ -191,7 +195,7 @@ function linhaNoBranco(hex) {
 // o nome cabe na amostra numa linha: a letra encolhe até caber
 function ajustarNome(fig, nome) {
   const fundo = nome.closest('.previa__fundo');
-  if (!fig.classList.contains('previa--bordado') || !fundo) return;
+  if (!fig.matches('.previa--bordado, .previa--tampa') || !fundo) return;
   fig.style.setProperty('--ajuste', '1');
   const cs = getComputedStyle(fundo);
   const livre = fundo.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -230,10 +234,10 @@ function valorEscolhido(fs, form) {
   const lista = { tecido: 'tecidos', detalhes: 'detalhes', linha: 'linhas', laco: 'lacos', renda: 'rendas' }[id];
   const item = catalogo?.[lista]?.find((x) => x.id === v);
   const el = $('[data-valor]', fs);
-  if (el) el.textContent = item ? (item.id === 'combinar' ? (fs.dataset.combinar || 'a combinar com o tecido') : item.nome) : (fs.querySelector('input[required]') ? 'escolha um' : '');
+  if (el) el.textContent = item ? (item.id === 'combinar' ? (fs.dataset.combinar || 'a combinar com o tecido') : item.nome) : (fs.querySelector('input[required]') ? (id === 'tecido' ? 'escolha um' : 'escolha uma') : '');
 }
 
-function marcarErro(form, campo, mensagem) {
+function marcarErro(form, campo, mensagem, onde = form) {
   for (const el of $$('[data-com-erro]', form)) el.removeAttribute('data-com-erro');
   for (const el of $$('[data-erro]', form)) el.hidden = true;
   for (const el of $$('[aria-invalid]', form)) el.removeAttribute('aria-invalid');
@@ -244,7 +248,7 @@ function marcarErro(form, campo, mensagem) {
   if (campo === 'texto' || campo === 'data') {
     alvo = $('[data-campo-texto]', form) || form;
     const inp = $(`[name="${campo}"]`, form); if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); }
-  } else alvo = $(`[data-escolha="${campo}"]`, form) || $(`[data-opcao="${campo}"]`, form);
+  } else alvo = $(`[data-opcao="${campo}"]`, onde) || $(`[data-escolha="${campo}"]`, form);
   if (alvo) {
     alvo.setAttribute('data-com-erro', '');
     const e = $('[data-erro]', alvo);
@@ -265,13 +269,15 @@ async function ligarFicha() {
   const campoTexto = $('[data-campo-texto]', form);
   const blocoLinha = $('[data-bloco-linha]', form);
   const atualizar = () => {
-    const e = lerEscolha(form);
+    const e = lerEscolha(form, p);
+    for (const fs of $$('[data-escolha]', form)) fs.hidden = !pedeEscolha(p, fs.dataset.escolha, e.opcoes);
     if (campoTexto) campoTexto.hidden = !pedeTexto(p, e.opcoes);
     const fig = $('[data-previa]', form);
     if (fig) fig.hidden = !pedeTexto(p, e.opcoes);
     if (blocoLinha) blocoLinha.hidden = p.personalizacao?.tipo === 'bordado' && !p.personalizacao.data && !(pedeTexto(p, e.opcoes) && e.texto);
     const r = conferirEscolha(p, { ...e, tecido: e.tecido || catalogo.tecidos[0].id, laco: e.laco || catalogo.lacos[0].id, renda: e.renda || catalogo.rendas[0].id, texto: e.texto || (p.personalizacao?.obrigatoria || Array.isArray(p.personalizacao?.seOpcao) ? 'x' : ''), data: e.data || (p.personalizacao?.data ? '2026-01-01' : '') }, catalogo);
-    if (r.ok) { preco.textContent = euro(r.unitario); botaoTotal.textContent = euro(r.unitario * e.qtd); }
+    const unitario = r.ok ? r.unitario : precoBase(p).base;   // sem nenhum valor numa opção de «várias», o preço de partida
+    preco.textContent = euro(unitario); botaoTotal.textContent = euro(unitario * e.qtd);
     for (const fs of $$('[data-escolha]', form)) valorEscolhido(fs, form);
     atualizarPrevia(form, e);
   };
@@ -282,7 +288,7 @@ async function ligarFicha() {
   $('[data-mais]', form)?.addEventListener('click', () => { qtd.value = Math.min(LIMITES.quantidade[1], (parseInt(qtd.value, 10) || 1) + 1); atualizar(); });
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const e = lerEscolha(form);
+    const e = lerEscolha(form, p);
     const r = conferirEscolha(p, e, catalogo);
     if (!r.ok) { marcarErro(form, r.campo, r.erro); return; }
     marcarErro(form);
@@ -383,13 +389,10 @@ async function ligarConjunto() {
     const base = { texto: String(fd.get('texto') || '').trim(), data: String(fd.get('data') || ''), laco: fd.get('laco') ? String(fd.get('laco')) : '', renda: fd.get('renda') ? String(fd.get('renda')) : '', linha: String(fd.get('linha') || 'combinar') };
     return pecas.map((slug) => {
       const p = catalogo.produtos[slug];
-      const l = { slug, qtd: 1, opcoes: {} };
-      for (const o of p.opcoes || []) l.opcoes[o.id] = 0;
-      // as da caixa e da concha escolhem-se aqui («caixa-<id>», «concha-<id>»: src/paginas.mjs, opcoesNoConjunto)
-      const doConjunto = { 'caixa-de-batismo': 'caixa', 'concha-de-batismo': 'concha' }[slug];
-      if (doConjunto) for (const o of p.opcoes || []) l.opcoes[o.id] = Number(fd.get(`${doConjunto}-${o.id}`) || 0);
-      for (const k of p.escolhas || []) if (base[k]) l[k] = base[k];
-      if (p.personalizacao) { if (base.texto) l.texto = base.texto; if (p.personalizacao.data && base.data) l.data = base.data; }
+      // as opções de cada peça estão por baixo dela, com o nome dela no campo (src/paginas.mjs, opcoesNoConjunto)
+      const l = { slug, qtd: 1, opcoes: lerOpcoes(fd, p, (id) => `${slug}--${id}`) };
+      for (const k of p.escolhas || []) if (base[k] && pedeEscolha(p, k, l.opcoes)) l[k] = base[k];
+      if (pedeTexto(p, l.opcoes)) { if (base.texto) l.texto = base.texto; if (p.personalizacao.data && base.data) l.data = base.data; }
       return { p, l };
     });
   };
@@ -399,15 +402,13 @@ async function ligarConjunto() {
     let total = 0;
     resumoEl.innerHTML = itens.length ? itens.map(({ p, l }) => {
       const r = conferirEscolha(p, { ...l, laco: l.laco || catalogo.lacos[0]?.id, renda: l.renda || catalogo.rendas[0]?.id, texto: l.texto || 'x', data: l.data || '2026-01-01' }, catalogo);
-      const c = r.ok ? r.unitario : 0; total += c;
+      const c = r.ok ? r.unitario : precoBase(p)?.base ?? 0; total += c;
       return `<li><span>${esc(p.nome)}</span><span>${euro(c)}</span></li>`;
     }).join('') : '<li><span>Escolha pelo menos uma peça.</span></li>';
     totalEl.textContent = itens.length ? euro(total) : '—';
-    // uma peça que saiu do site, ou sem opções, não tem as dela na página
-    const mostrar = (seletor, slug) => { const n = $(seletor, form); if (n) n.hidden = !fd.getAll('peca').includes(slug); };
-    mostrar('[data-passo-renda]', 'toalha-de-batismo');
-    mostrar('[data-opcao-caixa]', 'caixa-de-batismo');
-    mostrar('[data-opcao-concha]', 'concha-de-batismo');
+    // as opções das peças escolhidas, e só os passos que elas pedem (a renda da toalha é também a da vela e a da concha)
+    for (const n of $$('[data-opcoes-de]', form)) n.hidden = !fd.getAll('peca').includes(n.dataset.opcoesDe);
+    for (const n of $$('[data-passo]', form)) n.hidden = !itens.some(({ p, l }) => (n.dataset.passo === 'texto' ? pedeTexto(p, l.opcoes) : pedeEscolha(p, n.dataset.passo, l.opcoes)));
     for (const fs of $$('[data-escolha]', form)) valorEscolhido(fs, form);
     atualizarPrevia(form, { texto: String(fd.get('texto') || '').trim(), data: String(fd.get('data') || ''), linha: String(fd.get('linha') || '') });
   };
@@ -423,7 +424,7 @@ async function ligarConjunto() {
         const campo = r.campo === 'texto' ? 'b-nome' : r.campo === 'data' ? 'b-data' : null;
         marcarErro(form);
         if (campo) { const inp = $('#' + campo); inp.setAttribute('aria-invalid', 'true'); inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-        else marcarErro(form, r.campo, r.erro);
+        else marcarErro(form, r.campo, r.erro, $(`[data-opcoes-de="${l.slug}"]`, form) || form);
         const g = $('[data-erro-geral]', form); g.textContent = r.erro; g.hidden = false;
         return;
       }

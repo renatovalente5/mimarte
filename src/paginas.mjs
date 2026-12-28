@@ -2,7 +2,7 @@
 // como encomendar, carrinho, finalizar, obrigado e a página que não existe.
 import { url, esc, euro, foto, amostra, icone, porConfirmar, instagramDM, absoluto, fotoJpg, portesPT, pecasGrandes, FORA, redesDe, fotosDoFolho, API, PRAZO_MAXIMO, ornato, localidadeDe } from './util.mjs';
 import { emLinha, paragrafos, marcadoresDe } from './escrita.mjs';
-import { precoBase, opcoesDe, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
+import { precoBase, opcoesDe, opcoesIniciais, pedeEscolha, pedeTexto, ESCOLHAS, centimos, FICHEIROS, PASTAS } from './lib/regras.mjs';
 import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPeloNome } from '../legal-comum/index.mjs';
 
 // ═════════════════════════════ QUEM FAZ E OS AVISOS ═════════════════════════════
@@ -11,6 +11,7 @@ import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPelo
    nova do painel é feita por elas, e o aviso sai do nome (legal-comum); o que o nome não diz está aqui. */
 const NAO_E_FEITA_AQUI = Object.freeze({
   roca: 'Personalizado por', escova: 'Personalizado por', amiguinho: 'Personalizado por', 'vela-de-batismo': 'Personalizado por', 'concha-de-batismo': 'Personalizado por',
+  'caixa-de-batismo-em-madeira': 'Personalizado por',
   'brinquedo-urso': 'Vendido por', essencia: 'Vendido por',
 });
 export const quemFaz = (p) => NAO_E_FEITA_AQUI[p.slug] || 'Feito por';
@@ -182,16 +183,23 @@ export function loja(d, catId = null) {
 }
 
 // ═════════════════════════════ FICHA DO PRODUTO ═════════════════════════════
+// Uma opção: um valor à escolha ou, numa de «várias», os que a pessoa quiser (pelo menos um). O estado com que a página abre é o
+// das regras (opcoesIniciais): o que só se pede com um valor já vem à vista, ou escondido, sem saltar quando o site.js arranca.
+const VARIAS = '(pode escolher mais do que um)';
+const pilulas = (o, campo, quanto) => `<div class="pilulas">${o.valores.map((v, i) => `<label class="pilula"><input type="${o.varias ? 'checkbox' : 'radio'}" name="${esc(campo)}" value="${i}"${(o.varias ? v.marcado : i === 0) ? ' checked' : ''}><span>${esc(v.nome)}${quanto(v.suplemento)}</span></label>`).join('')}</div>`;
+const erroDaOpcao = (o) => (o.varias ? '<p class="escolha__erro" data-erro hidden></p>' : '');
 function grupoOpcoes(o) {
   return `<fieldset class="escolha" data-opcao="${esc(o.id)}">
-  <legend>${esc(o.nome)}</legend>
-  <div class="pilulas">${o.valores.map((v, i) => `<label class="pilula"><input type="radio" name="op-${esc(o.id)}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}${v.suplemento > 0 ? ` <small>+${euro(v.suplemento)}</small>` : ''}</span></label>`).join('')}</div>
+  <legend>${esc(o.nome)}${o.varias ? ` <span class="opcional">${VARIAS}</span>` : ''}</legend>
+  ${pilulas(o, `op-${o.id}`, (s) => (s > 0 ? ` <small>+${euro(s)}</small>` : ''))}
+  ${erroDaOpcao(o)}
 </fieldset>`;
 }
 
 // «combinarCom»: com o que combina a escolha «a combinar» (o tecido; na cor do folho, a linha combina com o folho).
-// «marcado»: a escolha que já vem marcada. «antes»: o que vai entre a legenda e as amostras.
-function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null, combinar = false, combinarCom = 'o tecido', marcado = null, antes = '' }) {
+// «marcado»: a escolha que já vem marcada. «antes»: o que vai entre a legenda e as amostras. «escondida»: a que só se pede com um
+// valor de uma opção, e ao abrir ainda não se pede (o site.js mostra-a).
+function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null, combinar = false, combinarCom = 'o tecido', marcado = null, antes = '', escondida = false }) {
   const nomeCombinar = (x) => (combinarCom === 'o tecido' ? x.nome : `A combinar com ${combinarCom}`);
   const item = (x) => x.id === 'combinar'
     ? `<label class="amostra amostra--combinar" title="${esc(nomeCombinar(x))}"><input type="radio" name="${id}" value="combinar" checked aria-label="${esc(nomeCombinar(x))}"><span class="amostra__bola">${icone('coracao', 'icone icone--p')}</span></label>`
@@ -201,8 +209,8 @@ function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null
   const corpo = grupos
     ? grupos.map((g) => { const xs = lista.filter((x) => x.grupo === g.id); return xs.length ? `<p class="amostras__grupo">${esc(g.nome)}</p><div class="amostras">${xs.map(item).join('')}</div>` : ''; }).join('')
     : `<div class="amostras">${lista.map(item).join('')}</div>`;
-  const valor = combinar ? `a combinar com ${combinarCom}` : marcado ? (lista.find((x) => x.id === marcado)?.nome || '') : obrigatoria ? 'escolha um' : '';
-  return `<fieldset class="escolha escolha--amostras" data-escolha="${id}"${combinar ? ` data-combinar="a combinar com ${esc(combinarCom)}"` : ''}>
+  const valor = combinar ? `a combinar com ${combinarCom}` : marcado ? (lista.find((x) => x.id === marcado)?.nome || '') : obrigatoria ? (id === 'tecido' ? 'escolha um' : 'escolha uma') : '';
+  return `<fieldset class="escolha escolha--amostras" data-escolha="${id}"${combinar ? ` data-combinar="a combinar com ${esc(combinarCom)}"` : ''}${escondida ? ' hidden' : ''}>
   <legend>${esc(rotulo)}: <span class="escolha__valor" data-valor>${esc(valor)}</span></legend>
   ${antes}${corpo}
   <p class="escolha__erro" data-erro hidden></p>
@@ -214,7 +222,7 @@ function grupoAmostras(d, id, { rotulo, lista, obrigatoria, chave, grupos = null
 // no painel (content/loja.json → bordado.letra); até lá, a Comforter, e a legenda avisa que pode variar.
 // Na cor do folho, o nome borda-se no plumetis branco: a amostra é um recorte de uma fotografia verdadeira
 // (assets/texturas/plumetis.webp) e a linha «a combinar» é um tom do folho que se lê no branco (site.js).
-export function previa(d, p, { batismo = false, folho = false } = {}) {
+export function previa(d, p, { batismo = false, folho = false, escondida = false } = {}) {
   const pers = batismo ? { tipo: 'bordado', data: true } : p.personalizacao;
   if (!pers) return '';
   const tipo = pers.tipo;
@@ -222,13 +230,13 @@ export function previa(d, p, { batismo = false, folho = false } = {}) {
   const noPlumetis = !batismo && folho && tipo === 'bordado';
   const variar = d.letraPropria ? '' : ' (a letra pode variar um pouco)';
   const legenda = batismo ? `Assim fica a toalha bordada${variar}.`
-    : { bordado: `Assim fica o nome bordado${variar}.`, gravacao: 'Assim fica o nome gravado a laser na madeira.', estampagem: 'Assim fica o nome estampado.', acrilico: 'Assim fica o nome no acrílico dourado.' }[tipo];
+    : { bordado: `Assim fica o nome bordado${variar}.`, gravacao: 'Assim fica o nome gravado a laser na madeira.', estampagem: 'Assim fica o nome estampado.', acrilico: 'Assim fica a medalha, em acrílico dourado.' }[tipo];
   const exemplo = pers.data ? 'Maria Leonor' : tipo === 'gravacao' ? 'Duarte' : 'Matilde';
   const texto = `${pers.data ? '<span class="previa__titulo">O meu batismo</span>' : ''}<span class="previa__nome" data-previa-nome>${exemplo}</span>${pers.data ? '<span class="previa__data" data-previa-data>23.05.2026</span>' : ''}`;
   const fundo = noPlumetis
     ? `<div class="previa__fundo" data-previa-folho style="--tecido-img:url(${url('/assets/texturas/plumetis.webp')});--tecido-cor:#EFECE6">${texto}</div>`
     : `<div class="previa__fundo"${tipo === 'bordado' && comTecido ? ' data-previa-tecido' : ''}>${texto}</div>`;
-  return `<figure class="previa previa--${tipo}${pers.data ? ' previa--data' : ''}${batismo ? ' previa--batismo' : ''} previa--vazia" data-previa data-exemplo="${exemplo}" aria-hidden="true">
+  return `<figure class="previa previa--${tipo}${pers.data ? ' previa--data' : ''}${batismo ? ' previa--batismo' : ''}${tipo === 'gravacao' && pers.data ? ' previa--tampa' : ''} previa--vazia" data-previa data-exemplo="${exemplo}" aria-hidden="true"${escondida ? ' hidden' : ''}>
   ${fundo}
   <figcaption>${legenda}</figcaption>
 </figure>`;
@@ -240,6 +248,9 @@ export function produto(d, p) {
   const pers = p.personalizacao;
   const esc_ = p.escolhas || [];
   const opcoes = opcoesDe(p);
+  const iniciais = opcoesIniciais(p);
+  const comTexto = pedeTexto(p, iniciais);
+  const escondida = (id) => !pedeEscolha(p, id, iniciais);
   const relacionados = d.lista.filter((x) => x.categoria === p.categoria && x.slug !== p.slug).slice(0, 4);
   // A cor do folho (util.mjs → fotosDoFolho): a escolha vem primeiro, já marcada com a cor da fotografia de capa, e as
   // fotografias mudam de cor com ela (site.js). No telemóvel, a galeria fica longe das cores: por cima delas, a faixa
@@ -251,9 +262,9 @@ export function produto(d, p) {
   const selo = '<span class="folho-simulada" data-simulada hidden>Cor simulada</span>';
   const faixa = doFolho ? `<div class="folho-faixa" aria-hidden="true">${doFolho.map((f, i) => `<span class="folho-faixa__foto"${muda(f)} style="--foco:${esc(d.folhos[f].foco || '50% 50%')}"${i ? ' hidden' : ''}>${foto(f, { sizes: '(max-width: 860px) 100vw, 1px', alt: '', lazy: true })}${selo}</span>`).join('')}</div>` : '';
   const grupoDetalhes = !esc_.includes('detalhes') ? ''
-    : doFolho ? grupoAmostras(d, 'detalhes', { rotulo: 'Cor do folho', lista: coresDoFolho, chave: 'tecido', marcado: corInicial, antes: faixa })
-    : grupoAmostras(d, 'detalhes', { rotulo: 'Folho e laço', lista: d.catalogo.detalhes, combinar: true, chave: 'tecido' });
-  const textoCampo = pers ? `<div class="escolha escolha--texto" data-campo-texto${Array.isArray(pers.seOpcao) ? ' hidden' : ''}>
+    : doFolho ? grupoAmostras(d, 'detalhes', { rotulo: 'Cor do folho', lista: coresDoFolho, chave: 'tecido', marcado: corInicial, antes: faixa, escondida: escondida('detalhes') })
+    : grupoAmostras(d, 'detalhes', { rotulo: 'Folho e laço', lista: d.catalogo.detalhes, combinar: true, chave: 'tecido', escondida: escondida('detalhes') });
+  const textoCampo = pers ? `<div class="escolha escolha--texto" data-campo-texto${comTexto ? '' : ' hidden'}>
     <label for="texto">${esc(pers.rotulo)}${pers.obrigatoria || Array.isArray(pers.seOpcao) ? '' : ' <span class="opcional">(opcional)</span>'}</label>
     <input id="texto" name="texto" type="text" maxlength="${pers.max || 22}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${pers.data ? 'Por exemplo, Maria Leonor' : 'Por exemplo, Matilde'}"${pers.obrigatoria ? ' required' : ''}>
     ${!pers.incluida && pers.suplemento ? `<p class="escolha__ajuda">O nome bordado acresce ${euro(centimos(pers.suplemento))}.</p>` : ''}
@@ -297,12 +308,12 @@ export function produto(d, p) {
         <form class="configurar" data-configurar novalidate>
           ${doFolho ? grupoDetalhes : ''}
           ${opcoes.map(grupoOpcoes).join('')}
-          ${esc_.includes('tecido') ? grupoAmostras(d, 'tecido', { rotulo: 'Tecido', lista: d.catalogo.tecidos, obrigatoria: true, chave: 'tecido', grupos: d.catalogo.gruposTecidos }) : ''}
+          ${esc_.includes('tecido') ? grupoAmostras(d, 'tecido', { rotulo: 'Tecido', lista: d.catalogo.tecidos, obrigatoria: true, chave: 'tecido', grupos: d.catalogo.gruposTecidos, escondida: escondida('tecido') }) : ''}
           ${doFolho ? '' : grupoDetalhes}
-          ${esc_.includes('laco') ? grupoAmostras(d, 'laco', { rotulo: 'Cor do laço', lista: d.catalogo.lacos, obrigatoria: true, chave: 'laco' }) : ''}
-          ${esc_.includes('renda') ? grupoAmostras(d, 'renda', { rotulo: 'Renda', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda' }) : ''}
+          ${esc_.includes('laco') ? grupoAmostras(d, 'laco', { rotulo: 'Cor do laço', lista: d.catalogo.lacos, obrigatoria: true, chave: 'laco', escondida: escondida('laco') }) : ''}
+          ${esc_.includes('renda') ? grupoAmostras(d, 'renda', { rotulo: 'Renda', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda', escondida: escondida('renda') }) : ''}
           ${textoCampo}
-          ${previa(d, p, { folho: Boolean(doFolho) })}
+          ${previa(d, p, { folho: Boolean(doFolho), escondida: !comTexto })}
           ${esc_.includes('linha') ? `<div data-bloco-linha>${grupoAmostras(d, 'linha', { rotulo: 'Cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null, combinarCom: doFolho ? 'o folho' : 'o tecido' })}</div>` : ''}
           <details class="escolha escolha--notas">
             <summary>Acrescentar uma nota <span class="opcional">(opcional)</span></summary>
@@ -339,19 +350,22 @@ ${relacionados.length ? `<section class="seccao" aria-labelledby="t-mais"><div c
 }
 
 // ═════════════════════════════ BATISMO (o conjunto) ═════════════════════════════
-/* As opções da caixa e da concha escolhem-se no próprio conjunto, as que a peça tiver (no painel podem mudar, ou ficar sem nenhuma). O
-   nome do campo diz de quem são: «caixa-<id>», «concha-<id>» (o site.js lê-as assim). */
-const NO_CONJUNTO = { 'caixa-de-batismo': 'caixa', 'concha-de-batismo': 'concha' };
-function opcoesNoConjunto(p) {
-  const nome = NO_CONJUNTO[p.slug];
-  if (!nome || !opcoesDe(p).length) return '';
-  const valor = (o) => (v, i) => `<label class="pilula"><input type="radio" name="${nome}-${esc(o.id)}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(v.nome)}${v.suplemento ? ` <small>${v.suplemento > 0 ? '+' : '−'}${euro(Math.abs(v.suplemento))}</small>` : ''}</span></label>`;
-  return `<div class="peca__opcao" data-opcao-${nome}>${opcoesDe(p).map((o) => `<div class="peca__grupo" role="group" aria-label="${esc(o.nome)}"><span class="peca__rotulo" aria-hidden="true">${esc(o.nome)}</span><div class="pilulas">${o.valores.map(valor(o)).join('')}</div></div>`).join('')}</div>`;
+/* As opções de cada peça escolhem-se no próprio conjunto, logo por baixo dela, quando a peça está escolhida (no painel podem mudar, ou
+   ficar sem nenhuma). O nome do campo diz de quem são: «<slug>--<id>» (o site.js lê-as assim). */
+function opcoesNoConjunto(p, escolhida) {
+  const opcoes = opcoesDe(p);
+  if (!opcoes.length) return '';
+  const quanto = (s) => (s ? ` <small>${s > 0 ? '+' : '−'}${euro(Math.abs(s))}</small>` : '');
+  return `<div class="peca__opcao" data-opcoes-de="${p.slug}"${escolhida ? '' : ' hidden'}>${opcoes.map((o) => `<div class="peca__grupo" role="group" aria-label="${esc(p.nome)}: ${esc(o.nome)}${o.varias ? ` ${VARIAS}` : ''}" data-opcao="${esc(o.id)}"><span class="peca__rotulo" aria-hidden="true">${esc(o.nome)}${o.varias ? ' <small>um ou mais</small>' : ''}</span><div>${pilulas(o, `${p.slug}--${o.id}`, quanto)}${erroDaOpcao(o)}</div></div>`).join('')}</div>`;
 }
 export function batismo(d) {
-  const itens = ['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo', 'caixa-de-batismo', 'babete-de-linho', 'prende-chupeta-de-linho']
+  const itens = ['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo', 'caixa-de-batismo-em-madeira', 'caixa-de-batismo', 'babete-de-linho', 'prende-chupeta-de-linho']
     .map((s) => d.produtos[s]).filter(Boolean);
   const marcados = new Set(['vela-de-batismo', 'toalha-de-batismo', 'concha-de-batismo']);
+  // os passos que as peças escolhidas ao abrir pedem; os outros vêm escondidos, e o site.js mostra-os quando fazem falta
+  const pede = (id) => itens.some((p) => marcados.has(p.slug) && (id === 'texto' ? pedeTexto(p, opcoesIniciais(p)) : pedeEscolha(p, id, opcoesIniciais(p))));
+  const passo = (id) => `<div class="passo" data-passo="${id}"${pede(id) ? '' : ' hidden'}>`;
+  const comNumero = (grupo) => grupo.replace('<legend>', '<legend><span class="passo__n"></span>');
   return {
     caminho: '/batismo/', id: 'batismo', titulo: 'Conjunto de batismo', classe: 'pg-batismo', imagem: 'cat-batismo',
     conversa: 'Olá! Tenho uma dúvida sobre o batismo.',
@@ -372,33 +386,33 @@ export function batismo(d) {
   <form class="contentor conjunto" data-conjunto novalidate>
     <div class="conjunto__passos">
       <fieldset class="passo">
-        <legend><span class="passo__n">1</span>As peças</legend>
+        <legend><span class="passo__n"></span>As peças</legend>
         <ul class="pecas" role="list">
           ${itens.map((p) => `<li><label class="peca">
             <input type="checkbox" name="peca" value="${p.slug}"${marcados.has(p.slug) ? ' checked' : ''}>
             <span class="peca__foto">${foto(p.fotos[0], { sizes: '(max-width: 520px) 92px, 132px', alt: '' })}</span>
             <span class="peca__texto"><strong>${esc(p.nome)}</strong><small>${esc(p.frase.split('.')[0])}.</small><span class="peca__preco">${precoTexto(p)}</span></span>
           </label>
-          ${opcoesNoConjunto(p)}
+          ${opcoesNoConjunto(p, marcados.has(p.slug))}
           </li>`).join('')}
         </ul>
       </fieldset>
-      <fieldset class="passo">
-        <legend><span class="passo__n">2</span>O nome e a data</legend>
+      <fieldset class="passo" data-passo="texto"${pede('texto') ? '' : ' hidden'}>
+        <legend><span class="passo__n"></span>O nome e a data</legend>
         <div class="campos-2">
           <div class="campo"><label for="b-nome">Nome</label><input id="b-nome" name="texto" type="text" maxlength="22" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Por exemplo, Maria Leonor" required></div>
           <div class="campo"><label for="b-data">Data do batismo</label><input id="b-data" name="data" type="date" required></div>
         </div>
         ${previa(d, null, { batismo: true })}
       </fieldset>
-      <div class="passo">
-        ${grupoAmostras(d, 'laco', { rotulo: 'A cor do laço', lista: d.catalogo.lacos, obrigatoria: true, chave: 'laco' }).replace('<legend>', '<legend><span class="passo__n">3</span>')}
+      ${passo('laco')}
+        ${comNumero(grupoAmostras(d, 'laco', { rotulo: 'A cor do laço', lista: d.catalogo.lacos, obrigatoria: true, chave: 'laco' }))}
       </div>
-      <div class="passo" data-passo-renda>
-        ${grupoAmostras(d, 'renda', { rotulo: 'A renda da toalha', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda' }).replace('<legend>', '<legend><span class="passo__n">4</span>')}
+      ${passo('renda')}
+        ${comNumero(grupoAmostras(d, 'renda', { rotulo: 'A renda', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda' }))}
       </div>
-      <div class="passo" data-passo-linha>
-        ${grupoAmostras(d, 'linha', { rotulo: 'A cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null }).replace('<legend>', '<legend><span class="passo__n">5</span>')}
+      ${passo('linha')}
+        ${comNumero(grupoAmostras(d, 'linha', { rotulo: 'A cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null }))}
       </div>
     </div>
     <aside class="conjunto__resumo" aria-label="Resumo do conjunto">

@@ -11,7 +11,7 @@
  * (zona, pagamento, nome, email, telefone, nif, morada, codigoPostal, localidade) ou, numa linha do carrinho, o campo da
  * escolha (tecido, texto, data…) e a posição da linha (`linha`, a contar do 0). */
 
-import { linhaDoCarrinho, portesDe, opcoesDe, pedeTexto, compravel } from '../../src/lib/regras.mjs';
+import { linhaDoCarrinho, portesDe, opcoesDe, valoresEscolhidos, pedeEscolha, pedeTexto, compravel } from '../../src/lib/regras.mjs';
 import { eObjecto } from './catalogo.js';
 import { cortar } from './encomenda.js';
 
@@ -122,10 +122,12 @@ function dataExiste(s) {
 /* A escolha como se guarda: só o que o produto pede, com o texto limpo. */
 function escolhaDe(p, l) {
   const opcoes = {};
-  for (const o of opcoesDe(p)) opcoes[o.id] = Number(eObjecto(l.opcoes) ? l.opcoes[o.id] ?? 0 : 0);
-  const pedidas = Array.isArray(p.escolhas) ? p.escolhas : [];
+  for (const o of opcoesDe(p)) {
+    const bruto = eObjecto(l.opcoes) ? l.opcoes[o.id] : undefined;
+    opcoes[o.id] = o.varias ? valoresEscolhidos(o, bruto) ?? [] : Number(bruto ?? 0);   // uma lista que não serve fica vazia: as regras recusam-na
+  }
   const e = { opcoes };
-  for (const id of ESCOLHAS_DA_LINHA) e[id] = pedidas.includes(id) && typeof l[id] === 'string' ? l[id].trim() : '';
+  for (const id of ESCOLHAS_DA_LINHA) e[id] = pedeEscolha(p, id, opcoes) && typeof l[id] === 'string' ? l[id].trim() : '';
   const pers = eObjecto(p.personalizacao) && pedeTexto(p, opcoes) ? p.personalizacao : null;
   e.texto = pers ? limpar(l.texto) : '';
   e.data = pers && pers.data ? String(l.data ?? '').trim() : '';

@@ -4,25 +4,71 @@
   "ordem": 60,
   "destaque": true,
   "preco": 28,
-  "frase": "Vela feita em Fátima, com lacinho de linho, flores preservadas e o acrílico dourado com o nome e a data.",
+  "frase": "Vela feita em Fátima, com cordão, laço, renda, flores e medalha gravada, à sua escolha.",
+  "opcoes": [
+    {
+      "id": "enfeites",
+      "nome": "Enfeites",
+      "varias": true,
+      "valores": [
+        {
+          "nome": "Cordão",
+          "suplemento": 0
+        },
+        {
+          "nome": "Laço",
+          "suplemento": 0,
+          "marcado": true
+        },
+        {
+          "nome": "Renda",
+          "suplemento": 0
+        },
+        {
+          "nome": "Flores",
+          "suplemento": 0
+        },
+        {
+          "nome": "Medalha gravada",
+          "suplemento": 0,
+          "marcado": true
+        }
+      ]
+    }
+  ],
   "personalizacao": {
     "tipo": "acrilico",
     "incluida": true,
     "rotulo": "Nome",
     "max": 22,
     "obrigatoria": true,
-    "data": true
+    "data": true,
+    "seOpcao": [
+      "enfeites",
+      4
+    ]
   },
   "escolhas": [
-    "laco"
+    "laco",
+    "renda"
   ],
+  "escolhasSe": {
+    "laco": [
+      "enfeites",
+      1
+    ],
+    "renda": [
+      "enfeites",
+      2
+    ]
+  },
   "detalhes": [
     "Vela de Fátima",
     "Laço de linho",
     "Flores preservadas",
-    "Acrílico dourado com o nome e a data"
+    "Medalha em acrílico dourado"
   ],
-  "fonte": "preçário batismo (27 €); curiosidades da vela (publicação de 8 abr 2025); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
+  "fonte": "preçário batismo (27 €); curiosidades da vela (publicação de 8 abr 2025); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); os enfeites à escolha: Diana, 28 dez 2026",
   "fotos": [
     "vela-de-batismo-1",
     "vela-de-batismo-2",

@@ -72,8 +72,8 @@ try {
   // ── uma peça que se compra: a primeira com a escolha mais simples, conferida com as regras ──
   const cat = JSON.parse(readFileSync(RAIZ + SAIDA + '/assets/dados/catalogo.json', 'utf8'));
   const escolhaDe = (p) => {
-    const e = { opcoes: Object.fromEntries((p.opcoes || []).map((o) => [o.id, 0])), qtd: 2 };
-    for (const [chave, lista] of [['tecido', cat.tecidos], ['detalhes', cat.detalhes], ['linha', cat.linhas], ['laco', cat.lacos], ['renda', cat.rendas]]) if ((p.escolhas || []).includes(chave)) e[chave] = lista[0]?.id;
+    const e = { opcoes: R.opcoesIniciais(p), qtd: 2 };
+    for (const [chave, lista] of [['tecido', cat.tecidos], ['detalhes', cat.detalhes], ['linha', cat.linhas], ['laco', cat.lacos], ['renda', cat.rendas]]) if (R.pedeEscolha(p, chave, e.opcoes)) e[chave] = lista[0]?.id;
     return e;
   };
   const slug = Object.keys(cat.produtos).find((s) => { const p = cat.produtos[s]; return !p.volumoso && !p.personalizacao?.obrigatoria && R.linhaDoCarrinho(p, escolhaDe(p), cat).ok; });
@@ -124,7 +124,7 @@ try {
     conferir(await page.locator('[data-janela-previa]').count() === 0, 'com --api não há janela de pré-visualização');
     await preencher(page);
     await page.fill('#f-nif', '123456789');
-    await page.click('input[name="pagamento"][value="multibanco"]');
+    await page.click('label.meio:has(input[value="multibanco"])');
     const totalMostrado = (await page.textContent('[data-f-total]')).replace(/\s/g, ' ');
     await page.click('[data-pagar]');
     await ate(() => worker.pedidos.some((p) => p.caminho === '/checkout'), '«Encomendar» chama /checkout');

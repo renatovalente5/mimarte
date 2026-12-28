@@ -408,6 +408,12 @@ input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("d
 .previa--acrilico .previa__nome, .previa--acrilico .previa__titulo, .previa--acrilico .previa__data { color: #A9843A; }
 .previa--gravacao .previa__fundo { background: radial-gradient(circle at 50% 50%, #E8CFAE 0 42%, #DDBF98 43% 60%, #F4EEE6 61%); }
 .previa--gravacao .previa__nome { color: #6B4A2E; font-size: 1.9rem; }
+/* a tampa de uma caixa de madeira: a tábua inteira, com o nome e a data queimados a laser */
+.previa--tampa .previa__fundo { container-type: inline-size; aspect-ratio: 3 / 2; min-height: 0; gap: 6px; padding: 16px 24px; background: repeating-linear-gradient(177deg, rgb(122 84 46 / .07) 0 1px, transparent 1px 8px, rgb(122 84 46 / .05) 8px 11px, transparent 11px 23px), linear-gradient(176deg, #E9D9BF, #DFCBAB); box-shadow: inset 0 0 0 1px rgb(110 62 44 / .1), 0 10px 24px -18px rgb(110 62 44 / .5); }
+.previa--tampa .previa__nome { font-size: calc(3.8rem * var(--escala-nome, 1) * var(--ajuste, 1)); font-size: calc(clamp(2.6rem, 21cqi, 5.2rem) * var(--escala-nome, 1) * var(--ajuste, 1)); line-height: 1.15; white-space: nowrap; overflow-wrap: normal; }
+.previa--tampa .previa__titulo, .previa--tampa .previa__data { color: #6B4A2E; }
+.previa--tampa .previa__titulo { font-size: .75rem; }
+.previa--tampa.previa--vazia .previa__nome { opacity: .6; }
 .previa--estampagem .previa__fundo { background: #EFE7DA; }
 .previa--estampagem .previa__nome { color: #2F2A29; }
 .configurar__fim { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding-top: 4px; }
@@ -428,7 +434,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("d
 /* ── batismo (o conjunto) ── */
 .conjunto { display: grid; gap: 28px; }
 @media (min-width: 960px) { .conjunto { grid-template-columns: minmax(0, 1.5fr) minmax(300px, .8fr); gap: 48px; align-items: start; } .conjunto__resumo { position: sticky; top: calc(var(--topo) + 20px); } }
-.conjunto__passos { display: grid; gap: 34px; }
+.conjunto__passos { display: grid; gap: 34px; counter-reset: passo; }
+.passo { counter-increment: passo; }
+.passo__n::before { content: counter(passo); }
 .passo { border: 0; margin: 0; padding: 0; min-width: 0; }
 .passo > legend, .passo .escolha legend { font-family: var(--letra-titulos); font-style: italic; font-weight: var(--peso-titulos); font-size: 1.5rem; line-height: 1.2; position: relative; min-height: 34px; padding: 2px 0 0 46px; margin-bottom: 14px; }
 .passo .escolha__valor { font-family: var(--letra); font-style: normal; font-size: 1rem; margin-left: 4px; }
@@ -449,6 +457,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("d
 .peca__opcao { display: grid; gap: 10px; margin: 16px 0 6px; padding-inline: 20px; }
 .peca__grupo { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; }
 .peca__rotulo { font-weight: 600; line-height: 1.3; }
+.peca__rotulo small { display: block; font-size: .8rem; font-weight: 400; color: var(--tinta-2); white-space: nowrap; }
 @media (max-width: 520px) {
   .peca { grid-template-columns: auto 92px minmax(0, 1fr); gap: 12px; padding: 12px; }
   .peca input { width: 28px; height: 28px; }
