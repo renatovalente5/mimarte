@@ -25,6 +25,7 @@ const AVISO_DE = Object.freeze({
 const AVISOS_DA_DIANA = Object.freeze([
   ['roupa-de-berco', /\bcolchas?\b/i, 'Em bebés com menos de 12 meses, prender bem a colcha debaixo do colchão, sem ultrapassar a altura das axilas.'],
   ['protetor-de-berco', /./, 'Prender todos os laços por fora das grades, justos e com as pontas fora do alcance do bebé.'],
+  ['tapa-ovo', /./, 'Tirar dentro do carro e em sítios quentes.'],
 ]);
 export function aviso(p) {
   if (p.slug === 'almofada-de-amamentacao') return 'Usar com o bebé acordado e sempre com um adulto a ver. Não o deixar a dormir na almofada.';
@@ -339,7 +340,7 @@ export function produto(d, p) {
         </form>
         <ul class="ficha__garantias" role="list">
           <li>${icone('agulha', 'icone icone--p')}<span>${quemFaz(p) === 'Feito por' ? 'Feito à mão, por encomenda.' : 'Preparado por encomenda.'} ${d.loja.prazo ? `Fica pronto em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO}</span></li>
-          <li>${icone('camara', 'icone icone--p')}<span>Antes de enviar, mandamos-lhe fotografias para aprovar.</span></li>
+          <li>${icone('camara', 'icone icone--p')}<span>Quando estiver pronto, enviamos-lhe fotografias para aprovar.</span></li>
           <li>${icone('carrinha', 'icone icone--p')}<span>Envio pelos ${esc(d.loja.entrega.transportadora)}: ${p.volumoso ? portesPT(d.loja).grande : portesPT(d.loja).normal}&nbsp;€ em Portugal. <a href="${url('/envios-e-devolucoes/')}">Envios e devoluções</a></span></li>
           <li>${icone('coracao', 'icone icone--p')}<span>${esc(feitoPor(d.loja, p))}</span></li>
           ${aviso(p) ? `<li>${icone('olho', 'icone icone--p')}<span><strong>Atenção:</strong> ${esc(aviso(p))}</span></li>` : ''}
@@ -588,7 +589,7 @@ export function finalizar(d) {
       <p class="resumo-caixa__linha"><span>Subtotal</span><span data-f-subtotal></span></p>
       <p class="resumo-caixa__linha"><span>Portes (${esc(d.loja.entrega.transportadora)})</span><span data-f-portes></span></p>
       <p class="resumo-caixa__total"><span>Total</span><strong data-f-total></strong></p>
-      <p class="resumo-caixa__nota">Peças feitas por encomenda. ${d.loja.prazo ? `Ficam prontas em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO} Antes de enviar, mandamos-lhe fotografias para aprovar.</p>
+      <p class="resumo-caixa__nota">Peças feitas por encomenda. ${d.loja.prazo ? `Ficam prontas em ${esc(d.loja.prazo)}.` : porConfirmar('prazo de confeção')} ${PRAZO_MAXIMO} Quando estiverem prontas, enviamos-lhe fotografias para aprovar.</p>
       <p class="resumo-caixa__nota resumo-caixa__nota--legal">As peças com o nome ou outro texto são personalizadas e não têm livre resolução. <a href="${url('/envios-e-devolucoes/')}">Saber mais</a></p>
       <button class="botao botao--acao botao--largo" type="button" data-pagar>${BOTAO_ENCOMENDA}<span data-f-total-botao></span></button>
       <p class="resumo-caixa__nota">Ao encomendar aceita os <a href="${url('/termos/')}">termos e condições</a>.</p>
@@ -610,7 +611,7 @@ ${API ? '' : `<dialog class="janela" data-janela-previa aria-labelledby="previa-
 export function obrigado(d) {
   const passos = `<ol class="passos passos--curtos" role="list"${API ? ' data-obrigado-passos hidden' : ''}>
     <li class="passos__item"><span class="passos__n">1</span><div><h2>Confeção</h2><p>Começamos a sua peça pela ordem de chegada.</p></div></li>
-    <li class="passos__item"><span class="passos__n">2</span><div><h2>Fotografias</h2><p>Quando estiver pronta, mandamos-lhe fotografias para aprovar.</p></div></li>
+    <li class="passos__item"><span class="passos__n">2</span><div><h2>Fotografias</h2><p>Quando estiver pronta, enviamos-lhe fotografias para aprovar.</p></div></li>
     <li class="passos__item"><span class="passos__n">3</span><div><h2>Envio</h2><p>Depois da sua aprovação, segue pelos ${esc(d.loja.entrega.transportadora)}.</p></div></li>
   </ol>`;
   // Com o Worker (--api), o site.js pergunta como está a encomenda (?e=&c=&s=) e escreve aqui o resumo, a referência
