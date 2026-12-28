@@ -3,7 +3,7 @@
   "categoria": "batismo",
   "ordem": 62,
   "preco": 17,
-  "frase": "Concha vieira ou de madrepérola, com laço de linho, renda ou os dois.",
+  "frase": "Concha vieira ou de madrepérola, com laço de linho, renda ou flores preservadas, à sua escolha.",
   "opcoes": [
     {
       "id": "concha",
@@ -32,6 +32,10 @@
         {
           "nome": "Renda",
           "suplemento": 0
+        },
+        {
+          "nome": "Flores",
+          "suplemento": 0
         }
       ]
     }
@@ -53,9 +57,10 @@
   "detalhes": [
     "Concha natural"
   ],
-  "fonte": "preçário batismo (16 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); laço, renda ou ambos, sempre o mesmo valor: Diana, 28 dez 2026",
+  "fonte": "preçário batismo (16 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); laço, renda ou ambos, sempre o mesmo valor, e também flores: Diana, 28 dez 2026",
   "fotos": [
     "concha-de-batismo-2",
-    "concha-de-batismo-3"
+    "concha-de-batismo-3",
+    "concha-de-batismo-1"
   ]
 }

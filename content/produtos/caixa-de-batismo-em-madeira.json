@@ -2,7 +2,7 @@
   "nome": "Caixa de batismo em madeira",
   "categoria": "batismo",
   "ordem": 63,
-  "preco": 31,
+  "preco": 36,
   "volumoso": true,
   "frase": "Caixa de madeira gravada a laser com o nome e a data. A vela, a toalha e a concha compram-se à parte.",
   "opcoes": [
@@ -16,7 +16,7 @@
         },
         {
           "nome": "Grande, também para a roupinha",
-          "suplemento": 15
+          "suplemento": 10
         }
       ]
     }
@@ -33,7 +33,7 @@
     "Madeira",
     "Gravação incluída"
   ],
-  "fonte": "31 € a pequena e 46 € a grande: Diana, 28 dez 2026",
+  "fonte": "36 € a pequena (áudio) e 46 € a grande (mensagem): Diana, 28 dez 2026",
   "fotos": [
     "caixa-de-batismo-em-madeira-3",
     "caixa-de-batismo-em-madeira-1",
