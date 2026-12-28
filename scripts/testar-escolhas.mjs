@@ -33,11 +33,12 @@ try {
   const cat = JSON.parse(readFileSync(join(RAIZ, SAIDA, 'assets/dados/catalogo.json'), 'utf8'));
 
   const erros = [];
-  const abrir = async (caminho, { js = true, viewport = { width: 390, height: 844 } } = {}) => {
+  const abrir = async (caminho, { js = true, viewport = { width: 390, height: 844 }, catalogo = null } = {}) => {
     const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'pt-PT', timezoneId: 'Europe/Lisbon', javaScriptEnabled: js });
     ctx.setDefaultTimeout(4000);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => erros.push(`${caminho}: ${e.message}`));
+    if (catalogo) await page.route('**/assets/dados/catalogo.json', (r) => r.fulfill({ json: catalogo }));
     await page.goto(SITE + caminho);
     if (js) await page.waitForFunction(() => document.querySelector('[data-total-botao], [data-total]')?.textContent.includes('€'));
     return { ctx, page };
@@ -127,6 +128,20 @@ try {
     await ctx.close();
   }
   conferir(comCondicoes.length > 0, 'há pelo menos uma peça com escolhas que dependem de uma opção');
+
+  // a cor do bordado também se pode pedir só com um valor (no painel, qualquer escolha): some o bloco inteiro, sem deixar um espaço vazio
+  const comLinha = Object.entries(cat.produtos).find(([, p]) => (p.escolhas || []).includes('linha') && p.personalizacao && !p.personalizacao.data && R.opcoesDe(p).some((o) => o.valores.length > 1));
+  if (comLinha) {
+    const [slug, p] = comLinha, o = R.opcoesDe(p).find((x) => x.valores.length > 1);
+    const mudado = { ...cat, produtos: { ...cat.produtos, [slug]: { ...p, escolhasSe: { linha: [o.id, 1] } } } };
+    const { ctx, page } = await abrir(p.url, { catalogo: mudado });
+    await page.fill('#texto', NOME.slice(0, p.personalizacao.max));
+    const bloco = () => page.evaluate(() => document.querySelector('[data-bloco-linha]').hidden);
+    const antes = await bloco();
+    await page.locator(`[data-opcao="${o.id}"] label`).nth(1).click();
+    igual([antes, await bloco()], [true, false], `${slug}: a cor do bordado só com «${o.valores[1].nome}»`);
+    await ctx.close();
+  }
 
   // ── 2. A pré-visualização: o nome mais comprido que a peça aceita cabe lá dentro, inteiro, nas peças com o nome e a data ──
   for (const [slug, p] of Object.entries(cat.produtos).filter(([, p]) => p.personalizacao?.data)) {

@@ -274,7 +274,7 @@ async function ligarFicha() {
     if (campoTexto) campoTexto.hidden = !pedeTexto(p, e.opcoes);
     const fig = $('[data-previa]', form);
     if (fig) fig.hidden = !pedeTexto(p, e.opcoes);
-    if (blocoLinha) blocoLinha.hidden = p.personalizacao?.tipo === 'bordado' && !p.personalizacao.data && !(pedeTexto(p, e.opcoes) && e.texto);
+    if (blocoLinha) blocoLinha.hidden = !pedeEscolha(p, 'linha', e.opcoes) || p.personalizacao?.tipo === 'bordado' && !p.personalizacao.data && !(pedeTexto(p, e.opcoes) && e.texto);
     const r = conferirEscolha(p, { ...e, tecido: e.tecido || catalogo.tecidos[0].id, laco: e.laco || catalogo.lacos[0].id, renda: e.renda || catalogo.rendas[0].id, texto: e.texto || (p.personalizacao?.obrigatoria || Array.isArray(p.personalizacao?.seOpcao) ? 'x' : ''), data: e.data || (p.personalizacao?.data ? '2026-01-01' : '') }, catalogo);
     const unitario = r.ok ? r.unitario : precoBase(p).base;   // sem nenhum valor numa opção de «várias», o preço de partida
     preco.textContent = euro(unitario); botaoTotal.textContent = euro(unitario * e.qtd);

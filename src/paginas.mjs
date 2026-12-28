@@ -314,7 +314,7 @@ export function produto(d, p) {
           ${esc_.includes('renda') ? grupoAmostras(d, 'renda', { rotulo: 'Renda', lista: d.catalogo.rendas, obrigatoria: true, chave: 'renda', escondida: escondida('renda') }) : ''}
           ${textoCampo}
           ${previa(d, p, { folho: Boolean(doFolho), escondida: !comTexto })}
-          ${esc_.includes('linha') ? `<div data-bloco-linha>${grupoAmostras(d, 'linha', { rotulo: 'Cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null, combinarCom: doFolho ? 'o folho' : 'o tecido' })}</div>` : ''}
+          ${esc_.includes('linha') ? `<div data-bloco-linha${escondida('linha') ? ' hidden' : ''}>${grupoAmostras(d, 'linha', { rotulo: 'Cor do bordado', lista: d.catalogo.linhas, combinar: true, chave: null, combinarCom: doFolho ? 'o folho' : 'o tecido' })}</div>` : ''}
           <details class="escolha escolha--notas">
             <summary>Acrescentar uma nota <span class="opcional">(opcional)</span></summary>
             <label class="sr" for="notas">Nota para a mim'arte</label>
