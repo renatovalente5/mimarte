@@ -12,7 +12,7 @@ import { SEM_LIVRE_RESOLUCAO_PERSONALIZADO, BOTAO_ENCOMENDA, avisoDe, avisosPelo
 const NAO_E_FEITA_AQUI = Object.freeze({
   roca: 'Personalizado por', escova: 'Personalizado por', amiguinho: 'Personalizado por', 'vela-de-batismo': 'Personalizado por', 'concha-de-batismo': 'Personalizado por',
   'caixa-de-batismo-em-madeira': 'Personalizado por',
-  'brinquedo-urso': 'Vendido por', essencia: 'Vendido por',
+  essencia: 'Vendido por',
 });
 export const quemFaz = (p) => NAO_E_FEITA_AQUI[p.slug] || 'Feito por';
 /** «Feito por: mim'arte · a terra · o email», na ficha de cada peça. */
