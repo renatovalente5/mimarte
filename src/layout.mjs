@@ -5,7 +5,7 @@ import { url, absoluto, esc, icone, logoPalavra, logoCompleto, PREVIA, API, foto
 import { livroReclamacoes } from '../legal-comum/index.mjs';
 import { assinatura } from './assinatura-r-digital.mjs';
 
-export const VERSAO = { css: '', js: '' };
+export const VERSAO = { css: '', js: '', icones: {} };
 
 // as letras que o browser descarrega logo (a do nome bordado só nas páginas com a prévia)
 const FONTES = ['castoro-italico.woff2', 'rethink-sans.woff2'];
@@ -145,9 +145,9 @@ ${indexar ? `<link rel="canonical" href="${absoluto(pg.caminho)}">` : '<meta nam
 <meta property="og:image" content="${imagem}">
 <meta name="theme-color" content="#FDF4EF">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="${url('/assets/marca/favicon.ico')}" sizes="32x32">
-<link rel="icon" href="${url('/assets/marca/icone-192.png')}" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}">
+<link rel="icon" href="${url('/assets/marca/favicon.ico')}?v=${VERSAO.icones['favicon.ico']}" sizes="32x32">
+<link rel="icon" href="${url('/assets/marca/favicon-192.png')}?v=${VERSAO.icones['favicon-192.png']}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${url('/assets/marca/icone-180.png')}?v=${VERSAO.icones['icone-180.png']}">
 ${FONTES.map((f) => `<link rel="preload" href="${url('/assets/fontes/' + f)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${url('/assets/fontes/fontes.css')}?v=${VERSAO.css}">
 <link rel="stylesheet" href="${url('/assets/css/site.css')}?v=${VERSAO.css}">

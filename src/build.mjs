@@ -136,6 +136,9 @@ const fontesCss = readFileSync(RAIZ + 'assets/fontes/fontes.css', 'utf8') + cssL
 writeFileSync(SAIDA + 'assets/fontes/fontes.css', fontesCss);
 VERSAO.css = createHash('sha256').update(readFileSync(RAIZ + 'assets/css/site.css')).update(fontesCss).digest('hex').slice(0, 10);
 VERSAO.js = resumo(RAIZ + 'assets/js/site.js', RAIZ + 'src/lib/regras.mjs');
+// o separador e o ecrã do iPhone levam só o «m» do logótipo; o icone-192.png (o chat) e o icone-512.png (os dados para o
+// Google) continuam com o logótipo inteiro
+for (const f of ['favicon.ico', 'favicon-192.png', 'icone-180.png']) VERSAO.icones[f] = resumo(RAIZ + 'assets/marca/' + f);
 writeFileSync(SAIDA + 'assets/js/site.js', readFileSync(RAIZ + 'assets/js/site.js', 'utf8').replace("from './regras.mjs'", `from './regras.mjs?v=${VERSAO.js}'`));
 
 // A descrição de cada versão do folho: «{cor}» fica o tecido («musselina azul-céu»)

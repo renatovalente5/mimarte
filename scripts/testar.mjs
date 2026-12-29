@@ -9,6 +9,7 @@
 // anotação (::error), como as do gerador: é o que o painel lê para dizer porque é que a publicação parou.
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { emLinha, paragrafos, marcadoresDe } from '../src/escrita.mjs';
@@ -359,6 +360,12 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
     conferir(!/"morada"/.test(texto), 'catálogo publicado: a morada nunca vai');
     conferir(c.produtos && c.tecidos && c.detalhes && c.linhas && c.lacos && c.rendas && c.entrega, 'catálogo publicado: mantém produtos, escolhas e entrega');
     conferir(Object.entries(c.produtos).every(([k, p]) => (p.esgotado === true) === R.esgotado(produtos[k])), 'catálogo publicado: diz as peças em rotura de stock (o carrinho e o Worker recusam-nas)');
+    // O separador e o ecrã do iPhone levam só o «m» do logótipo (29 dez 2026, o Renato: o logótipo inteiro não se lê a 16 px), com o
+    // resumo do ficheiro na ligação: sem isso, quem já cá esteve fica cerca de uma semana com o antigo.
+    const inicioHtml = readFileSync(RAIZ + SAIDA_ENSAIO + '/index.html', 'utf8');
+    const versaoDe = (f) => createHash('sha256').update(readFileSync(RAIZ + 'assets/marca/' + f)).digest('hex').slice(0, 10);
+    conferir(['favicon.ico', 'favicon-192.png', 'icone-180.png'].every((f) => inicioHtml.includes(`/assets/marca/${f}?v=${versaoDe(f)}"`)), 'ícones: o separador e o iPhone pedem o «m», com o resumo de cada ficheiro');
+    conferir((readFileSync(RAIZ + 'assets/marca/icone-180.png')[25] & 4) === 0, 'ícones: o do iPhone não tem transparência (ele pinta-a de preto)');
   } catch (e) {
     conferir(false, `catálogo publicado: o build de ensaio falhou (${String(e.stderr || e.message).trim().split('\n')[0]})`);
   } finally {
