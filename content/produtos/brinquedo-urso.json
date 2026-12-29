@@ -2,12 +2,13 @@
   "nome": "Brinquedo urso",
   "categoria": "miminhos",
   "ordem": 53,
+  "publicado": false,
   "preco": 10,
   "frase": "Ursinho de madeira para as mãos pequeninas.",
   "detalhes": [
     "Madeira"
   ],
-  "fonte": "preçário 2026 (9 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro)",
+  "fonte": "preçário 2026 (9 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); fora do site (Diana, 29 dez 2026: o da fotografia só serve para as fotos, não se vende)",
   "fotos": [
     "brinquedo-urso-1"
   ]
