@@ -15,7 +15,7 @@
   "origem": "DY5iqJDidRO_01"
  },
  "almofada-decorativa-2": {
-  "alt": "Almofada de plumetis cru com folho e o nome Tomás bordado a azul",
+  "alt": "Almofada de plumeti cru com folho e o nome Tomás bordado a azul",
   "foco": "50% 50%",
   "origem": "DSLY7XGAt5x_01"
  },
@@ -110,7 +110,7 @@
   "origem": "C-x8ssosPip_01"
  },
  "caminha-bege": {
-  "alt": "Caminha com a colcha bege de folho e a almofada branca de plumetis",
+  "alt": "Caminha com a colcha bege de folho e a almofada branca de plumeti",
   "foco": "35% 38%",
   "origem": "DdkHD-hii3o_01"
  },
@@ -175,7 +175,7 @@
   "origem": "DC2RgdIiaAj_01"
  },
  "cestos-de-higiene-1": {
-  "alt": "Dois cestos de tecido com plumetis e folho, em linho",
+  "alt": "Dois cestos de tecido com plumeti e folho, em linho",
   "foco": "50% 50%",
   "origem": "DIhRkflCIAv_01"
  },
@@ -235,7 +235,7 @@
   "origem": "DYXTrtCiC4l_01"
  },
  "envelope-primeira-roupinha-1": {
-  "alt": "Envelope da primeira roupinha em linho com aba de plumetis, laço e folho azuis e o nome Frederico",
+  "alt": "Envelope da primeira roupinha em linho com aba de plumeti, laço e folho azuis e o nome Frederico",
   "foco": "50% 50%",
   "origem": "DKvCGWFiim3_01"
  },
@@ -260,7 +260,7 @@
   "origem": "CyQAOAlNO6a_01"
  },
  "fralda-dupla-2": {
-  "alt": "Fralda dupla com banda de plumetis cru e o nome Afonso bordado",
+  "alt": "Fralda dupla com banda de plumeti cru e o nome Afonso bordado",
   "foco": "50% 50%",
   "origem": "DY77Gd7RuCg_01"
  },
@@ -285,12 +285,12 @@
   "origem": "DSnxxK7Ar3m_01"
  },
  "kit-de-higiene-2": {
-  "alt": "Kit de higiene em linho com aba de plumetis e laço verde-menta",
+  "alt": "Kit de higiene em linho com aba de plumeti e laço verde-menta",
   "foco": "50% 50%",
   "origem": "C7hqY8hsXl0_01"
  },
  "lencois-1": {
-  "alt": "Lençol de berço com banda de plumetis, folho rosa e o nome Carlota bordado",
+  "alt": "Lençol de berço com banda de plumeti, folho rosa e o nome Carlota bordado",
   "foco": "50% 50%",
   "origem": "DVo1Qz4gkCP_01"
  },
@@ -305,7 +305,7 @@
   "origem": "DM2xgB1CdZ2_01"
  },
  "lencois-4": {
-  "alt": "Lençol branco com banda de plumetis, folho verde-salva e o nome Matteo bordado",
+  "alt": "Lençol branco com banda de plumeti, folho verde-salva e o nome Matteo bordado",
   "foco": "50% 50%",
   "origem": "Dc8qYj7ivWS_01"
  },
@@ -314,30 +314,25 @@
   "foco": "50% 42%",
   "origem": "De0wdqBCaDz_01"
  },
- "manta-de-malha-75-1": {
-  "alt": "Manta de malha branca com o nome Lourenço bordado a azul",
-  "foco": "50% 50%",
-  "origem": "DPPQOWdgjhd_01"
- },
- "manta-de-malha-75-2": {
-  "alt": "Manta de malha com o nome Afonso bordado e prende chupeta com laço",
-  "foco": "50% 50%",
-  "origem": "DTLBeEzguqT_01"
- },
- "manta-de-malha-75-3": {
-  "alt": "Manta de malha com o nome António Maria bordado, com outras em castanho, rosa-malva, rosa-bebé e azul-bebé",
-  "foco": "50% 56%",
-  "origem": "Diana, 28 dez 2026"
- },
- "manta-de-malha-90-1": {
+ "manta-de-malha-1": {
   "alt": "Manta de malha cor de areia com o nome Caio bordado a verde-oliva",
   "foco": "50% 50%",
   "origem": "DdA3zsGiH4J_01"
  },
- "manta-de-malha-90-2": {
+ "manta-de-malha-2": {
   "alt": "Manta de malha com o nome António Maria bordado, com outras em castanho, rosa-malva, rosa-bebé e azul-bebé",
   "foco": "50% 56%",
   "origem": "Diana, 28 dez 2026"
+ },
+ "manta-de-malha-3": {
+  "alt": "Manta de malha branca com o nome Lourenço bordado a azul",
+  "foco": "50% 50%",
+  "origem": "DPPQOWdgjhd_01"
+ },
+ "manta-de-malha-4": {
+  "alt": "Manta de malha com o nome Afonso bordado e prende chupeta com laço",
+  "foco": "50% 50%",
+  "origem": "DTLBeEzguqT_01"
  },
  "manta-personalizada-1": {
   "alt": "Manta rosa de musselina com folho e o nome Aurora bordado",
@@ -365,7 +360,7 @@
   "origem": "DFECBXniyPW_01"
  },
  "muda-fraldas-portatil-1": {
-  "alt": "Muda fraldas portátil em linho com aba de plumetis e laço verde-salva",
+  "alt": "Muda fraldas portátil em linho com aba de plumeti e laço verde-salva",
   "foco": "50% 50%",
   "origem": "DEVhe80iKPB_01"
  },
@@ -390,7 +385,7 @@
   "origem": "DHDRQ86CLDz_01"
  },
  "porta-documentos-1": {
-  "alt": "Porta documentos de plumetis com folho castanho, renda e o nome Afonso bordado",
+  "alt": "Porta documentos de plumeti com folho castanho, renda e o nome Afonso bordado",
   "foco": "50% 50%",
   "origem": "DWOtHXcgjC2_01"
  },
@@ -470,7 +465,7 @@
   "origem": "DKp68kEi14V_01"
  },
  "sobre-bordado": {
-  "alt": "Pormenor do nome Tomás bordado numa almofada de plumetis",
+  "alt": "Pormenor do nome Tomás bordado numa almofada de plumeti",
   "foco": "50% 50%",
   "origem": "DSLY7XGAt5x_01"
  },
@@ -480,7 +475,7 @@
   "origem": "DFQ-AK9iiOK_01"
  },
  "tapa-ovo-1": {
-  "alt": "Tapa ovo de plumetis branco com laço castanho e o nome Francisco bordado",
+  "alt": "Tapa ovo de plumeti branco com laço castanho e o nome Francisco bordado",
   "foco": "50% 50%",
   "origem": "DOPlaH1AlQC_01"
  },

@@ -40,11 +40,11 @@
   "gruposTecidos": [
     {
       "id": "lisos",
-      "nome": "Musselinas lisas"
+      "nome": "Linho e musselinas lisas"
     },
     {
       "id": "texturas",
-      "nome": "Plumetis, waffle e bordados"
+      "nome": "Plumeti, waffle e bordados"
     },
     {
       "id": "vichy",
@@ -56,6 +56,12 @@
     }
   ],
   "tecidos": [
+    {
+      "id": "estopa-de-linho",
+      "nome": "Estopa de linho",
+      "grupo": "lisos",
+      "cor": "#BDB3A9"
+    },
     {
       "id": "musselina-branca",
       "nome": "Musselina branca",
@@ -123,44 +129,38 @@
       "cor": "#9BAFA2"
     },
     {
-      "id": "musselina-azul-gelo",
-      "nome": "Musselina azul-gelo",
+      "id": "musselina-azul-bebe",
+      "nome": "Musselina azul-bebé",
       "grupo": "lisos",
       "cor": "#CFDBE2"
     },
     {
-      "id": "musselina-azul-ceu",
-      "nome": "Musselina azul-céu",
-      "grupo": "lisos",
-      "cor": "#A8BBCB"
-    },
-    {
-      "id": "musselina-azul",
-      "nome": "Musselina azul",
+      "id": "musselina-azul-po",
+      "nome": "Musselina azul-pó",
       "grupo": "lisos",
       "cor": "#8B9EBB"
     },
     {
-      "id": "plumetis-branco",
-      "nome": "Plumetis branco",
+      "id": "plumeti-off-white",
+      "nome": "Plumeti off-white",
       "grupo": "texturas",
       "cor": "#EDECE8"
     },
     {
-      "id": "plumetis-cru",
-      "nome": "Plumetis cru",
+      "id": "plumeti-cru",
+      "nome": "Plumeti cru",
       "grupo": "texturas",
       "cor": "#E9E5E1"
     },
     {
-      "id": "plumetis-areia",
-      "nome": "Plumetis areia",
+      "id": "plumeti-bege",
+      "nome": "Plumeti bege",
       "grupo": "texturas",
       "cor": "#C8AC83"
     },
     {
-      "id": "waffle-branco",
-      "nome": "Waffle branco",
+      "id": "waffle-perola",
+      "nome": "Waffle pérola",
       "grupo": "texturas",
       "cor": "#D6D6D1"
     },
@@ -231,14 +231,14 @@
       "cor": "#DDDFDE"
     },
     {
-      "id": "floral-azul-e-rosa",
-      "nome": "Floral azul e rosa",
+      "id": "floral-vintage",
+      "nome": "Floral vintage",
       "grupo": "estampados",
       "cor": "#C5C5BE"
     },
     {
-      "id": "ramagens",
-      "nome": "Ramagens",
+      "id": "floral-verde-seco",
+      "nome": "Floral verde-seco",
       "grupo": "estampados",
       "cor": "#CECCC3"
     },
@@ -346,22 +346,16 @@
       "tecido": "musselina-menta"
     },
     {
-      "id": "musselina-azul-gelo",
-      "nome": "Azul-gelo",
+      "id": "musselina-azul-bebe",
+      "nome": "Azul-bebé",
       "cor": "#CFDBE2",
-      "tecido": "musselina-azul-gelo"
+      "tecido": "musselina-azul-bebe"
     },
     {
-      "id": "musselina-azul-ceu",
-      "nome": "Azul-céu",
-      "cor": "#A8BBCB",
-      "tecido": "musselina-azul-ceu"
-    },
-    {
-      "id": "musselina-azul",
-      "nome": "Azul",
+      "id": "musselina-azul-po",
+      "nome": "Azul-pó",
       "cor": "#8B9EBB",
-      "tecido": "musselina-azul"
+      "tecido": "musselina-azul-po"
     }
   ],
   "linhas": [

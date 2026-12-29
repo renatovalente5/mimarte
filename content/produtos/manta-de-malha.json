@@ -1,8 +1,8 @@
 {
-  "nome": "Manta de malha 75×75",
+  "nome": "Manta de malha",
   "categoria": "mantas",
   "ordem": 31,
-  "preco": 23,
+  "preco": 26,
   "frase": "Manta de malha macia, na cor que escolher, com o nome bordado.",
   "opcoes": [
     {
@@ -54,13 +54,14 @@
     "linha"
   ],
   "detalhes": [
-    "75×75 cm",
+    "Aproximadamente 95×95 cm",
     "Bordado incluído"
   ],
-  "fonte": "preçário 2026 (22 €); +1 € (Diana, 9 dez 2026: os preços com que a loja abre em janeiro); cores: Diana, 28 dez 2026",
+  "fonte": "uma só medida, aproximadamente 95×95 cm (Diana, 29 dez 2026); preçário 2026: 75×75 a 22 € e 90×90 a 25 €, +1 € (Diana, 9 dez 2026); fica o preço da maior, por confirmar com ela; cores: Diana, 28 dez 2026",
   "fotos": [
-    "manta-de-malha-75-1",
-    "manta-de-malha-75-2",
-    "manta-de-malha-75-3"
+    "manta-de-malha-1",
+    "manta-de-malha-2",
+    "manta-de-malha-3",
+    "manta-de-malha-4"
   ]
 }

@@ -57,7 +57,7 @@ Faz-se em `src/build.mjs` (`dadosBrowser`). O Worker lê só o `contrato: 1`; co
 
 ```json
 {
-  "linhas": [{ "slug": "manta-de-bebe", "qtd": 1, "opcoes": { "tamanho": 0 }, "tecido": "musselina-azul",
+  "linhas": [{ "slug": "manta-de-bebe", "qtd": 1, "opcoes": { "tamanho": 0 }, "tecido": "musselina-azul-po",
                "detalhes": "combinar", "linha": "", "laco": "", "renda": "", "texto": "Matilde", "data": "", "notas": "" }],
   "zona": "pt",
   "pagamento": "mbway",
@@ -166,7 +166,7 @@ Os ids são `MA-AAAAMMDD-XXXXXX` e a chave tem 20 caracteres. Ambos usam o alfab
   "v": 1, "encomenda": "MA-20261210-7K2Q9M", "chave": "…", "estado": "pendente",
   "zona": "pt", "pagamento": "mbway",
   "linhas": [{ "slug": "manta-de-bebe", "nome": "Manta de bebé", "qtd": 1,
-               "escolha": { "opcoes": { "tamanho": 0 }, "tecido": "musselina-azul", "detalhes": "combinar", "linha": "",
+               "escolha": { "opcoes": { "tamanho": 0 }, "tecido": "musselina-azul-po", "detalhes": "combinar", "linha": "",
                             "laco": "", "renda": "", "texto": "Matilde", "data": "", "notas": "" },
                "resumo": ["Tecido: Musselina azul", "Nome: Matilde"],
                "unitario_cents": 3900, "total_cents": 3900 }],
