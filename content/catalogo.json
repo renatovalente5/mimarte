@@ -147,6 +147,12 @@
       "cor": "#EDECE8"
     },
     {
+      "id": "plumetis-cru",
+      "nome": "Plumetis cru",
+      "grupo": "texturas",
+      "cor": "#E9E5E1"
+    },
+    {
       "id": "plumetis-areia",
       "nome": "Plumetis areia",
       "grupo": "texturas",
@@ -177,16 +183,28 @@
       "cor": "#DFDAD0"
     },
     {
-      "id": "vichy-bege",
-      "nome": "Vichy bege",
+      "id": "vichy-verde-seco",
+      "nome": "Vichy verde-seco",
       "grupo": "vichy",
-      "cor": "#D6D4CE"
+      "cor": "#D7D7D3"
+    },
+    {
+      "id": "vichy-salva",
+      "nome": "Vichy verde-salva",
+      "grupo": "vichy",
+      "cor": "#D1D2CC"
+    },
+    {
+      "id": "vichy-rosa",
+      "nome": "Vichy rosa",
+      "grupo": "vichy",
+      "cor": "#DCD1D0"
     },
     {
       "id": "vichy-cinza",
       "nome": "Vichy cinza",
       "grupo": "vichy",
-      "cor": "#8B8983"
+      "cor": "#DBD9DA"
     },
     {
       "id": "riscas-rosa",
@@ -205,12 +223,6 @@
       "nome": "Florinhas mostarda",
       "grupo": "estampados",
       "cor": "#DDD3C2"
-    },
-    {
-      "id": "florinhas-taupe",
-      "nome": "Florinhas taupe",
-      "grupo": "estampados",
-      "cor": "#F5F4F2"
     },
     {
       "id": "floral-campestre",
