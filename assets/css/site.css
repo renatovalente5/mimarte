@@ -254,10 +254,11 @@ main > :last-child { padding-bottom: var(--espaco); }
 @media (min-width: 900px) { .destaque { grid-template-columns: 1fr 1fr; } .destaque__foto { aspect-ratio: 4 / 3.1; } .destaque__texto { padding: 40px 56px; } }
 
 /* os tecidos em quadrados, com o nome */
-/* a largura mede-se pela letra: com a do telemóvel aumentada, passam de quatro para três em cada linha */
-.tecidos-fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6em, 1fr)); gap: 16px 12px; }
+/* a largura mede-se pela letra: cabe a palavra mais comprida dos nomes (só se partem as de 12 letras ou mais) e, com a
+   letra do telemóvel aumentada, passam de quatro para três em cada linha */
+.tecidos-fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2em, 1fr)); gap: 16px 12px; }
 @media (min-width: 900px) { .tecidos-fila { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-.tecidos-fila li { display: grid; grid-template-columns: minmax(0, 1fr); hyphens: auto; overflow-wrap: anywhere; align-content: start; gap: 8px; font-size: .85rem; color: var(--tinta-2); line-height: 1.3; text-align: center; }
+.tecidos-fila li { display: grid; grid-template-columns: minmax(0, 1fr); hyphens: auto; -webkit-hyphenate-limit-before: 6; -webkit-hyphenate-limit-after: 6; hyphenate-limit-chars: 12 5 5; overflow-wrap: anywhere; align-content: start; gap: 8px; font-size: .85rem; color: var(--tinta-2); line-height: 1.3; text-align: center; }
 /* as amostras são recortes de fotografias dos rolos: aqui mostra-se o miolo (4/5), sem a orla escura do tecido dobrado; na
    página dos tecidos vão inteiras (há flores bordadas junto à borda) */
 .tecidos-fila img { width: 100%; aspect-ratio: 1; object-fit: cover; transform: scale(1.25); clip-path: inset(10% round calc(var(--raio-m) * .8)); }

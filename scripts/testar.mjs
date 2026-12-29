@@ -385,6 +385,18 @@ conferir(PROIBIDAS[0][0].test('Algodão ecológico') && PROIBIDAS[0][0].test('su
   if (conjunto) conferir(!P.batismo({ ...d, produtos: { ...d.produtos, [conjunto.slug]: { ...conjunto, esgotado: true } } }).corpo.includes(`value="${conjunto.slug}"`), 'rotura de stock: não entra no conjunto de batismo');
 }
 
+// 12c. A lista dos tecidos muda (a Diana trocou-a inteira a 29 dez 2026): a página «Os tecidos» só mostra os grupos que têm
+//      tecidos, e a descrição para o Google diz esses, em vez de uma lista fixa.
+{
+  carregarFotos(fotos);
+  const gruposTecidos = [['a', 'Musselinas lisas'], ['b', 'Vichy'], ['c', 'Riscas'], ['d', 'Estampados']].map(([id, nome]) => ({ id, nome }));
+  const pagina = (letras) => P.tecidos({ loja, catalogo: { ...catalogo, gruposTecidos, tecidos: [...letras].map((g, i) => ({ ...catalogo.tecidos[i], grupo: g })) } });
+  const tres = pagina('abd');
+  conferir(tres.descricao.startsWith("Os 3 tecidos da mim'arte: musselinas lisas, vichy e estampados,"), 'tecidos: a descrição diz os grupos que têm tecidos', tres.descricao);
+  conferir(!tres.corpo.includes('>Riscas <span>') && ['Musselinas lisas', 'Vichy', 'Estampados'].every((n) => tres.corpo.includes(`>${n} <span>1</span>`)), 'tecidos: um grupo sem tecidos não aparece');
+  conferir(pagina('aa').descricao.startsWith("Os 2 tecidos da mim'arte: musselinas lisas,"), 'tecidos: com um só grupo, a descrição diz esse');
+}
+
 // 13. O build sem `--api` é o de hoje (a janela de pré-visualização em «Finalizar», a «nota-previa» em «obrigado», sem
 //     `data-api`); com `--api=` o <html> leva `data-api`, a janela e a nota saem, e a página «obrigado» traz o bloco da
 //     encomenda. O botão leva sempre o texto de legal-comum (BOTAO_ENCOMENDA). O `min` das datas do batismo não vem

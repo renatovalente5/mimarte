@@ -446,10 +446,12 @@ export function batismo(d) {
 
 // ═════════════════════════════ TECIDOS ═════════════════════════════
 export function tecidos(d) {
-  const grupos = d.catalogo.gruposTecidos.map((g) => ({ ...g, itens: d.catalogo.tecidos.filter((t) => t.grupo === g.id) }));
+  // só os grupos que têm tecidos (a lista muda no painel), também na descrição para o Google
+  const grupos = d.catalogo.gruposTecidos.map((g) => ({ ...g, itens: d.catalogo.tecidos.filter((t) => t.grupo === g.id) })).filter((g) => g.itens.length);
+  const nomes = grupos.map((g) => g.nome.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
   return {
     caminho: '/tecidos/', id: 'tecidos', titulo: 'Os tecidos', classe: 'pg-tecidos', fontes: [FICHEIROS.catalogo, `${PASTAS.tecidos}/`],
-    descricao: `Os ${d.catalogo.tecidos.length} tecidos da mim'arte: musselinas lisas, vichy, riscas e estampados em algodão, para escolher em cada peça.`,
+    descricao: `Os ${d.catalogo.tecidos.length} tecidos da mim'arte: ${nomes}, para escolher em cada peça.`,
     corpo: `${cabecaPagina('Os tecidos', `Algodão, musselina e linho. Escolhe-se o tecido na página de cada peça; aqui pode vê-los todos de perto.`)}
 <section class="seccao seccao--primeira"><div class="contentor">
   ${grupos.map((g) => `<div class="tecidos-grupo">

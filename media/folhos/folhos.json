@@ -32,7 +32,7 @@
     "alt": "Tapa pezinhos em linho com banda branca e folho em {cor}, colocado num ovinho"
   },
   "tapa-pezinhos-2": {
-    "cor": "musselina-rosa-velho",
+    "cor": "musselina-rosa-palido",
     "branco": [[480, 860, 560, 900]],
     "bordadoIngles": true,
     "foco": "50% 61%",
@@ -48,7 +48,7 @@
     "alt": "Porta documentos de plumetis com folho em {cor}, bordado inglês e o nome Afonso bordado"
   },
   "porta-documentos-2": {
-    "cor": "musselina-rosa-velho",
+    "cor": "musselina-rosa-palido",
     "branco": [[700, 880, 760, 920]],
     "bordadoIngles": true,
     "foco": "50% 66%",

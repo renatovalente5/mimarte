@@ -264,6 +264,30 @@ try {
       await ctx.close();
     }
   }
+  // ── 5. Os tecidos da página inicial, no telemóvel: quatro em cada linha, e nenhuma palavra do nome partida a meio ──
+  // (os nomes são destes testes, para não dependerem dos que estiverem no catálogo)
+  const NOMES = ['Musselina verde-menta', 'Musselina rosa-pálido', 'Floral campestre', 'Estrelinhas', 'Florinhas mostarda', 'Musselina terracota'];
+  for (const width of [360, 390, 440]) {
+    const { ctx, page } = await abrir('/', { viewport: { width, height: 844 }, espera: false });
+    const fila = await page.evaluate((nomes) => {
+      const ul = document.querySelector('.tecidos-fila'), modelo = ul?.querySelector('li');
+      if (!modelo) return null;
+      ul.replaceChildren(...nomes.map((n) => { const li = modelo.cloneNode(true); li.querySelector('span').textContent = n; return li; }));
+      const lis = [...ul.children], topo = lis[0].getBoundingClientRect().top;
+      const partidas = lis.flatMap((li) => {
+        const texto = li.querySelector('span').firstChild;
+        return [...texto.data.matchAll(/[^\s-]+/g)].filter((m) => {
+          const r = document.createRange();
+          r.setStart(texto, m.index);
+          r.setEnd(texto, m.index + m[0].length);
+          return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size > 1;
+        }).map((m) => m[0]);
+      });
+      return { porLinha: lis.filter((li) => Math.abs(li.getBoundingClientRect().top - topo) < 2).length, partidas };
+    }, NOMES);
+    if (fila) igual(fila, { porLinha: 4, partidas: [] }, `página inicial a ${width} px, os tecidos`);
+    await ctx.close();
+  }
   conferir(!erros.length, `sem erros nas páginas: ${erros.join(' | ')}`);
 } catch (e) {
   falhas.push(`o ensaio parou: ${e.stderr || e.stack || e.message}`);
