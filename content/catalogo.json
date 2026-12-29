@@ -177,10 +177,16 @@
       "cor": "#C5CBC5"
     },
     {
+      "id": "vichy-taupe",
+      "nome": "Vichy taupe",
+      "grupo": "vichy",
+      "cor": "#E7E2DA"
+    },
+    {
       "id": "vichy-taupe-flores",
       "nome": "Vichy taupe com flores",
       "grupo": "vichy",
-      "cor": "#9F9A93"
+      "cor": "#DFDAD0"
     },
     {
       "id": "riscas-rosa",
@@ -198,7 +204,13 @@
       "id": "florinhas-mostarda",
       "nome": "Florinhas mostarda",
       "grupo": "estampados",
-      "cor": "#BFBBBA"
+      "cor": "#DDD3C2"
+    },
+    {
+      "id": "florinhas-taupe",
+      "nome": "Florinhas taupe",
+      "grupo": "estampados",
+      "cor": "#F5F4F2"
     },
     {
       "id": "floral-campestre",
