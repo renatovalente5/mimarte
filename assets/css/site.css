@@ -135,7 +135,7 @@ ul[role="list"], ol[role="list"] { list-style: none; margin: 0; padding: 0; }
 .topo[data-menu-aberto] { background: var(--fundo); border-bottom-color: var(--linha); }
 .menu { position: absolute; top: 100%; left: 0; right: 0; height: calc(100vh - var(--topo)); height: calc(100dvh - var(--topo)); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--fundo); animation: menu-entra .22s ease-out; }
 @keyframes menu-entra { from { opacity: 0; transform: translateY(-6px); } }
-html.menu-aberto, html.menu-aberto body { overflow: hidden; }
+html.menu-aberto { overflow: hidden; } /* só no html: no body também, o cabeçalho (sticky) saía do sítio e o menu, pendurado dele, não se via */
 .menu__nav { display: grid; padding-block: 6px 0; }
 .menu__nav a { display: flex; justify-content: space-between; align-items: center; min-height: 62px; text-decoration: none; font-family: var(--letra-titulos); font-style: italic; font-size: 1.5rem; line-height: 1.2; border-bottom: 1px solid var(--linha); }
 .menu__nav a[aria-current] { color: var(--acento); }
@@ -701,7 +701,7 @@ html:has(dialog[open]) { overflow: hidden; }
 [data-obrigado-titulo] { outline: none; margin-bottom: 18px; }
 .pg-obrigado .obrigado__corpo + .passos, .pg-obrigado .obrigado__corpo ~ .botao { margin-top: 26px; }
 
-/* ——— assinatura-r-digital 1.4.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* ——— assinatura-r-digital 1.5.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
 /* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
 .assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
 .assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
