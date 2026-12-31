@@ -507,7 +507,8 @@ function pedidoDe(form, { linhas, total }) {
   };
 }
 
-function ligarFinalizar() {
+/* `desenhado`: a promessa do primeiro desenho do carrinho, que espera pelo catálogo (os campos leem-se só então). */
+function ligarFinalizar(desenhado) {
   const raiz = $('[data-finalizar]');
   if (!raiz) return;
   const form = $('[data-form-finalizar]');
@@ -636,9 +637,16 @@ function ligarFinalizar() {
   };
   /* O aviso a quem voltou sem pagar vê-se onde a pessoa está: no topo; ou, se voltou com a seta do browser ao pé do botão de
      pagar, por cima dele (com o resumo ao lado, preso ao ecrã, no princípio do resumo: numa janela baixa, o fundo dele não
-     se vê). No iPhone, a página volta ao topo e só uns 100 ms depois desce para onde estava: antes de 300 ms não se sabe. */
+     se vê). Só se sabe onde ela está com a página parada: no iPhone, a que vem da memória volta ao topo e só uns 100 ms depois
+     desce para onde estava; a que se abre de novo só lá volta quando acaba de carregar, e o resumo desenha-se com o catálogo.
+     No máximo, espera-se 6 segundos. */
+  const parada = (feito) => Promise.race([
+    new Promise((ok) => { setTimeout(ok, 6000); }),
+    Promise.all([feito, document.readyState === 'complete' || new Promise((ok) => { addEventListener('load', ok, { once: true }); })])
+      .then(() => new Promise((ok) => { setTimeout(ok, 300); })),
+  ]);
   const aviso = $('[data-aviso-pagamento]'), topo = aviso.parentNode, resumo = pagar.closest('aside');
-  const dizerVolta = (texto, chegou) => setTimeout(() => {
+  const dizerVolta = (texto) => {
     if (pagar.disabled) return;   // já carregou outra vez em pagar
     const noTopo = topo.getBoundingClientRect().top >= (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
     const aoLado = getComputedStyle(resumo).position === 'sticky';
@@ -647,19 +655,19 @@ function ligarFinalizar() {
     aviso.hidden = false;
     if (!noTopo && !aoLado) pagar.scrollIntoView({ block: 'nearest' });   // o aviso empurra-o para baixo: veem-se os dois
     aviso.scrollIntoView({ block: 'nearest' });
-  }, Math.max(0, 300 - (Date.now() - chegou)));
+  };
   /* De volta da Stripe sem pagar: o «Voltar» da página dela traz o número e a chave (?cancelado=&c=); o «voltar» do
      browser não traz nada, mas a encomenda ficou guardada neste separador. */
-  const deVolta = () => {
-    const chegou = Date.now();
+  const deVolta = (feito) => {
+    const quieta = parada(feito);
     const q = new URLSearchParams(location.search);
     const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
     const pendente = pelaMorada || separador.ler(PAGAMENTO);
     if (q.has('cancelado') || q.has('c')) history.replaceState(null, '', location.pathname);   // a chave não fica na barra
     if (!pendente && !q.has('cancelado')) return;
-    fecharAMeio(pendente || undefined).then((ficou) => dizerVolta(ficou === 'fechada'
+    fecharAMeio(pendente || undefined).then(async (ficou) => { await quieta; dizerVolta(ficou === 'fechada'
       ? 'O pagamento não se concluiu. O seu carrinho continua aqui.'
-      : 'Não conseguimos ver se o pagamento ficou feito. Se pagou, recebe um email com o resumo. Se não, tente outra vez daqui a pouco.', chegou));
+      : 'Não conseguimos ver se o pagamento ficou feito. Se pagou, recebe um email com o resumo. Se não, tente outra vez daqui a pouco.'); });
     const dados = separador.ler(DADOS);
     separador.largar(DADOS);
     if (!dados || typeof dados !== 'object') return;
@@ -667,7 +675,7 @@ function ligarFinalizar() {
     const meio = typeof dados.pagamento === 'string' && $$('input[name="pagamento"]', form).find((x) => x.value === dados.pagamento);
     if (meio) meio.checked = true;
   };
-  deVolta();
+  deVolta(desenhado.catch(() => {}));
   // ao voltar atrás para esta página (bfcache), ela volta como estava: com o botão em «A abrir o pagamento…»
   addEventListener('pageshow', (ev) => { if (!ev.persisted) return; pronto(); deVolta(); });
 }
@@ -865,9 +873,9 @@ ligarGaleria();
 ligarFicha();
 ligarConjunto();
 limitarDatas();
-ligarFinalizar();
+if ($('[data-finalizar]')) ligarFinalizar(desenharCarrinhos());
 ligarObrigado();
-if ($('[data-carrinho-pagina]') || $('[data-finalizar]')) desenharCarrinhos();
+if ($('[data-carrinho-pagina]')) desenharCarrinhos();
 addEventListener('storage', (ev) => { if (ev.key === CHAVE) { atualizarConta(); if ($('[data-gaveta]')?.open || $('[data-carrinho-pagina]')) desenharCarrinhos(); } });
 
 /* ——— assinatura-r-digital 1.5.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
