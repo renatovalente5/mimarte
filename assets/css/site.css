@@ -675,6 +675,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
 /* o aviso de «O pagamento não se concluiu» e a peça do resumo que o Worker recusou */
 .aviso-pagamento { margin-bottom: 22px; padding: 14px 18px; border-radius: var(--raio-m); background: var(--rosa); }
+.resumo-caixa .aviso-pagamento { margin-bottom: 0; }
+.aviso-pagamento, [data-pagar] { scroll-margin-bottom: 20px; }
 .resumo-caixa__linha-erro { margin: -6px -8px; padding: 6px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px #A2262E; }
 .configurar__erro a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 

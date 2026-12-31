@@ -565,6 +565,8 @@ function ligarFinalizar() {
     if (!contas.linhas.length || contas.total === null) return;
     const pedido = pedidoDe(form, contas);
     ocupar(true);
+    aviso.hidden = true;
+    await fecharAMeio();
     let estado = 0, j = {};
     try {
       const r = await fetch(`${API}/checkout`, mexeu({ body: JSON.stringify(pedido) }));
@@ -610,29 +612,54 @@ function ligarFinalizar() {
     }
   });
 
+  /* A encomenda que ficou a meio na página do pagamento fecha-se e fica sem efeito (POST /encomenda/desistir, sem emails).
+     `a`: o número e a chave que o «Voltar» da Stripe traz; sem eles, a que ficou guardada neste separador.
+     → '' (não havia nenhuma); 'fechada'; ou 'aberta', sem resposta ou se a página da Stripe não se fechou: não se sabe se
+     ficou paga, e guarda-se para tentar outra vez ao pagar. Se afinal ficou feita (pagou nesse instante, ou o Multibanco já
+     deu a referência), a pessoa vai para o obrigado. */
+  let aFechar = null;
+  const fecharAMeio = (a = separador.ler(PAGAMENTO)) => {
+    if (aFechar || !a?.e || !a.c) return aFechar || Promise.resolve('');
+    aFechar = fetch(`${API}/encomenda/desistir`, mexeu({ body: JSON.stringify({ e: a.e, c: a.c }), keepalive: true }))
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? {} : null))
+      .catch(() => null)
+      .then((r) => {
+        aFechar = null;
+        const feita = r && (r.feita === true || PAGAS.includes(r.estado));
+        if (!r || (r.estado === 'pendente' && !feita)) { separador.gravar(PAGAMENTO, { e: a.e, c: a.c }); return 'aberta'; }
+        separador.largar(PAGAMENTO);
+        if (!feita) return 'fechada';
+        location.replace(`${BASE}/obrigado/?e=${encodeURIComponent(a.e)}&c=${encodeURIComponent(a.c)}${typeof r.s === 'string' ? `&s=${encodeURIComponent(r.s)}` : ''}`);
+        return new Promise(() => {});   // a página vai sair: não há mais nada a fazer nela
+      });
+    return aFechar;
+  };
+  /* O aviso a quem voltou sem pagar vê-se onde a pessoa está: no topo; ou, se voltou com a seta do browser ao pé do botão de
+     pagar, por cima dele (com o resumo ao lado, preso ao ecrã, no princípio do resumo: numa janela baixa, o fundo dele não
+     se vê). No iPhone, a página volta ao topo e só uns 100 ms depois desce para onde estava: antes de 300 ms não se sabe. */
+  const aviso = $('[data-aviso-pagamento]'), topo = aviso.parentNode, resumo = pagar.closest('aside');
+  const dizerVolta = (texto, chegou) => setTimeout(() => {
+    if (pagar.disabled) return;   // já carregou outra vez em pagar
+    const noTopo = topo.getBoundingClientRect().top >= (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+    const aoLado = getComputedStyle(resumo).position === 'sticky';
+    if (noTopo) topo.append(aviso); else if (aoLado) pagar.parentNode.prepend(aviso); else pagar.before(aviso);
+    aviso.textContent = texto;
+    aviso.hidden = false;
+    if (!noTopo && !aoLado) pagar.scrollIntoView({ block: 'nearest' });   // o aviso empurra-o para baixo: veem-se os dois
+    aviso.scrollIntoView({ block: 'nearest' });
+  }, Math.max(0, 300 - (Date.now() - chegou)));
   /* De volta da Stripe sem pagar: o «Voltar» da página dela traz o número e a chave (?cancelado=&c=); o «voltar» do
-     browser não traz nada, mas a encomenda ficou guardada neste separador. Nos dois casos a página da Stripe fecha-se e a
-     encomenda fica sem efeito (POST /encomenda/desistir, sem emails). Se afinal ficou feita (pagou nesse instante, ou o
-     Multibanco já deu a referência), a pessoa vai para o obrigado. */
+     browser não traz nada, mas a encomenda ficou guardada neste separador. */
   const deVolta = () => {
+    const chegou = Date.now();
     const q = new URLSearchParams(location.search);
     const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
     const pendente = pelaMorada || separador.ler(PAGAMENTO);
     if (q.has('cancelado') || q.has('c')) history.replaceState(null, '', location.pathname);   // a chave não fica na barra
-    separador.largar(PAGAMENTO);
     if (!pendente && !q.has('cancelado')) return;
-    const aviso = $('[data-aviso-pagamento]');
-    const naoConcluido = () => { aviso.textContent = 'O pagamento não se concluiu. O seu carrinho continua aqui.'; aviso.hidden = false; };
-    if (pendente && pendente.e && pendente.c) {
-      fetch(`${API}/encomenda/desistir`, mexeu({ body: JSON.stringify({ e: pendente.e, c: pendente.c }), keepalive: true }))
-        .then((r) => (r.ok ? r.json() : null))
-        .then((r) => {
-          if (r && (r.feita === true || PAGAS.includes(r.estado))) {
-            location.replace(`${BASE}/obrigado/?e=${encodeURIComponent(pendente.e)}&c=${encodeURIComponent(pendente.c)}${typeof r.s === 'string' ? `&s=${encodeURIComponent(r.s)}` : ''}`);
-          } else naoConcluido();
-        })
-        .catch(naoConcluido);
-    } else naoConcluido();
+    fecharAMeio(pendente || undefined).then((ficou) => dizerVolta(ficou === 'fechada'
+      ? 'O pagamento não se concluiu. O seu carrinho continua aqui.'
+      : 'Não conseguimos ver se o pagamento ficou feito. Se pagou, recebe um email com o resumo. Se não, tente outra vez daqui a pouco.', chegou));
     const dados = separador.ler(DADOS);
     separador.largar(DADOS);
     if (!dados || typeof dados !== 'object') return;

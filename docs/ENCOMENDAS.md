@@ -130,6 +130,10 @@ O webhook só aceita sessões que foram abertas por este Worker: vê o índice `
   responde `{ estado, feita: true, s }`;
 - sem a chave certa, 404.
 
+O site espera por esta resposta antes de abrir outra encomenda e diz o que aconteceu onde a pessoa está: no topo, ou por
+cima do botão de pagar. Sem resposta (ou com `pendente`), diz que não conseguiu ver se o pagamento ficou feito e tenta outra
+vez ao pagar. A prova, no browser: `node scripts/testar-voltar.mjs`.
+
 **CORS e travão:**
 - CORS só para as origens de `ALLOWED_ORIGINS`: o site a sério no Worker `mimarte-encomendas`, e o site de ensaio local
   no `--env ensaio`.

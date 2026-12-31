@@ -21,5 +21,6 @@ python3 scripts/imagens.py     # versões web das fotografias e das amostras (AV
 node scripts/testar.mjs        # testes do conteúdo, dos preços e das regras
 node scripts/testar-escolhas.mjs   # no browser: as opções de cada peça e o conjunto de batismo (NAVEGADOR=webkit: iPhone)
 node scripts/testar-pagar.mjs      # no browser: do carrinho ao pagamento, com um Worker de ensaio
+node scripts/testar-voltar.mjs     # no browser: quem volta da página do pagamento sem pagar
 sh scripts/construir.sh        # gera _site/ (local: http://127.0.0.1:8991)
 ```
