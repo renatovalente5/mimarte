@@ -228,6 +228,10 @@ O painel só pode pedir estas transições (o Worker recusa as outras com 409):
   - Se a encomenda mudou entretanto, responde 409 «A encomenda mudou entretanto: está «…».».
 - `POST /painel/encomendas/<id>/nota` `{ texto, por }`;
 - `POST /painel/encomendas/<id>/reembolso` `{ por }`: pede o reembolso à Stripe. O estado muda no webhook.
+  - Se a Stripe recusar, responde 409 com a razão, e pode pedir-se outra vez.
+  - Um reembolso que falha depois de pedido (`refund.failed`: o banco recusou-o, ou o saldo não chegou) não muda o
+    estado. Fica em `stripe.reembolsos_falhados` (`[{ id, valor_cents, em, razao }]`) e no histórico, avisa a loja, e o
+    `stripe.reembolso` passa a `estado: "failed"`: o painel deixa de o dar como pedido.
 
 ## 6. Emails (pela Cloudflare, o binding `EMAIL`)
 
@@ -243,7 +247,8 @@ O painel só pode pedir estas transições (o Worker recusa as outras com 409):
 - **À loja** (`STORE_EMAIL`, o email do backoffice, ou `empresa.email` do catálogo):
   - «Nova encomenda paga»: tudo o que é preciso para a fazer. São as peças com o tecido, o folho, o laço, a renda, a
     cor do bordado, o nome, a data e a nota, e o cliente com o nome, o telefone e o email, a morada e o NIF.
-  - Os avisos raros: o pagamento depois de anulada e o reembolso feito.
+  - Os avisos raros: o pagamento depois de anulada, o reembolso feito, e o que falhou (a loja tem de o devolver de outra
+    forma).
 - **Endereços:**
   - o remetente é «mim'arte» <`FROM_EMAIL`>, do domínio do site;
   - nos emails ao cliente, o «Responder para» é o email da loja;
@@ -264,6 +269,6 @@ email do backoffice: nunca vai para o `wrangler.toml`, porque o repositório é 
 repositório: passam pelo stdin a partir de ficheiros em `_cliente/segredos/`. O Worker de ensaio tem o seu próprio
 `PAINEL_SEGREDO`, diferente do do Worker a sério (`PAINEL_SEGREDO_ENSAIO` para o painel e as ferramentas de ensaio).
 
-**Eventos do webhook:** os 6 da Chama & Calma, que são `checkout.session.completed`,
+**Eventos do webhook:** os 7 da Chama & Calma, que são `checkout.session.completed`,
 `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`,
-`payment_intent.requires_action` e `charge.refunded`.
+`payment_intent.requires_action`, `charge.refunded` e `refund.failed`.

@@ -69,6 +69,8 @@ const MB = Object.freeze({ entidade: '21312', referencia: '987654321', expira_em
 function paraMomento(momento, base = ENC) {
   const e = clone(base);
   e.estado = { porPagar: 'pendente', pagaDepoisDeAnulada: 'anulada' }[momento] || momento;
+  // dois reembolsos que falharam: o email é o do último
+  if (momento === 'reembolsoFalhou') { e.estado = 'reembolsada'; e.stripe.reembolsos_falhados = [{ id: 're_1', valor_cents: 1000 }, { id: 're_2', valor_cents: 1250 }]; }
   if (momento === 'porPagar') { e.pagamento = 'multibanco'; e.metodo = 'multibanco'; e.stripe = { session_id: 'cs_1', payment_intent: 'pi_1', multibanco: { ...MB } }; e.historico = e.historico.slice(0, 1); }
   return e;
 }
@@ -78,16 +80,16 @@ const todas = () => MOMENTOS.flatMap((momento) => {
   return [['cliente', m.cliente], ['loja', m.loja]].filter(([, x]) => x).map(([quem, x]) => ({ momento, quem, ...x }));
 });
 
-test('os momentos: paga, porPagar, enviada, reembolsada, anulada e pagaDepoisDeAnulada; os outros não mandam nada; MARCA é «mim\'arte»', () => {
+test('os momentos: paga, porPagar, enviada, reembolsada, reembolsoFalhou, anulada e pagaDepoisDeAnulada; os outros não mandam nada; MARCA é «mim\'arte»', () => {
   assert.equal(MARCA, "mim'arte");
-  assert.deepEqual([...MOMENTOS].sort(), ['anulada', 'enviada', 'paga', 'pagaDepoisDeAnulada', 'porPagar', 'reembolsada']);
+  assert.deepEqual([...MOMENTOS].sort(), ['anulada', 'enviada', 'paga', 'pagaDepoisDeAnulada', 'porPagar', 'reembolsada', 'reembolsoFalhou']);
   for (const momento of ['falhou', 'expirou', 'pendente', 'pronta']) assert.deepEqual(mensagens(env, momento, paraMomento(momento)), { cliente: null, loja: null }, momento);
 });
 
 test('cada email ao cliente: o número no assunto, a saudação, o logótipo, a data, o botão, o contacto e a assinatura; curto', () => {
   for (const momento of MOMENTOS) {
     const { cliente } = mensagens(env, momento, paraMomento(momento), EXTRAS);
-    if (momento === 'pagaDepoisDeAnulada') { assert.equal(cliente, null); continue; }
+    if (momento === 'pagaDepoisDeAnulada' || momento === 'reembolsoFalhou') { assert.equal(cliente, null, 'só à loja'); continue; }
     assert.ok(cliente, momento);
     const { assunto, texto, html } = cliente;
     assert.ok(assunto.includes('MA-20261210-7K2Q9M'), `${momento}: o assunto leva o número`);
@@ -156,6 +158,7 @@ test('o texto e o HTML dizem os mesmos factos em cada email', () => {
     enviada: { cliente: [NOTA] },
     anulada: { cliente: ['A sua encomenda foi anulada. Como já estava paga, devolvemos-lhe o valor e enviamos-lhe um email quando estiver feito.', NOTA] },
     reembolsada: { cliente: ['Devolvemos 122,00 € ao meio de pagamento que usou. O banco pode demorar alguns dias a mostrá-lo.'], loja: ['A Stripe devolveu 122,00 € da encomenda MA-20261210-7K2Q9M ao cliente.'] },
+    reembolsoFalhou: { loja: ['O reembolso de 12,50 € da encomenda MA-20261210-7K2Q9M falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma, por exemplo por MB WAY.', '912 345 678', 'ana.sousa@exemplo.pt', 'Pagamento: MB WAY · Stripe: pi_1'] },
     pagaDepoisDeAnulada: { loja: ['entrou depois de a encomenda ser anulada. É preciso devolvê-lo: no painel, na encomenda, «Reembolsar».'] },
   };
   let conferidos = 0;
